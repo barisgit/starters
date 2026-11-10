@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Browser journeys against the local stack. `bun run dev` is reused when it
-// is already running; otherwise Playwright starts it (after `bun run setup`).
+// Browser journeys start this checkout's stack (after `bun run setup`).
+// Never reuse :3000: it may belong to a different checkout.
 export default defineConfig({
   testDir: "journeys",
   // Every journey signs up its own throwaway account, so they run side by side.
@@ -21,7 +21,7 @@ export default defineConfig({
     command: "bun run dev",
     cwd: "../..",
     url: "http://localhost:3000/sign-in",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 120_000,
     // Turbo forwards an interrupt to Convex and Vite; the default SIGKILL
     // would leave both running.

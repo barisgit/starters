@@ -12,7 +12,9 @@ bun run dev     # http://localhost:3000
 ```
 
 Create an account on the sign-in page, then add items. The browser journey
-(`bun run test:e2e`) does the same with axe accessibility checks.
+(`bun run test:e2e`) does the same with axe accessibility checks, including a
+failed row action and retry. It starts its own stack: stop any app on :3000
+first, even this checkout's `bun run dev`, so it cannot test another checkout.
 
 <!-- include: readme-selfhost.md -->
 

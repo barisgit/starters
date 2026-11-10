@@ -57,16 +57,36 @@ function NewItemForm() {
 }
 
 function ItemRow({ item }: { item: Doc<"items"> }) {
-  const advance = useConvexMutation(api.items.advance);
+  const setStatus = useConvexMutation(api.items.setStatus);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const status = itemStatuses[item.status];
   const next = itemStatuses[status.next];
+
+  async function onChangeStatus() {
+    setPending(true);
+    setError(null);
+    try {
+      await setStatus({ id: item._id, status: status.next });
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <li className="flex items-center gap-2 px-3 py-2">
+    <li className="flex flex-wrap items-center gap-2 px-3 py-2">
       <span className="flex-1 truncate">{item.title}</span>
       <Badge tone={status.tone}>{status.label}</Badge>
-      <Button size="sm" onClick={() => void advance({ id: item._id })}>
+      <Button size="sm" loading={pending} onClick={() => void onChangeStatus()}>
         Mark {next.label.toLowerCase()}
       </Button>
+      {error !== null && (
+        <p role="alert" className="w-full text-danger">
+          {error}
+        </p>
+      )}
     </li>
   );
 }

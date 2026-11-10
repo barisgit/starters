@@ -12,7 +12,7 @@ src/cli.ts            `bun run new`: composition root (arguments, generate, git 
 src/generate.ts       layering rules: replace, merge files, partials, placeholder
 src/templates.ts      the template registry: layers and flags per template
 scripts/              check-templates (generate every variant and check it), lock-template
-test/                 generator tests and the layer/registry consistency test
+test/                 generator, emitted lifecycle and layer/registry tests
 templates/baseline/   files every project gets
 templates/convex-web/ the convex-web overlay, including its bun.lock
 templates/convex-web-selfhost/  the --convex-selfhost flag layer
@@ -43,8 +43,9 @@ bun run new convex-web .scratch/app && cd .scratch/app && bun install
 setup` and a build in the generated copy and copying them back.
 
 Put a file in the lowest layer that is true for every template using it:
-baseline only for what holds in every stack. A template adds to a baseline
-file with a merge file (JSON) or a partial (a section of a text file) rather
+baseline only for what holds in every stack. Baseline owns CI's `check` job;
+stack-specific jobs go in `_partials/ci-jobs.yml`, not a replacement workflow.
+A template adds to a baseline file with a merge file (JSON) or a partial (a section of a text file) rather
 than replacing it, so baseline rules stay in one place.
 
 ## Adding a template

@@ -29,7 +29,7 @@ test/conformance/   workspace boundary policy and its test
 | `bun run setup` | Install, create the local Convex deployment (no account), set its auth variables, push functions, install the Playwright browser. Safe to rerun. |
 | `bun run dev` | Convex dev (pushes on save, tails logs) and the web app on http://localhost:3000. |
 | `bun run check` | Lint, typecheck, unit and conformance tests. Needs no Convex deployment or network. |
-| `bun run test:e2e` | Browser journeys with axe; reuses a running `bun run dev` or starts it. |
+| `bun run test:e2e` | Browser journeys with axe; starts its own stack, never reuses an existing server. |
 | `bun run build` | Production build of the web app. |
 
 ## Stack rules
@@ -38,6 +38,8 @@ test/conformance/   workspace boundary policy and its test
   rules), `packages/backend/convex/items.ts` (functions),
   `packages/backend/test/items.test.ts`, `apps/web/src/items/ItemsPage.tsx`
   and `apps/e2e/journeys/items.spec.ts`. A new feature copies that shape.
+- Row mutations use an explicit target state (safe to retry), disable their
+  action while pending and show a user-facing error with a retry path.
 - Every public Convex function is a `userQuery`/`userMutation` (or a plain
   `query` deliberately public), declares validators for its arguments (no
   `v.any()`), and checks ownership of every document it reads or changes.

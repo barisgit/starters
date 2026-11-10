@@ -6,7 +6,8 @@
   "scripts": {
     "setup": "playwright install chromium",
     "test:e2e": "bunx --bun playwright test",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "bun test ./src"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
