@@ -1,0 +1,13 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    // better-auth and @better-fetch/fetch ship declarations that fail under
+    // exactOptionalPropertyTypes; our own code is still checked with every
+    // strict flag.
+    "skipLibCheck": true
+  },
+  "include": ["./**/*"],
+  "exclude": ["./_generated"]
+}

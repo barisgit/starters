@@ -1,0 +1,17 @@
+{
+  "name": "__PROJECT__",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "lint": "biome check --error-on-warnings .",
+    "fix": "biome check --write .",
+    "worktree": "scripts/worktree-new.sh"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/bun": "1.4.4",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    // The tests import the Convex functions, which load the same third-party
+    // declarations as convex/tsconfig.json.
+    "skipLibCheck": true
+  },
+  "include": ["scripts", "test"]
+}

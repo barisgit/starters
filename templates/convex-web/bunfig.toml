@@ -1,0 +1,4 @@
+[install]
+# One node_modules at the root: the backend tests load the Better Auth
+# component's schema from its path there (packages/backend/test/harness.ts).
+linker = "hoisted"

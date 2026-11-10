@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "tanstack-start",
+  "installCommand": "cd ../.. && bun --version && bun install --frozen-lockfile",
+  "buildCommand": "cd ../.. && bun run build:vercel"
+}

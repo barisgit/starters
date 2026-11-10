@@ -1,0 +1,4 @@
+/* The app's stylesheet: Tailwind, the semantic tokens and the base rules of
+   the ui package. Screens style themselves with its components and token
+   utilities; there are no app-wide class rules. */
+@import "@__PROJECT__/ui/styles.css";

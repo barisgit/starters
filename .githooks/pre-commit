@@ -1,0 +1,9 @@
+#!/bin/sh
+# Installed by `bun install` (the `prepare` script sets core.hooksPath). Lint
+# covers the staged files; typecheck and unit tests are fast. Generating and
+# checking every template takes minutes, so it runs in `bun run check` and CI.
+set -e
+
+bunx biome check --staged --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true
+bun run typecheck
+bun run test

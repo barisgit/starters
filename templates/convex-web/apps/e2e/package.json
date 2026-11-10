@@ -1,0 +1,16 @@
+{
+  "name": "@__PROJECT__/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "playwright install chromium",
+    "test:e2e": "bunx --bun playwright test",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.62.1",
+    "@types/bun": "1.4.4"
+  }
+}

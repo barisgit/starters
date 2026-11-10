@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # The same contract as `bun run check` locally; needs no deployment.
+      - run: bun run check
+
+  # The canonical journey against a real local Convex backend. Setup creates
+  # an anonymous local deployment and regenerates convex/_generated; the web
+  # build regenerates the route tree. Both are committed, so a diff fails.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd packages/backend setup
+      - run: bunx playwright install --with-deps chromium
+        working-directory: apps/e2e
+      - run: bun run build
+      - run: git diff --exit-code -- packages/backend/convex/_generated apps/web/src/routeTree.gen.ts
+      - run: bun run test:e2e

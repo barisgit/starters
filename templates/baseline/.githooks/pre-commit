@@ -1,0 +1,10 @@
+#!/bin/sh
+# Installed by `bun install` (the `prepare` script sets core.hooksPath to
+# .githooks). Lint and format cover the staged files; typecheck and unit tests
+# are cached per package, so unchanged packages cost nothing. The full suite is
+# `bun run check`, which CI runs.
+set -e
+
+bunx biome check --staged --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true
+bun run typecheck
+bun run test
