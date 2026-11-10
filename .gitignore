@@ -1,0 +1,5 @@
+node_modules/
+.worktrees/
+.reference/
+.scratch/
+.DS_Store

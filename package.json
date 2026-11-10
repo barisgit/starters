@@ -1,0 +1,22 @@
+{
+  "name": "starters",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "new": "bun src/cli.ts",
+    "lock": "bun scripts/lock-template.ts",
+    "check": "bun run lint && bun run typecheck && bun run test && bun run check:templates",
+    "check:templates": "bun scripts/check-templates.ts",
+    "lint": "biome check --error-on-warnings .",
+    "fix": "biome check --write .",
+    "typecheck": "tsc",
+    "test": "bun test ./test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/bun": "1.4.4",
+    "typescript": "7.0.2"
+  }
+}

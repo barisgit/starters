@@ -1,0 +1,7 @@
+.output/
+.vercel/
+.vinxi/
+.tanstack/
+.turbo/
+playwright-report/
+test-results/

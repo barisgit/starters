@@ -1,0 +1,35 @@
+{
+  "name": "@__PROJECT__/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 3000 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@__PROJECT__/backend": "workspace:*",
+    "@__PROJECT__/domain": "workspace:*",
+    "@__PROJECT__/ui": "workspace:*",
+    "@convex-dev/better-auth": "0.12.5",
+    "@convex-dev/react-query": "0.1.0",
+    "@tanstack/react-query": "5.104.1",
+    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-router-ssr-query": "1.167.3",
+    "@tanstack/react-start": "1.168.60",
+    "better-auth": "1.6.33",
+    "convex": "1.46.0",
+    "nitro": "3.0.260903-beta",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "vite": "8.3.3"
+  }
+}

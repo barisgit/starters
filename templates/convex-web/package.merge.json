@@ -1,0 +1,19 @@
+{
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup": "bun install && bun run --cwd packages/backend setup && bun run --cwd apps/e2e setup",
+    "dev": "turbo run dev",
+    "check": "bun run lint && bun run typecheck && bun run test",
+    "typecheck": "turbo run typecheck --output-logs=errors-only && tsc",
+    "test": "turbo run test --output-logs=errors-only && bun test ./test",
+    "build": "turbo run build",
+    "build:vercel": "cd packages/backend && bunx convex deploy --cmd 'bun run --cwd ../../apps/web build' --cmd-url-env-var-name CONVEX_URL",
+    "test:e2e": "bun run --cwd apps/e2e test:e2e"
+  },
+  "devDependencies": {
+    "turbo": "2.11.7"
+  }
+}

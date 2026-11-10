@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["tsconfig.base.json"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build", "transit"],
+      "env": ["CONVEX_URL", "CONVEX_SITE_URL", "NITRO_PRESET"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/backend/.env.local"],
+      "outputs": ["dist/**", ".output/**", ".vercel/output/**"]
+    },
+    // `transit` runs nothing. Workspaces import each other's TypeScript
+    // sources directly, so typecheck and test depend on it to rerun when a
+    // dependency changes, while packages still run in parallel.
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "typecheck": {
+      "dependsOn": ["transit"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["transit"],
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

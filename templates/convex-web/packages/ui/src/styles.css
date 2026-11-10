@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@source "./**/*.{ts,tsx}";
+
+/* Dark mode follows the system preference. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* Semantic colour tokens, light set. Screens use the utilities these become
+   (bg-surface, text-fg-muted, border-line), never raw colours. */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces, from the page behind everything to raised panels and fills. */
+  --canvas: oklch(0.955 0.005 250);
+  --surface: oklch(1 0 0);
+  --surface-muted: oklch(0.972 0.004 250);
+  --surface-sunken: oklch(0.965 0.005 250);
+
+  /* Separators; line-control is the 3:1 boundary of inputs. */
+  --line: oklch(0.9 0.006 250);
+  --line-strong: oklch(0.8 0.01 250);
+  --line-control: oklch(0.6 0.014 255);
+
+  /* Text. fg-subtle still holds 4.5:1 on every surface; fg-disabled holds 3:1. */
+  --fg: oklch(0.24 0.02 260);
+  --fg-muted: oklch(0.4 0.02 260);
+  --fg-subtle: oklch(0.49 0.015 260);
+  --fg-disabled: oklch(0.62 0.01 260);
+
+  /* The one accent: primary action, links, selection and focus. */
+  --accent: oklch(0.48 0.15 256);
+  --accent-hover: oklch(0.42 0.15 256);
+  --accent-soft: oklch(0.95 0.025 256);
+  --on-accent: oklch(1 0 0);
+  --focus: oklch(0.55 0.17 256);
+
+  /* Status. Each tone is legible as text on surfaces and on its own soft fill. */
+  --ok: oklch(0.45 0.11 155);
+  --ok-soft: oklch(0.96 0.03 155);
+  --warn: oklch(0.47 0.1 65);
+  --warn-soft: oklch(0.965 0.045 85);
+  --danger: oklch(0.5 0.17 27);
+  --danger-hover: oklch(0.44 0.17 27);
+  --danger-soft: oklch(0.965 0.022 27);
+  --on-danger: oklch(1 0 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: oklch(0.17 0.008 260);
+    --surface: oklch(0.21 0.009 260);
+    --surface-muted: oklch(0.25 0.011 260);
+    --surface-sunken: oklch(0.185 0.008 260);
+    --line: oklch(0.3 0.012 260);
+    --line-strong: oklch(0.4 0.014 260);
+    --line-control: oklch(0.55 0.014 260);
+    --fg: oklch(0.94 0.006 260);
+    --fg-muted: oklch(0.82 0.012 260);
+    --fg-subtle: oklch(0.72 0.012 260);
+    --fg-disabled: oklch(0.54 0.01 260);
+    --accent: oklch(0.74 0.13 256);
+    --accent-hover: oklch(0.8 0.11 256);
+    --accent-soft: oklch(0.29 0.05 256);
+    --on-accent: oklch(0.17 0.02 260);
+    --focus: oklch(0.74 0.14 256);
+    --ok: oklch(0.76 0.13 155);
+    --ok-soft: oklch(0.28 0.04 155);
+    --warn: oklch(0.82 0.12 80);
+    --warn-soft: oklch(0.29 0.04 80);
+    --danger: oklch(0.72 0.15 25);
+    --danger-hover: oklch(0.78 0.13 25);
+    --danger-soft: oklch(0.29 0.05 25);
+    --on-danger: oklch(0.17 0.02 260);
+  }
+}
+
+/* Only semantic tokens exist as utilities: the default palette is removed. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-control: var(--line-control);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-on-danger: var(--on-danger);
+
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* A dense product ramp: base is the 13px interface size. */
+  --text-*: initial;
+  --text-xs: 11px;
+  --text-xs--line-height: calc(16 / 11);
+  --text-sm: 12px;
+  --text-sm--line-height: calc(16 / 12);
+  --text-base: 13px;
+  --text-base--line-height: calc(19 / 13);
+  --text-md: 14px;
+  --text-md--line-height: calc(20 / 14);
+  --text-lg: 15px;
+  --text-lg--line-height: calc(22 / 15);
+  --text-xl: 20px;
+  --text-xl--line-height: calc(26 / 20);
+
+  --radius-*: initial;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-full: 9999px;
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
