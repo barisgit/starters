@@ -1,7 +1,7 @@
 {
   "scripts": {
     "selfhost:up": "bun scripts/selfhost-up.ts",
-    "selfhost:down": "docker compose -f convex-selfhost/compose.yml down",
-    "selfhost:logs": "docker compose -f convex-selfhost/compose.yml logs -f backend"
+    "selfhost:down": "bun scripts/selfhost-compose.ts down",
+    "selfhost:logs": "bun scripts/selfhost-compose.ts logs -f backend"
   }
 }

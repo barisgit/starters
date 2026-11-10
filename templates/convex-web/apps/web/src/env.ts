@@ -11,7 +11,11 @@ const schema = z.object({
 function parseEnv(): z.infer<typeof schema> {
   const parsed = schema.safeParse({
     CONVEX_URL: import.meta.env.CONVEX_URL,
-    CONVEX_SITE_URL: import.meta.env.CONVEX_SITE_URL,
+    // Self-hosted backends advertise their internal HTTP-actions origin to
+    // the CLI, which rewrites CONVEX_SITE_URL. The browser needs the host port.
+    CONVEX_SITE_URL:
+      import.meta.env.CONVEX_SITE_URL_SELFHOST ??
+      import.meta.env.CONVEX_SITE_URL,
   });
   if (parsed.success) return parsed.data;
   const names = [...new Set(parsed.error.issues.map((issue) => issue.path[0]))];

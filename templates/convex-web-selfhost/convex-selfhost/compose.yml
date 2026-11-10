@@ -3,8 +3,7 @@
 # Images are pinned by digest; raise them together deliberately. Ports bind to
 # 127.0.0.1 only and come from CONVEX_SELFHOST_PORT (backend; the HTTP-actions
 # site is the next port) and CONVEX_SELFHOST_DASHBOARD_PORT, which
-# `bun run selfhost:up` (scripts/selfhost-up.ts) sets.
-name: __PROJECT__-convex
+# scripts/selfhost-compose.ts sets for every lifecycle command.
 
 services:
   backend:

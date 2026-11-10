@@ -4,12 +4,20 @@
 
 Updated as work lands; newest first.
 
+- Review repairs complete: checkout-specific Compose lifecycle, fresh admin keys,
+  retry-safe status commands with row pending/error feedback, baseline-owned CI
+  and stack job partials, and Playwright-owned servers. `bun run check` passes
+  for both variants. Both generated journeys and production builds pass with
+  no generated-code drift; desktop/narrow pending, error and success states
+  inspected. Pinned-image up/reset/up/setup/journey passed on nondefault ports;
+  resetting one of two same-named checkouts preserved the peer's data. Logs
+  stream live. Runtime verification also found and fixed Convex dev replacing
+  the browser-facing HTTP-actions URL with the container's internal origin.
 - Generator, baseline and convex-web (with `--convex-selfhost`) committed.
   `bun run check` passes (both variants generated, installed, checked). A
   fresh generated project passed setup, the pre-commit hook, the journey test
   (CLI local backend and self-hosted), a production build with no generated
   drift, and rejected an `any`, an 80+ line function and a cross-app import.
-- Next: independent review, then repairs.
 
 ## Open: assumptions Blaz has not confirmed
 
@@ -74,3 +82,19 @@ build on them, so confirm or correct them.
   deployment (`CONVEX_AGENT_MODE=anonymous`) whose data lives in the
   checkout's `packages/backend/.convex`, so worktrees are isolated; the CLI
   picks free ports when 3210 is taken.
+- **Self-hosted isolation.** All Compose commands go through one wrapper using
+  the canonical checkout path's SHA-256 prefix as the project suffix. Worktrees
+  get separate containers and volumes; simultaneous checkouts still need distinct
+  host ports. Reset uses `bun run selfhost:down --volumes`, then up and setup.
+  Every up fetches an admin key from the running instance: a cached key cannot
+  identify a backend after its data volume is replaced. Old project volumes are
+  not deleted or migrated automatically. The web app prefers
+  `CONVEX_SITE_URL_SELFHOST`, written by selfhost up: Convex dev overwrites
+  `CONVEX_SITE_URL` with the container's internal HTTP-actions origin, which
+  breaks auth when host ports differ.
+- **Retry-safe row actions.** Item status mutations take a validated target status,
+  not a toggle. Rows disable their action while pending and display failures;
+  the canonical journey holds and rejects one mutation before retrying it.
+- **Journeys own their server.** Playwright never reuses a server on :3000, even
+  locally; refusing an occupied port is simpler than verifying checkout identity
+  or introducing checkout-specific web origins and auth configuration.

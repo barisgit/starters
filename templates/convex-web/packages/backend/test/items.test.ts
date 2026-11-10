@@ -33,16 +33,21 @@ describe("items", () => {
     ).rejects.toThrow("Enter a title.");
   });
 
-  test("only the owner advances an Item's status", async () => {
+  test("only the owner sets an Item's status, idempotently", async () => {
     const t = backend();
     const ada = t.withIdentity({ subject: "ada" });
     const id = await ada.mutation(api.items.create, { title: "Task" });
     await expect(
-      t.withIdentity({ subject: "bob" }).mutation(api.items.advance, { id }),
+      t
+        .withIdentity({ subject: "bob" })
+        .mutation(api.items.setStatus, { id, status: "done" }),
     ).rejects.toThrow("Item not found.");
 
-    await ada.mutation(api.items.advance, { id });
+    await ada.mutation(api.items.setStatus, { id, status: "done" });
+    await ada.mutation(api.items.setStatus, { id, status: "done" });
     const [item] = await ada.query(api.items.list, {});
     expect(item?.status).toBe("done");
+    await ada.mutation(api.items.setStatus, { id, status: "open" });
+    expect((await ada.query(api.items.list, {}))[0]?.status).toBe("open");
   });
 });

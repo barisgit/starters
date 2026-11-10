@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { failNextStatusChange } from "../src/fail-next-status-change";
 import { hydrated } from "../src/hydrated";
 
 /** Fails on any WCAG A or AA violation on the current page. */
@@ -15,6 +16,7 @@ async function expectAccessible(page: Page) {
 test("a user signs up, creates an item and finds it again", async ({
   page,
 }) => {
+  const fault = await failNextStatusChange(page);
   const email = `e2e-${crypto.randomUUID()}@example.com`;
   const password = "correct horse battery";
   const title = `Item ${Date.now()}`;
@@ -39,7 +41,16 @@ test("a user signs up, creates an item and finds it again", async ({
     .filter({ hasText: title });
   await expect(row).toContainText("Open");
   await row.getByRole("button", { name: "Mark done" }).click();
+  await expect(row.getByRole("button", { name: "Mark done" })).toBeDisabled();
+  fault.reject();
+  await expect(row.getByRole("alert")).toHaveText(
+    "Try marking this item again.",
+  );
+  await expect(row.getByRole("button", { name: "Mark done" })).toBeEnabled();
+  await expectAccessible(page);
+  await row.getByRole("button", { name: "Mark done" }).click();
   await expect(row).toContainText("Done");
+  await expect(row.getByRole("alert")).toHaveCount(0);
   await expectAccessible(page);
 
   await page.getByRole("button", { name: "Sign out" }).click();

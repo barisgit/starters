@@ -1,5 +1,6 @@
-import { itemStatuses, parseItemTitle } from "@__PROJECT__/domain";
+import { itemStatusIds, parseItemTitle } from "@__PROJECT__/domain";
 import { ConvexError, v } from "convex/values";
+import { literals } from "convex-helpers/validators";
 import { userMutation, userQuery } from "./lib/functions";
 
 /** The signed-in user's Items, newest first. */
@@ -29,16 +30,16 @@ export const create = userMutation({
   },
 });
 
-/** Moves one of the signed-in user's Items to its next status. */
-export const advance = userMutation({
-  args: { id: v.id("items") },
+/** Sets an owned Item to an explicit status; retries are idempotent. */
+export const setStatus = userMutation({
+  args: { id: v.id("items"), status: literals(...itemStatusIds) },
   handler: async (ctx, args) => {
     const item = await ctx.db.get("items", args.id);
     // Someone else's Item is reported as missing, so ids reveal nothing.
     if (item === null || item.ownerId !== ctx.userId)
       throw new ConvexError("Item not found.");
     await ctx.db.patch("items", item._id, {
-      status: itemStatuses[item.status].next,
+      status: args.status,
     });
   },
 });
