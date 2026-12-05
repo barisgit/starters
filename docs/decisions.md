@@ -72,9 +72,6 @@ build on them, so confirm or correct them.
 
 ## Open: choices made here that the owner may want to change
 
-7. **No CLAUDE.md in generated projects.** Of the seven recent repositories
-   checked, only two (`@AGENTS.md` and a one-line pointer)
-   have one, so it is not the convention. Adding it is one baseline file.
 8. **Email and password sign-in** in convex-web, not the magic links of the
    owner's projects: it needs no mail delivery locally or in the journey test. Email
    verification is off until the project configures a mail sender.
@@ -104,6 +101,9 @@ build on them, so confirm or correct them.
   and accepts unknown flags and extra arguments, which needed a hand-written
   tree walk), commander (swallows `--opt --flag` as the option's value
   without guards).
+- **Generated projects get a CLAUDE.md** containing only `@AGENTS.md`
+  (baseline layer), so Claude Code loads the same rules as other agents
+  without a second copy to keep current.
 - **Published publicly** as `barisgit/starters`, after a scan of the full
   history and working tree for private names.
 
