@@ -13,10 +13,13 @@ bun run new --help                        # templates and flags
 ```
 
 Then follow the generated project's README (`bun run setup`, `bun run dev`).
+`bun run check` here, and station projects, need rustup; the Rust toolchain
+is pinned by station's `rust-toolchain.toml` and installs on first use.
 
 | Template | What it is |
 |---|---|
 | `convex-web` | Turbo monorepo: TanStack Start web app, Convex backend with Better Auth, Radix + Tailwind 4 UI package, Playwright + axe journeys, Vercel config. Flag `--convex-selfhost` adds a Docker Compose self-hosted Convex. |
+| `station` | Turbo + Bun monorepo for tools that own local devices: a server (Bun.serve page + oRPC) as the only process touching devices, an agent CLI (citty, JSON output, fixed exit codes), a Base UI page, and a Rust crate behind a napi-rs addon. Needs rustup. |
 
 ## Commands
 

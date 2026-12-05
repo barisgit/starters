@@ -4,6 +4,11 @@
 
 Updated as work lands; newest first.
 
+- station template committed (generator token, baseline lint/CI hook, the
+  overlay, docs). `bun run check` passes for all three variants; a generated
+  station project passed the fake-server CLI walkthrough (JSON results, exit
+  codes, BUSY, `logs --follow`, usage errors) and rejected a 601-line file, a
+  complexity-16 function and an `any`. Browser check of the page is Blaz's.
 - Review repairs complete: checkout-specific Compose lifecycle, fresh admin keys,
   retry-safe status commands with row pending/error feedback, baseline-owned CI
   and stack job partials, and Playwright-owned servers. `bun run check` passes
@@ -30,7 +35,7 @@ build on them, so confirm or correct them.
    install and check.
 2. **Three templates are planned**: convex-web (built), sql-web (Elysia, oRPC,
    Better Auth, Postgres; ORM undecided between Drizzle and MikroORM) and
-   station (see Settled by Blaz).
+   station (built; see Settled by Blaz).
 3. **The baseline** every project gets: pinned Bun, strict TypeScript 7, Biome
    with spice-workbench's rule set plus the quality-baseline size and
    complexity limits, a pre-commit hook, one `check` command reused by CI, a
@@ -56,6 +61,13 @@ build on them, so confirm or correct them.
 10. **No quality-baseline suppression script.** A new project has nothing to
     grandfather; Biome already rejects unreasoned and unused suppressions.
     Add braintide's ratchet when a project adopts existing code.
+11. **Promote the headers check to baseline?** station's `scripts/headers.ts`
+    (an ownership comment atop every handwritten source file, 600-line cap on
+    Rust files) stays in the station overlay for now. It would hold in every
+    stack; moving it means a baseline script, a `check` step in each template
+    and fixing convex-web's files that lack a header.
+12. **station's theme follows the OS** (light, dark from
+    `prefers-color-scheme`), as the source kit does, rather than dark only.
 
 ## Settled by Blaz
 
@@ -71,6 +83,53 @@ build on them, so confirm or correct them.
   history and working tree for private names.
 
 ## Settled here
+
+- **`__PROJECT_ENV__`** is a second placeholder: the project name upper-cased
+  with `-` as `_`. Environment variables carry it as a prefix, so two
+  generated projects on one machine never read each other's settings.
+- **The generator formats what it rewrote.** A substituted name changes line
+  lengths and, through `@<name>/` imports, import order, so a file valid for
+  one name can fail Biome for another. `bun run new` runs Biome's formatter and
+  import sorting (not its linter) on every file a merge or a placeholder
+  changed, not only merged JSON.
+- **Baseline Biome owns the limits for every template**: 600 lines per file,
+  1000 per test file (an override, since cases repeat one shape), 80
+  non-blank lines per function, cognitive complexity 15, `noExplicitAny`, and
+  `useMaxParams` 4 (stable since Biome 2.2; convex-web passes). No max-depth:
+  Biome 2.5.15 has no stable rule for it (`noExcessiveNestedCallbacks` is a
+  nursery rule about callbacks), and cognitive complexity already weighs
+  nesting. Templates add no second linter.
+- **station's headers check stays in its overlay** (`scripts/headers.ts`,
+  part of its `check`): Biome cannot require a leading comment, and clippy
+  has no file-length lint. Promoting it is open question 11.
+- **Stack setup in the baseline check job.** Baseline's check job has a
+  column-0 `# include: ci-check-setup.yml` before the install, empty in the
+  baseline; station fills it with `rustup toolchain install` (reading its
+  `rust-toolchain.toml`) and the Rust cache, so the parallel cargo tasks never
+  race to install the toolchain. The starters' own CI installs the same pinned
+  toolchain from `templates/station` before `bun run check`. Rust needs rustup
+  on the machine; no libudev, since nothing opens serial ports.
+- **station's CLI wraps citty's parse.** Spiked on citty 0.2.2: `runMain`
+  exits 1 on a usage error, printing text usage on stdout and the message on
+  stderr; unknown flags (`list --bogus`) and extra arguments are accepted with
+  exit 0 (it parses with `strict: false`); `runCommand` throws errors named
+  `CLIError` (class not exported, messages coloured) and drops subcommand
+  results. So `apps/cli/src/dispatch.ts` walks `subCommands` itself, answers
+  `--help` with citty's `renderUsage`, rejects flags and arguments the command
+  does not declare, runs the command with `runCommand` and maps `CLIError` to
+  USAGE: exit 2 with the JSON error.
+- **station's fake keeps the Rust path.** `--fake` and the tests replace
+  device IO but keep the addon's checksum, so the crate runs on every probe;
+  tests and `--fake` therefore need the addon built (`bun run setup`, and
+  turbo builds it before tests). The real device source is `crates/devices`,
+  which ships no driver: it lists nothing and reads fail with "no driver".
+- **station's Rust names carry no project token.** Cargo packages are
+  `devices` and `native` (a token would reorder `Cargo.lock` per name and
+  break `--locked`); the addon's binary is `__PROJECT__-native`. Cargo
+  dependencies are pinned with `=` and `Cargo.lock` is committed.
+- **station's lib checks stay on.** `@orpc/shared`'s typings reference the
+  optional peer `@opentelemetry/api`, so station pins it as a dev dependency
+  instead of turning on `skipLibCheck`.
 
 - **Layers, not copies.** A template is an ordered list of directories under
   `templates/`. A later layer replaces files, `<name>.merge.json` deep-merges
