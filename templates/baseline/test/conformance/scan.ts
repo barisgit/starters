@@ -26,8 +26,10 @@ export type Violation = {
 type Workspace = { readonly dir: string; readonly name: string };
 
 const sourceGlob = new Bun.Glob("**/*.{ts,tsx,mts,cts,js,jsx,mjs}");
+// Dot directories are scanned (config such as .storybook imports code too);
+// tool output and local state are not.
 const skippedDirs =
-  /(^|\/)(node_modules|dist|\.output|\.vercel|\.turbo|\.tanstack|_generated)\//;
+  /(^|\/)(node_modules|dist|\.git|\.output|\.vercel|\.vinxi|\.turbo|\.tanstack|\.convex|\.cache|_generated)\//;
 // import ... from "x", export ... from "x", import "x", import("x"), require("x")
 const importPattern =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g;
@@ -117,7 +119,7 @@ export function scanRepository(
         rule: "unlisted_workspace",
       });
 
-  const files = [...sourceGlob.scanSync({ cwd: root })]
+  const files = [...sourceGlob.scanSync({ cwd: root, dot: true })]
     .filter((file) => !skippedDirs.test(file))
     .sort();
   for (const file of files) {

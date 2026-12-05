@@ -37,7 +37,8 @@ record new ones in `docs/decisions.md` in the same change.
   loggers and passes them in. No module-level singletons or hidden globals.
 - Read environment variables only in the env module of each deployable.
 - Workspace boundaries are checked by `test/conformance/`; a new workspace
-  declares its allowed imports in `test/conformance/policy.ts`.
+  declares its allowed imports in `test/conformance/policy.ts` (or the
+  `policy.json` it reads).
 
 ## Working
 
