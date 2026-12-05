@@ -60,7 +60,7 @@ describe("generate", () => {
       scripts: { lint: "biome", test: "turbo run test" },
       workspaces: ["apps/*", "packages/*"],
     });
-    expect(result.merged).toEqual(["package.json"]);
+    expect(result.reformat).toEqual(["package.json"]);
   });
 
   test("a merge file without a base is refused", async () => {
@@ -88,11 +88,19 @@ describe("generate", () => {
     expect(result.files).toEqual([".gitignore", "AGENTS.md"]);
   });
 
-  test("the project name replaces the placeholder in paths and text", async () => {
-    const { read } = await build({
-      base: { "__PROJECT__/name.txt": "@__PROJECT__/ui" },
+  test("the project name replaces the placeholder in paths and text, which then wants the formatter", async () => {
+    const { read, result } = await build({
+      base: { "__PROJECT__/name.txt": "@__PROJECT__/ui", "plain.txt": "x" },
     });
     expect(await read("demo-app/name.txt")).toBe("@demo-app/ui");
+    expect(result.reformat).toEqual(["demo-app/name.txt"]);
+  });
+
+  test("the env placeholder becomes the upper-case name with underscores", async () => {
+    const { read } = await build({
+      base: { ".env.example": "__PROJECT_ENV___PORT=8080 # __PROJECT__\n" },
+    });
+    expect(await read(".env.example")).toBe("DEMO_APP_PORT=8080 # demo-app\n");
   });
 
   test("an executable file stays executable", async () => {

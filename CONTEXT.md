@@ -10,3 +10,4 @@ The words this repository uses in code, docs and commit messages.
 - **Merge file**: `<name>.merge.json` in a layer, deep-merged into `<name>.json` from an earlier layer.
 - **Partial**: `_partials/<file>` in a layer; fills an `include` line of an earlier layer's file and is not emitted itself.
 - **Project placeholder**: `__PROJECT__`, replaced by the project name in paths and contents.
+- **Env placeholder**: `__PROJECT_ENV__`, replaced by the project's environment-variable prefix: the name upper-cased with `-` as `_` (`my-rig` gives `MY_RIG`).

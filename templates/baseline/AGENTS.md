@@ -17,10 +17,11 @@ record new ones in `docs/decisions.md` in the same change.
 - Strict TypeScript everywhere: no `any`, non-null assertions, `@ts-ignore` or
   unchecked casts. Validate every boundary (env, requests, files) with a
   schema.
-- Biome limits: 600 lines per file, 80 lines per function, cognitive
-  complexity 15. Split by responsibility instead of raising a limit; a
-  suppression needs a rule-specific reason. Loosening a limit needs a reason
-  recorded in `docs/decisions.md`, never to make a check pass.
+- Biome limits: 600 lines per file (1000 for tests), 80 lines per function,
+  cognitive complexity 15, 4 parameters. Split by responsibility instead of
+  raising a limit; a suppression needs a rule-specific reason. Loosening a
+  limit needs a reason recorded in `docs/decisions.md`, never to make a check
+  pass.
 - Pinned exact versions (`bun.lock` is committed). Bun's version is
   `packageManager` in package.json; CI reads it from there.
 
