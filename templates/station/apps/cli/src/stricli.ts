@@ -50,6 +50,13 @@ export const GLOBAL: FlagParametersForType<Global, Context> = {
   ),
 };
 
+/** GLOBAL for a command that reads the cache only, so the mode makes no difference. */
+export const GLOBAL_NO_MODE: FlagParametersForType<Global, Context> = {
+  fake: toggle(
+    "Accepted so every command takes it; no effect here (one cache serves both modes)",
+  ),
+};
+
 /** A stricli command function from `handler`, which gets its flags and the env and returns the JSON. */
 export function act<F extends Global>(
   handler: (flags: F & { env: Env }) => Promise<unknown>,

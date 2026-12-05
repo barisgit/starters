@@ -21,6 +21,7 @@ import {
   type Context,
   docs,
   GLOBAL,
+  GLOBAL_NO_MODE,
   type Global,
   PROGRAM,
   toggle,
@@ -62,7 +63,7 @@ const serverStatus = buildCommand({
     "Reads <cache>/server.json: running, pid, port, url (the page), contractVersion, fake, startedAt. compatible is false when this CLI speaks another contract version. A file whose process is gone or whose address refuses is stale: running is false (and the file is removed).",
     [""],
   ),
-  parameters: { flags: GLOBAL },
+  parameters: { flags: GLOBAL_NO_MODE },
   func: act<Global>(async ({ env }) => {
     const info = await liveServer(env);
     return info
