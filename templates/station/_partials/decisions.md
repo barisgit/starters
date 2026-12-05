@@ -33,4 +33,6 @@
   enforces.
 - **Servers restart on edits** (`bun --watch`), never hot-reload: a hot
   reload rebuilds `Devices` inside the same process, dropping the per-device
-  lock while a run continues. A restart cuts a running action off instead.
+  lock while a run continues. A restart cuts a running action off instead;
+  the CLI reports that as SERVER_UNAVAILABLE (exit 4), like a refused
+  connection, so an agent reruns rather than treating it as a bug.
