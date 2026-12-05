@@ -1,0 +1,26 @@
+{
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup": "bun install && bun run native",
+    "dev": "bun run native && bun --hot apps/server/src/main.ts",
+    "fake": "bun run native && bun --hot apps/server/src/main.ts --fake",
+    "cli": "bun apps/cli/src/main.ts",
+    "native": "turbo run build --filter=@__PROJECT__/native --output-logs=errors-only",
+    "check": "bun run lint && bun run headers && turbo run typecheck test clippy fmt-check cargo-test --output-logs=errors-only && tsc && bun test ./test",
+    "typecheck": "turbo run typecheck --output-logs=errors-only && tsc",
+    "test": "turbo run test --output-logs=errors-only && bun test ./test",
+    "fix": "biome check --write . && cargo fmt --all",
+    "headers": "bun scripts/headers.ts",
+    "clippy": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "fmt-check": "cargo fmt --all --check",
+    "cargo-test": "cargo test --workspace --locked"
+  },
+  "devDependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "bun-plugin-tailwind": "0.1.2",
+    "turbo": "2.11.7"
+  }
+}

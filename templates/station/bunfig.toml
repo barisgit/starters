@@ -1,0 +1,5 @@
+# Bun.serve bundles the page from its HTML import; this plugin runs Tailwind
+# over its CSS. Bun reads this file from the directory it starts in, so the
+# server starts here (the CLI starts it with this directory as its cwd).
+[serve.static]
+plugins = ["bun-plugin-tailwind"]

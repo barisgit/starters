@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // Web-standard globals only (URL, AbortSignal, streams): the page and the
+  // CLI both load the contract, so it assumes no Bun or Node API.
+  "compilerOptions": { "lib": ["ES2023", "DOM"] },
+  "include": ["src"]
+}

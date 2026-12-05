@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["crates/devices", "packages/native"]
+
+[workspace.package]
+edition = "2024"
+publish = false
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+# Every failure is a device or OS error carried as `Error` with its context;
+# an `# Errors` section on each function would repeat that.
+missing_errors_doc = "allow"
+excessive_nesting = "deny"
+
+[profile.release]
+lto = true

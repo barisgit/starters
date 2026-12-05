@@ -1,0 +1,5 @@
+# The Rust toolchain every checkout and CI use; rustup installs it on first
+# use. Bump it deliberately: clippy warnings are errors.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]

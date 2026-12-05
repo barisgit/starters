@@ -1,0 +1,26 @@
+{
+  "name": "@__PROJECT__/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./clock": "./src/clock.ts",
+    "./devices": "./src/devices.ts",
+    "./fake-devices": "./src/fake-devices.ts",
+    "./native": "./src/native.ts",
+    "./router": "./src/router.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@__PROJECT__/contract": "workspace:*",
+    "@__PROJECT__/native": "workspace:*",
+    "@__PROJECT__/runtime": "workspace:*",
+    "@orpc/server": "1.17.2"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4"
+  }
+}

@@ -1,0 +1,15 @@
+  # The addon's loader and typings are generated and committed, so check runs
+  # without regenerating them; a stale copy fails here.
+  native-drift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run native
+      - run: git diff --exit-code -- packages/native/index.js packages/native/index.d.ts

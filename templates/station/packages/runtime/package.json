@@ -1,0 +1,22 @@
+{
+  "name": "@__PROJECT__/runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./env": "./src/env.ts",
+    "./server-file": "./src/server-file.ts",
+    "./server-log": "./src/server-log.ts",
+    "./temp-dirs": "./src/temp-dirs.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4"
+  }
+}

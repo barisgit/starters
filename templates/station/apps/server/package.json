@@ -1,0 +1,29 @@
+{
+  "name": "@__PROJECT__/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc && tsc -p web",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@__PROJECT__/contract": "workspace:*",
+    "@__PROJECT__/core": "workspace:*",
+    "@__PROJECT__/native": "workspace:*",
+    "@__PROJECT__/runtime": "workspace:*",
+    "@__PROJECT__/ui": "workspace:*",
+    "@orpc/client": "1.17.2",
+    "@orpc/contract": "1.17.2",
+    "@orpc/server": "1.17.2",
+    "@orpc/tanstack-query": "1.17.2",
+    "@tanstack/react-query": "5.108.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  }
+}

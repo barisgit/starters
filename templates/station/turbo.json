@@ -1,0 +1,85 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["tsconfig.base.json"],
+  // Cargo and rustup find the toolchain and their caches through these.
+  "globalPassThroughEnv": [
+    "CARGO_HOME",
+    "RUSTUP_HOME",
+    "RUSTUP_TOOLCHAIN",
+    "TMPDIR"
+  ],
+  "tasks": {
+    // `transit` runs nothing. Workspaces import each other's TypeScript
+    // sources directly, so typecheck and test depend on it to rerun when a
+    // dependency changes, while packages still run in parallel.
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "typecheck": {
+      "dependsOn": ["transit"],
+      "outputs": []
+    },
+    // Tests run the real addon (the probe's checksum), so they wait for the
+    // native build of every workspace they depend on.
+    "test": {
+      "dependsOn": ["transit", "^build"],
+      "outputs": []
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@__PROJECT__/native#build": {
+      "inputs": [
+        "src/**/*.rs",
+        "build.rs",
+        "Cargo.toml",
+        "package.json",
+        "$TURBO_ROOT$/rust-toolchain.toml",
+        "$TURBO_ROOT$/Cargo.toml",
+        "$TURBO_ROOT$/Cargo.lock",
+        "$TURBO_ROOT$/crates/**"
+      ],
+      "outputs": ["*.node", "index.js", "index.d.ts"]
+    },
+    "@__PROJECT__/native#test": {
+      "dependsOn": ["transit", "build"],
+      "outputs": []
+    },
+    "//#clippy": {
+      "inputs": [
+        "rust-toolchain.toml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "clippy.toml",
+        "crates/**",
+        "packages/native/Cargo.toml",
+        "packages/native/build.rs",
+        "packages/native/src/**"
+      ],
+      "outputs": []
+    },
+    "//#fmt-check": {
+      "inputs": [
+        "rust-toolchain.toml",
+        "rustfmt.toml",
+        "crates/**/*.rs",
+        "packages/native/build.rs",
+        "packages/native/src/**/*.rs"
+      ],
+      "outputs": []
+    },
+    "//#cargo-test": {
+      "inputs": [
+        "rust-toolchain.toml",
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/**",
+        "packages/native/Cargo.toml",
+        "packages/native/src/**"
+      ],
+      "outputs": []
+    }
+  }
+}
