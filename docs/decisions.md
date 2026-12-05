@@ -9,6 +9,12 @@ Updated as work lands; newest first.
   passes all four variants; a generated project's check fails on a story
   with a bad import or a type error, and `bun run test:stories` renders all
   stories in light and dark with axe. Its CI job has not run on GitHub yet.
+- convex-web `--i18n` landed on its branch: `check:templates convex-web`
+  passes all four variants; a generated `--i18n` project passed both
+  journeys (the canonical one in English, one switching to Slovenian and
+  keeping it across a reload). Its pairing with `--storybook` is checked
+  after both branches merge and the lockfile is regenerated.
+
 - Flags may now add dependencies (one union lockfile per template, pruned at
   generation; pairwise coverage from four flags). `--i18n` for convex-web is
   in progress.
@@ -142,6 +148,13 @@ Updated as work lands; newest first.
   `check`. convex-web's tokens follow `prefers-color-scheme`, so there is no
   theme toolbar; the render test switches the browser's colour scheme
   instead.
+- **convex-web `--i18n`** mirrors the owner's existing projects: i18next
+  26.2.0 and react-i18next 17.0.14 in a `packages/i18n` workspace (per
+  namespace JSON, flat keys, an instance per React tree, keys typed from the
+  English catalog). The locale is a cookie the root route reads on the
+  server, so SSR and `<html lang>` match the reader's choice; the layer
+  replaces `__root.tsx`, the page shell and both screens. The generated
+  project's docs/decisions.md records the rest.
 
 - **`__PROJECT_ENV__`** is a second placeholder: the project name upper-cased
   with `-` as `_`. Environment variables carry it as a prefix, so two

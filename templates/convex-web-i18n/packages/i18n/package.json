@@ -1,0 +1,24 @@
+{
+  "name": "@__PROJECT__/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@__PROJECT__/domain": "workspace:*",
+    "i18next": "26.2.0",
+    "react": "19.3.0",
+    "react-i18next": "17.0.14"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/react": "19.3.0"
+  }
+}

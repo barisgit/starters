@@ -27,6 +27,11 @@ export const templates = {
           "Adds a Docker Compose file for a self-hosted Convex backend and dashboard.",
         layer: "convex-web-selfhost",
       },
+      i18n: {
+        summary:
+          "Adds English and Slovenian copy (i18next + react-i18next) in packages/i18n, typed keys and a locale switcher.",
+        layer: "convex-web-i18n",
+      },
       storybook: {
         summary:
           "Adds a Storybook app with a story for every packages/ui component, built by the check.",

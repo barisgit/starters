@@ -1,0 +1,13 @@
+{
+  "items.title": "Items",
+  "items.signOut": "Sign out",
+  "items.new.label": "New item",
+  "items.new.submit": "Add",
+  "items.list.label": "Items",
+  "items.list.empty": "No items yet.",
+  "items.list.loading": "Loading items...",
+  "items.status.open": "Open",
+  "items.status.done": "Done",
+  "items.mark.open": "Mark open",
+  "items.mark.done": "Mark done"
+}
