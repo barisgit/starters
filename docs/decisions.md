@@ -4,6 +4,12 @@
 
 Updated as work lands; newest first.
 
+- station accepted: independent review approved after one repair round; a
+  Playwright check of the fake server's page showed the device list, live
+  phase and progress during a CLI run, and `?item=` following selection, in
+  the dark theme. History scanned for private names before publishing as
+  `barisgit/starters`. Its CI has not run on GitHub yet.
+
 - station review round 1 repaired: dev and fake servers restart on edits
   (`bun --watch`) instead of hot-reloading, so a reload can no longer drop the
   per-device lock; the UI kit is cut to what the page uses and the theme is
@@ -14,7 +20,7 @@ Updated as work lands; newest first.
   overlay, docs). `bun run check` passes for all three variants; a generated
   station project passed the fake-server CLI walkthrough (JSON results, exit
   codes, BUSY, `logs --follow`, usage errors) and rejected a 601-line file, a
-  complexity-16 function and an `any`. Browser check of the page is Blaz's.
+  complexity-16 function and an `any`.
 - Review repairs complete: checkout-specific Compose lifecycle, fresh admin keys,
   retry-safe status commands with row pending/error feedback, baseline-owned CI
   and stack job partials, and Playwright-owned servers. `bun run check` passes
