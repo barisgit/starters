@@ -5,13 +5,7 @@ import { dirname, join } from "node:path";
 import { policy } from "./policy";
 import { scanRepository } from "./scan";
 
-const workspaces = [
-  "apps/web",
-  "apps/e2e",
-  "packages/backend",
-  "packages/domain",
-  "packages/ui",
-];
+const workspaces = Object.keys(policy.imports);
 
 /** Every fixture made, removed once the tests end. */
 const fixtures: string[] = [];

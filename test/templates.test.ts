@@ -1,7 +1,14 @@
 import { expect, test } from "bun:test";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { layersOf, templates, variantsOf } from "../src/templates";
+import {
+  coverageOf,
+  layersOf,
+  pairwiseFrom,
+  type TemplateDefinition,
+  templates,
+  variantsOf,
+} from "../src/templates";
 
 const layersRoot = join(import.meta.dir, "../templates");
 
@@ -22,12 +29,46 @@ test("every template starts with the baseline", () => {
     expect(template.layers[0]).toBe("baseline");
 });
 
-test("variants cover every combination of flags", () => {
-  expect(
-    variantsOf({
-      summary: "",
-      layers: ["baseline"],
-      flags: { a: { summary: "", layer: "a" }, b: { summary: "", layer: "b" } },
-    }),
-  ).toEqual([[], ["b"], ["a"], ["a", "b"]]);
+function withFlags(count: number): TemplateDefinition {
+  const names = Array.from({ length: count }, (_, index) => `f${index}`);
+  return {
+    summary: "",
+    layers: ["baseline"],
+    flags: Object.fromEntries(
+      names.map((name) => [name, { summary: "", layer: name }]),
+    ),
+  };
+}
+
+test("below the pairwise threshold, variants are every combination", () => {
+  expect(variantsOf(withFlags(2))).toEqual([[], ["f1"], ["f0"], ["f0", "f1"]]);
+  expect(variantsOf(withFlags(pairwiseFrom - 1))).toHaveLength(
+    2 ** (pairwiseFrom - 1),
+  );
+  expect(coverageOf(withFlags(pairwiseFrom - 1))).toBe("all");
 });
+
+test.each([4, 5, 8, 9, 16])(
+  "%i flags: every pair of flags is checked in all four on/off states",
+  (count) => {
+    const template = withFlags(count);
+    const variants = variantsOf(template);
+    const flags = Object.keys(template.flags);
+    expect(coverageOf(template)).toBe("pairwise");
+    expect(variants.length).toBe(2 + 2 * Math.ceil(Math.log2(count)));
+    for (const a of flags)
+      for (const b of flags.filter((flag) => flag > a))
+        for (const [onA, onB] of [
+          [false, false],
+          [false, true],
+          [true, false],
+          [true, true],
+        ])
+          expect(
+            variants.some(
+              (variant) =>
+                variant.includes(a) === onA && variant.includes(b) === onB,
+            ),
+          ).toBe(true);
+  },
+);

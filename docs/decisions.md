@@ -4,6 +4,10 @@
 
 Updated as work lands; newest first.
 
+- Flags may now add dependencies (one union lockfile per template, pruned at
+  generation; pairwise coverage from four flags). `--i18n` and `--storybook`
+  for convex-web are in progress.
+
 - station's CLI moved from citty to @stricli/core 1.3.0, mirroring his newest
   CLI (no hand-written tree walk left; help is plain text from stricli).
   `bun run check` passes for all three variants; a generated project passed
@@ -102,6 +106,23 @@ build on them, so confirm or correct them.
 - **Published publicly** as `barisgit/starters`, after a scan of the full
   history and working tree for private names.
 
+- **Flags may add dependencies; one lockfile per template.** (Replaces "flag
+  layers may not change dependencies".) A flag layer carries a
+  `package.merge.json` for each package it changes. `bun run lock <template>`
+  generates the template with every flag on, so its one `bun.lock` covers the
+  union. `bun run new` prunes it when a flag is off (`bun install
+  --lockfile-only`, which resolves from the lockfile and drops the rest), so
+  every generated project has an exact lockfile and passes `--frozen-lockfile`.
+  `check:templates` fails a variant whose pruned lockfile holds a package
+  entry the template's lockfile lacks. Rejected: one lockfile per variant
+  (doubles with each flag) and shipping the union unpruned (Bun accepts a
+  missing workspace but not a dependency removed from a present one).
+- **Pairwise coverage from four flags.** Below four flags `check:templates`
+  generates every combination; from four, a pairwise cover: every two flags
+  in all four on/off states (none, all, and for each bit of a flag's index
+  the flags with and without it: 2 + 2 * ceil(log2 n) variants). It writes
+  `.scratch/check-templates.json` (template, coverage, flags, result, time).
+
 ## Settled here
 
 - **`__PROJECT_ENV__`** is a second placeholder: the project name upper-cased
@@ -153,11 +174,9 @@ build on them, so confirm or correct them.
   into `<name>.json`, and `_partials/<file>` fills an `include` line of an
   earlier layer's file. This keeps baseline files (Biome rules, hook, CI,
   AGENTS.md rules) in one place while templates add to them.
-- **Flags are layers.** `--<flag>` adds one layer on top. Flag layers may not
-  change dependencies, so one `bun.lock` per template serves every variant;
-  `check:templates` installs each variant with `--frozen-lockfile`, which fails
-  if a flag breaks this. Revisit when a flag needs dependencies (i18n,
-  Storybook): give that template one lockfile per variant.
+- **Flags are layers.** `--<flag>` adds one layer on top. The conformance
+  policy of a template with flags is JSON (`test/conformance/policy.json`)
+  so a flag adding a workspace extends it with a merge file.
 - **Templates are not linted in place.** They hold `__PROJECT__` placeholders
   and are only valid once generated, so the root gates exclude `templates/`
   and `check:templates` runs each generated project's own gates.

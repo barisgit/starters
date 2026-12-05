@@ -1,8 +1,9 @@
 // `bun run new <template> <target-dir> [--name <name>] [--<flag>...]`
 // The composition root of the generator: it resolves paths and arguments,
-// generates the project, initialises its Git repository, and formats and
-// sorts the imports of the files the generator rewrote (JSON merges and the
-// substituted name change line lengths and import order).
+// generates the project, initialises its Git repository, formats and sorts
+// the imports of the files the generator rewrote (JSON merges and the
+// substituted name change line lengths and import order), and prunes the
+// template's lockfile to the flags turned on.
 
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -112,6 +113,17 @@ try {
       ],
       target,
     );
+  // A template's bun.lock covers every flag. With some flags off, Bun drops
+  // what the project does not use, resolving the rest from the lockfile, so
+  // the project passes `bun install --frozen-lockfile`.
+  const flagsOff = Object.keys(template.flags).filter(
+    (flag) => !flags.includes(flag),
+  );
+  if (
+    flagsOff.length > 0 &&
+    (await Bun.file(join(target, "bun.lock")).exists())
+  )
+    await run(["bun", "install", "--lockfile-only"], target);
   const flagText = flags.length === 0 ? "" : ` (${flags.join(", ")})`;
   console.log(
     `Generated ${id}${flagText} as "${name}" in ${target}: ${result.files.length} files.\nNext: cd ${target} && bun install, then follow README.md.`,
