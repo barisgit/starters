@@ -4,6 +4,11 @@
 
 Updated as work lands; newest first.
 
+- station's CLI moved from citty to @stricli/core 1.3.0, mirroring his newest
+  CLI (no hand-written tree walk left; help is plain text from stricli).
+  `bun run check` passes for all three variants; a generated project passed
+  the walkthrough (JSON and exit codes, BUSY 11, `logs --follow`, USAGE exit 2
+  for an unknown flag, `--fake=yes`, a bad `--passes` and an unknown command).
 - station accepted: independent review approved after one repair round; a
   Playwright check of the fake server's page showed the device list, live
   phase and progress during a CLI run, and `?item=` following selection, in
@@ -84,12 +89,16 @@ build on them, so confirm or correct them.
 - **The third template is `station`**: a local daemon, an agent-facing CLI, a
   web UI and a native module (napi-rs), extracted from one of his tools and
   generalised. `station` is the final name (chosen over rig and workbench).
-- **station's CLI uses citty**, not trpc-cli and not a hand-written spec
-  table: one `defineCommand` per command whose `args` and `meta` drive parsing
-  and `--help`, nested subcommands for `server`; `logs` is one command with
-  `--lines` and `--follow`. One wrapper (`outcome.ts`) owns JSON output and
-  the fixed exit codes; flag values are parsed with the contract's zod
-  schemas inside `run`.
+- **station's CLI uses @stricli/core** (pinned exactly), mirroring his newest
+  CLI: one `buildCommand` per command, flag values parsed with the
+  contract's zod schemas, results through a typed context, stricli's errors
+  mapped to USAGE JSON and exit 2, a boolean `--x=value` refused before
+  stricli runs, examples in an `Examples:` block of `fullDescription`, and
+  `outcome.ts` owning JSON output and exit codes. Rejected: trpc-cli
+  (superseded before a spike), citty (not strict: exits 1 on usage errors
+  and accepts unknown flags and extra arguments, which needed a hand-written
+  tree walk), commander (swallows `--opt --flag` as the option's value
+  without guards).
 - **Published publicly** as `barisgit/starters`, after a scan of the full
   history and working tree for private names.
 
@@ -120,15 +129,11 @@ build on them, so confirm or correct them.
   race to install the toolchain. The starters' own CI installs the same pinned
   toolchain from `templates/station` before `bun run check`. Rust needs rustup
   on the machine; no system libraries.
-- **station's CLI wraps citty's parse.** Spiked on citty 0.2.2: `runMain`
-  exits 1 on a usage error, printing text usage on stdout and the message on
-  stderr; unknown flags (`list --bogus`) and extra arguments are accepted with
-  exit 0 (it parses with `strict: false`); `runCommand` throws errors named
-  `CLIError` (class not exported, messages coloured) and drops subcommand
-  results. So `apps/cli/src/dispatch.ts` walks `subCommands` itself, answers
-  `--help` with citty's `renderUsage`, rejects flags and arguments the command
-  does not declare, runs the command with `runCommand` and maps `CLIError` to
-  USAGE: exit 2 with the JSON error.
+- **station's CLI skips library typings.** @stricli/core 1.3.0 (the newest)
+  ships typings that break `exactOptionalPropertyTypes`
+  (`OptionalBooleanFlagParameter` narrows `default` to `undefined`), so
+  `apps/cli/tsconfig.json` alone sets `skipLibCheck`. Loosening `exactOptionalPropertyTypes` would weaken checks of
+  our own code; the rest of station and the baseline keep `skipLibCheck` off.
 - **station's fake keeps the Rust path.** `--fake` and the tests replace
   device IO but keep the addon's checksum, so the crate runs on every probe;
   tests and `--fake` therefore need the addon built (`bun run setup`, and
