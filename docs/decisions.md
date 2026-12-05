@@ -45,54 +45,22 @@ Updated as work lands; newest first.
   (CLI local backend and self-hosted), a production build with no generated
   drift, and rejected an `any`, an 80+ line function and a cross-app import.
 
-## Open: assumptions the owner has not confirmed
-
-These were accepted to start building. Each is reversible, but later templates
-build on them, so confirm or correct them.
-
-1. **One generator repository** with a shared baseline plus stack overlays,
-   rather than separate template repositories. `bun run new <template> <dir>`
-   emits a project; `bun run check` generates every variant and runs its
-   install and check.
-2. **Three templates are planned**: convex-web (built), sql-web (Elysia, oRPC,
-   Better Auth, Postgres; ORM undecided between Drizzle and MikroORM) and
-   station (built; see Settled by the owner).
-3. **The baseline** every project gets: pinned Bun, strict TypeScript 7, Biome
-   with the rule set of the owner's projects plus the quality-baseline size and
-   complexity limits, a pre-commit hook, one `check` command reused by CI, a
-   GitHub Actions workflow, AGENTS.md, CONTEXT.md, README, reference.json, a
-   worktree script, env validation, a logger, one composition root, a sample
-   registry, a boundary conformance test and one canonical end-to-end test.
-4. **convex-web defaults**: Better Auth through @convex-dev/better-auth and
-   Playwright + axe are on with no flag to turn them off; i18n, Storybook, PWA
-   and job queues are later flags.
-5. **Script names**: `typecheck`, not `check-types`.
-6. **Exact version pins** taken from the manifests and bun.lock files of the owner's existing
-   projects.
-
 ## Open: choices made here that the owner may want to change
 
-8. **Email and password sign-in** in convex-web, not the magic links of the
-   owner's projects: it needs no mail delivery locally or in the journey test. Email
-   verification is off until the project configures a mail sender.
-9. **Biome omits `useBlockStatements`** to match the braceless style of
+1. **Biome omits `useBlockStatements`** to match the braceless style of
    the owner's projects; the quality-baseline reference lists it.
-10. **No quality-baseline suppression script.** A new project has nothing to
-    grandfather; Biome already rejects unreasoned and unused suppressions.
-    Add the ratchet one of the owner's projects uses when a project adopts existing code.
-11. **Promote the headers check to baseline?** station's `scripts/headers.ts`
-    (an ownership comment atop every handwritten source file, 600-line cap on
-    Rust files) stays in the station overlay for now. It would hold in every
-    stack; moving it means a baseline script, a `check` step in each template
-    and fixing convex-web's files that lack a header.
+2. **No quality-baseline suppression script.** A new project has nothing to
+   grandfather; Biome already rejects unreasoned and unused suppressions.
+   Add the ratchet one of the owner's projects uses when a project adopts
+   existing code.
 
 ## Settled by the owner
 
 - **The third template is `station`**: a local daemon, an agent-facing CLI, a
-  web UI and a native module (napi-rs), extracted from one of the owner's tools and
-  generalised. `station` is the final name (chosen over rig and workbench).
-- **station's CLI uses @stricli/core** (pinned exactly), mirroring the owner's newest
-  CLI: one `buildCommand` per command, flag values parsed with the
+  web UI and a native module (napi-rs), extracted from one of the owner's
+  tools and generalised. `station` is the final name (chosen over rig and workbench).
+- **station's CLI uses @stricli/core** (pinned exactly), mirroring the owner's
+  newest CLI: one `buildCommand` per command, flag values parsed with the
   contract's zod schemas, results through a typed context, stricli's errors
   mapped to USAGE JSON and exit 2, a boolean `--x=value` refused before
   stricli runs, examples in an `Examples:` block of `fullDescription`, and
@@ -101,6 +69,28 @@ build on them, so confirm or correct them.
   and accepts unknown flags and extra arguments, which needed a hand-written
   tree walk), commander (swallows `--opt --flag` as the option's value
   without guards).
+- **Confirmed assumptions.** One generator repository with a shared
+  baseline plus stack overlays, not separate template repositories; three
+  templates (convex-web, sql-web, station); the baseline every project gets
+  (pinned Bun, strict TypeScript 7, Biome with the owner's rule set plus the
+  quality-baseline limits, pre-commit hook, one `check` reused by CI, a
+  GitHub Actions workflow, AGENTS.md, CONTEXT.md, README, reference.json, a
+  worktree script, env validation, a logger, one composition root, a sample
+  registry, a boundary conformance test, one canonical end-to-end test);
+  script name `typecheck`, not `check-types`; exact version pins from the
+  owner's existing projects' manifests and lockfiles.
+- **convex-web always has Better Auth and Playwright + axe**, with no flag to
+  turn them off; i18n and Storybook are flags, PWA and job queues later
+  flags.
+- **Email and password sign-in** in convex-web, not magic links: it needs no
+  mail delivery locally or in the journey test. Email verification stays off
+  until a project configures a mail sender.
+- **sql-web uses Drizzle** (Elysia, oRPC, Better Auth, Postgres). MikroORM
+  comes only as a later flag, when a project needs a unit of work or an
+  identity map. Not built yet.
+- **The file-header check stays station-only.** station's `scripts/headers.ts`
+  (an ownership comment atop every handwritten source file, a 600-line cap
+  on Rust files) is not promoted to the baseline.
 - **Generated projects get a CLAUDE.md** containing only `@AGENTS.md`
   (baseline layer), so Claude Code loads the same rules as other agents
   without a second copy to keep current.
@@ -141,9 +131,9 @@ build on them, so confirm or correct them.
   Biome 2.5.15 has no stable rule for it (`noExcessiveNestedCallbacks` is a
   nursery rule about callbacks), and cognitive complexity already weighs
   nesting. Templates add no second linter.
-- **station's headers check stays in its overlay** (`scripts/headers.ts`,
-  part of its `check`): Biome cannot require a leading comment, and clippy
-  has no file-length lint. Promoting it is open question 11.
+- **station's headers check is a script** (`scripts/headers.ts`, part of its
+  `check`): Biome cannot require a leading comment, and clippy has no
+  file-length lint.
 - **Stack setup in the baseline check job.** Baseline's check job has a
   column-0 `# include: ci-check-setup.yml` before the install, empty in the
   baseline; station fills it with `rustup toolchain install` (reading its
