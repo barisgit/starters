@@ -30,7 +30,7 @@ build on them, so confirm or correct them.
    install and check.
 2. **Three templates are planned**: convex-web (built), sql-web (Elysia, oRPC,
    Better Auth, Postgres; ORM undecided between Drizzle and MikroORM) and
-   cli/daemon/library. Only convex-web exists.
+   station (see Settled by Blaz).
 3. **The baseline** every project gets: pinned Bun, strict TypeScript 7, Biome
    with spice-workbench's rule set plus the quality-baseline size and
    complexity limits, a pre-commit hook, one `check` command reused by CI, a
@@ -56,6 +56,19 @@ build on them, so confirm or correct them.
 10. **No quality-baseline suppression script.** A new project has nothing to
     grandfather; Biome already rejects unreasoned and unused suppressions.
     Add braintide's ratchet when a project adopts existing code.
+
+## Settled by Blaz
+
+- **The third template is `station`**: a local daemon, an agent-facing CLI, a
+  web UI and a native module (napi-rs), extracted from one of his tools and
+  generalised. `station` is the final name (chosen over rig and workbench).
+- **station's CLI uses citty**, not trpc-cli and not a hand-written spec
+  table: one `defineCommand` per command whose `args` and `meta` drive parsing
+  and `--help`, nested subcommands for `server` and `logs`. One wrapper
+  (`outcome.ts`) owns JSON output and the fixed exit codes; flag values are
+  parsed with the contract's zod schemas inside `run`.
+- **Published publicly** as `barisgit/starters`, after a scan of the full
+  history and working tree for private names.
 
 ## Settled here
 
