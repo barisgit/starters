@@ -14,7 +14,9 @@ These came with the project starter.
 - **Biome** formats and lints with the recommended preset plus strict rules
   (no `any`, no non-null assertions, no unsafe casts, floating promises,
   `process.env` outside env modules, console outside scripts) and size limits:
-  600 lines per file, 80 per function, cognitive complexity 15.
+  600 lines per file (1000 for test files, whose cases repeat a shape), 80 per
+  function, cognitive complexity 15 (which also covers nesting depth) and 4
+  parameters (pass an object beyond that).
 - **One gate.** `bun run check` is the definition of passing; the pre-commit
   hook runs its fast part and CI runs all of it.
 - **Boundaries as tests.** `test/conformance/` rejects imports between

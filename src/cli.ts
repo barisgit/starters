@@ -1,7 +1,8 @@
 // `bun run new <template> <target-dir> [--name <name>] [--<flag>...]`
 // The composition root of the generator: it resolves paths and arguments,
-// generates the project, initialises its Git repository and formats the files
-// the JSON merges wrote.
+// generates the project, initialises its Git repository, and formats and
+// sorts the imports of the files the generator rewrote (JSON merges and the
+// substituted name change line lengths and import order).
 
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -98,13 +99,16 @@ try {
     target,
   });
   await run(["git", "init", "--quiet", "-b", "main"], target);
-  if (result.merged.length > 0)
+  if (result.reformat.length > 0)
     await run(
       [
         join(repoRoot, "node_modules/.bin/biome"),
-        "format",
+        "check",
         "--write",
-        ...result.merged,
+        "--linter-enabled=false",
+        "--files-ignore-unknown=true",
+        "--no-errors-on-unmatched",
+        ...result.reformat,
       ],
       target,
     );

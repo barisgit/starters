@@ -7,13 +7,19 @@
 //   (or `# include: <file>` in files with `#` comments) in an emitted file is
 //   replaced by `_partials/<file>`, so a later layer can fill a section of an
 //   earlier layer's file. Partials may include partials.
-// - `__PROJECT__` in any path or file becomes the project name.
+// - `__PROJECT__` in any path or file becomes the project name, and
+//   `__PROJECT_ENV__` its environment-variable prefix (upper case, `-` as `_`).
 
 import { chmod, mkdir, readdir, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 /** The placeholder the generator replaces with the project name. */
 export const projectToken = "__PROJECT__";
+/**
+ * The placeholder for the project's environment-variable prefix, so two
+ * generated projects on one machine never read each other's variables.
+ */
+export const projectEnvToken = "__PROJECT_ENV__";
 
 const mergeSuffix = ".merge.json";
 const partialsDir = "_partials/";
@@ -39,13 +45,29 @@ export type GenerateOptions = {
 export type GenerateResult = {
   /** Project-relative paths of every written file. */
   readonly files: readonly string[];
-  /** The files produced by a JSON merge, which want the formatter. */
-  readonly merged: readonly string[];
+  /**
+   * Project-relative paths of the files the generator rewrote: a JSON merge
+   * or a substituted name changes their line lengths and import order, so
+   * they want the formatter.
+   */
+  readonly reformat: readonly string[];
 };
 
 /** Lower-case npm-style name, usable as a package scope and a directory. */
 export function isProjectName(name: string): boolean {
   return /^[a-z][a-z0-9-]*$/.test(name);
+}
+
+/** The environment-variable prefix of a project: `my-rig` gives `MY_RIG`. */
+export function envPrefixOf(name: string): string {
+  return name.toUpperCase().replaceAll("-", "_");
+}
+
+/** Replaces both placeholders in a path or a file's text. */
+function substitute(text: string, name: string): string {
+  return text
+    .replaceAll(projectEnvToken, envPrefixOf(name))
+    .replaceAll(projectToken, name);
 }
 
 /** Builds the project described by `options` into its target directory. */
@@ -63,27 +85,22 @@ export async function generate(
     await applyLayer(files, options.layersRoot, layer);
 
   const written: string[] = [];
+  const reformat: string[] = [];
   for (const [path, file] of [...files].sort(([a], [b]) =>
     a.localeCompare(b),
   )) {
     if (path.startsWith(partialsDir)) continue;
-    const outputPath = join(
-      options.target,
-      path.replaceAll(projectToken, options.name),
-    );
-    const text = resolveIncludes(path, file.text, files).replaceAll(
-      projectToken,
-      options.name,
-    );
+    const outputPath = join(options.target, substitute(path, options.name));
+    const resolved = resolveIncludes(path, file.text, files);
+    const text = substitute(resolved, options.name);
     await mkdir(dirname(outputPath), { recursive: true });
     await Bun.write(outputPath, text);
     if (file.executable) await chmod(outputPath, 0o755);
     written.push(path);
+    if (file.merged || text !== resolved)
+      reformat.push(substitute(path, options.name));
   }
-  return {
-    files: written,
-    merged: written.filter((path) => files.get(path)?.merged === true),
-  };
+  return { files: written, reformat };
 }
 
 async function requireEmpty(target: string): Promise<void> {
