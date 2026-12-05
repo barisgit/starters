@@ -27,6 +27,11 @@ export const templates = {
           "Adds a Docker Compose file for a self-hosted Convex backend and dashboard.",
         layer: "convex-web-selfhost",
       },
+      storybook: {
+        summary:
+          "Adds a Storybook app with a story for every packages/ui component, built by the check.",
+        layer: "convex-web-storybook",
+      },
     },
   },
   station: {

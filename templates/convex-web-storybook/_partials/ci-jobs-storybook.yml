@@ -1,0 +1,16 @@
+
+  # Every packages/ui story rendered in light and dark, failing on WCAG A and
+  # AA violations or console errors. It needs a browser, so it is not part of
+  # `bun run check`, which already builds Storybook.
+  stories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright-core install --with-deps --only-shell chromium
+        working-directory: apps/storybook
+      - run: bun run test:stories

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // The test reads the built index, so `bun run check` builds Storybook
+    // and a story that fails to compile fails the check.
+    "test": {
+      "dependsOn": ["build", "transit"]
+    },
+    // Renders every built story in a browser; always reruns.
+    "test:stories": {
+      "dependsOn": ["build"],
+      "cache": false
+    }
+  }
+}

@@ -4,9 +4,14 @@
 
 Updated as work lands; newest first.
 
+- `--storybook` for convex-web: `apps/storybook` (Storybook 10.5.10, React +
+  Vite) with stories in `packages/ui/stories`. `check:templates convex-web`
+  passes all four variants; a generated project's check fails on a story
+  with a bad import or a type error, and `bun run test:stories` renders all
+  stories in light and dark with axe. Its CI job has not run on GitHub yet.
 - Flags may now add dependencies (one union lockfile per template, pruned at
-  generation; pairwise coverage from four flags). `--i18n` and `--storybook`
-  for convex-web are in progress.
+  generation; pairwise coverage from four flags). `--i18n` for convex-web is
+  in progress.
 
 - station's CLI moved from citty to @stricli/core 1.3.0, mirroring the owner's newest
   CLI (no hand-written tree walk left; help is plain text from stricli).
@@ -119,6 +124,24 @@ Updated as work lands; newest first.
   `.scratch/check-templates.json` (template, coverage, flags, result, time).
 
 ## Settled here
+
+- **convex-web's `--storybook` mirrors the owner's existing projects.**
+  Storybook and @storybook/react-vite 10.5.10 with the same Vite, React and
+  Tailwind pins as convex-web; `.storybook/main.ts` globs
+  `packages/ui/stories`, its Vite config has only React and Tailwind, and
+  `scripts/test-stories.ts` (playwright-core 1.62.1, axe-core 4.14.0) renders
+  every built story. Stories live in `packages/ui/stories`, beside the
+  components, typechecked by the ui package (the flag adds
+  `@storybook/react-vite` to its dev dependencies and `stories` to its
+  tsconfig); `apps/storybook` may import only `packages/ui`. The generated
+  check builds Storybook through `apps/storybook`'s test, which reads the
+  built index and requires a `Components/<Name>` story for every component
+  the ui package exports: the build fails on a broken import, the ui
+  typecheck on a type error. Rendering needs a browser, so it is a CI job
+  (`ci-jobs-storybook.yml`, a hook in convex-web's `ci-jobs.yml`), not part of
+  `check`. convex-web's tokens follow `prefers-color-scheme`, so there is no
+  theme toolbar; the render test switches the browser's colour scheme
+  instead.
 
 - **`__PROJECT_ENV__`** is a second placeholder: the project name upper-cased
   with `-` as `_`. Environment variables carry it as a prefix, so two
