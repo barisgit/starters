@@ -18,6 +18,10 @@ first, even this checkout's `bun run dev`, so it cannot test another checkout.
 
 <!-- include: readme-selfhost.md -->
 
+<!-- include: readme-i18n.md -->
+
+<!-- include: readme-storybook.md -->
+
 ## Deploy
 
 The web app deploys to Vercel with the root directory `apps/web`

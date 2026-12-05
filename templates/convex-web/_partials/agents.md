@@ -55,3 +55,7 @@ test/conformance/   workspace boundary policy and its test
   `packages/domain`.
 - User-visible changes are verified in the running app; extend the journey in
   `apps/e2e` when the canonical path changes.
+
+<!-- include: agents-i18n.md -->
+
+<!-- include: agents-storybook.md -->
