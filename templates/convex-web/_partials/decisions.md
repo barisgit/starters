@@ -22,3 +22,7 @@
   fail on WCAG A/AA violations.
 - **Vercel** hosts the web app; Nitro's compatibility date is pinned in
   `apps/web/vite.config.ts`.
+
+<!-- include: decisions-i18n.md -->
+
+<!-- include: decisions-storybook.md -->
