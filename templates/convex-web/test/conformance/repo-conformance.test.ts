@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { policy } from "./policy";
@@ -13,9 +13,16 @@ const workspaces = [
   "packages/ui",
 ];
 
+/** Every fixture made, removed once the tests end. */
+const fixtures: string[] = [];
+afterAll(() => {
+  for (const dir of fixtures) rmSync(dir, { recursive: true, force: true });
+});
+
 /** A project with this repository's workspaces plus `files`. */
 function fixture(files: Readonly<Record<string, string>>): string {
   const root = mkdtempSync(join(tmpdir(), "conformance-"));
+  fixtures.push(root);
   const all: Record<string, string> = {
     "package.json": JSON.stringify({ workspaces: ["apps/*", "packages/*"] }),
     ...Object.fromEntries(
