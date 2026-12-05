@@ -1,5 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["bun"] },
+  "compilerOptions": {
+    "types": ["bun"],
+    // @stricli/core 1.3.0's typings break exactOptionalPropertyTypes
+    // (OptionalBooleanFlagParameter's `default: undefined`); this workspace
+    // skips checking library typings, its own code stays fully checked.
+    "skipLibCheck": true
+  },
   "include": ["src"]
 }

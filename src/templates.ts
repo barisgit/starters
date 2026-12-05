@@ -31,7 +31,7 @@ export const templates = {
   },
   station: {
     summary:
-      "Turbo + Bun monorepo: local server (page + oRPC) owning devices, agent CLI (citty), Base UI kit, Rust core behind a napi-rs addon.",
+      "Turbo + Bun monorepo: local server (page + oRPC) owning devices, agent CLI (stricli), Base UI kit, Rust core behind a napi-rs addon.",
     layers: ["baseline", "station"],
     flags: {},
   },
