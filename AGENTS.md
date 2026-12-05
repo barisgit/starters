@@ -86,9 +86,12 @@ than replacing it, so baseline rules stay in one place.
 
 ## Rules
 
-- Copy deliberate choices from Blaz's recent projects (spice-workbench,
-  mailmerge-next, braintide) rather than generic templates, and record why in
-  docs/decisions.md.
+- Copy deliberate choices from the owner's existing projects rather than
+  generic templates, and record why in docs/decisions.md.
+- Keep agent instructions and other repository text impersonal: no personal
+  names and no private repository names (say "the owner", "the owner's
+  existing projects"). The repository is public, and instructions should say
+  what to do and why, not whose habit it is.
 - Every generated project must pass its own `bun run check` with no network
   services and no accounts; `check:templates` enforces it.
 - Pin exact versions. Upgrade a template's versions together, then relock.
