@@ -1,0 +1,8 @@
+{
+  "overrides": [
+    {
+      "includes": ["apps/storybook/scripts/**"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    }
+  ]
+}

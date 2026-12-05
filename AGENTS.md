@@ -16,6 +16,7 @@ test/                 generator, emitted lifecycle and layer/registry tests
 templates/baseline/   files every project gets
 templates/convex-web/ the convex-web overlay, including its bun.lock
 templates/convex-web-selfhost/  the --convex-selfhost flag layer
+templates/convex-web-storybook/ the --storybook flag layer
 templates/station/    the station overlay: server, CLI, web UI, Rust crate + napi addon,
                       its bun.lock and Cargo.lock
 ```

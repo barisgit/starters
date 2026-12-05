@@ -1,0 +1,5 @@
+/* The ui package's tokens and base rules, plus the classes the stories and
+   this preview use: Tailwind only scans the ui package's src by itself. */
+@import "@__PROJECT__/ui/styles.css";
+@source "../../../packages/ui/stories";
+@source "./preview.tsx";
