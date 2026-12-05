@@ -145,7 +145,7 @@ test("run probe prints one summary object; the holder defaults to cli:<user>", a
   });
 });
 
-test("a run on a busy device is BUSY naming the holder; --stream prints events first", async () => {
+test("a run on a busy device, and server stop, are BUSY naming the holder; --stream prints events first", async () => {
   const first = start([
     "run",
     "probe",
@@ -178,11 +178,17 @@ test("a run on a busy device is BUSY naming the holder; --stream prints events f
     "agent-b",
     "--fake",
   );
-  expect(second.exit).toBe(exits.BUSY.exit);
-  expect(second.json.error).toMatchObject({
-    code: "BUSY",
-    data: { device: "dev-2", heldBy: "agent-a", action: "probe" },
-  });
+  // Both refusals carry the contract's BUSY data, exactly.
+  const stop = await cli("server", "stop", "--fake");
+  for (const refused of [second, stop]) {
+    expect(refused.exit).toBe(exits.BUSY.exit);
+    expect(refused.json.error).toMatchObject({ code: "BUSY" });
+    expect(refused.json.error?.data).toEqual({
+      device: "dev-2",
+      heldBy: "agent-a",
+      action: "probe",
+    });
+  }
   const done = await finish(first);
   expect(done).toMatchObject({
     exit: 0,
@@ -255,7 +261,7 @@ test("a bad __PROJECT_ENV___* value is a USAGE error naming it, before any serve
   expect(result.json.error?.message).toContain('__PROJECT_ENV___PORT="eighty"');
 });
 
-test("--help prints citty's usage text; the top level adds the exit codes", async () => {
+test("--help prints citty's usage as plain text; the top level adds the exit codes", async () => {
   const top = await cli("--help");
   expect(top.exit).toBe(0);
   expect(top.stdout).toContain("devices");
@@ -263,6 +269,10 @@ test("--help prints citty's usage text; the top level adds the exit codes", asyn
   const probe = await cli("run", "probe", "--help");
   expect(probe.exit).toBe(0);
   expect(probe.stdout).toContain("--device");
+  for (const { stdout } of [top, probe]) {
+    expect(stdout).not.toContain("\u001b[");
+    expect(stdout).not.toMatch(/[ \t]$/m);
+  }
 });
 
 test.each([

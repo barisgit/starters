@@ -4,6 +4,12 @@
 
 Updated as work lands; newest first.
 
+- station review round 1 repaired: dev and fake servers restart on edits
+  (`bun --watch`) instead of hot-reloading, so a reload can no longer drop the
+  per-device lock; the UI kit is cut to what the page uses and the theme is
+  dark only; help text is plain; `server stop`'s BUSY carries the contract's
+  data; conformance fixtures are removed after the tests (station and
+  convex-web). `bun run check` passes for all three variants.
 - station template committed (generator token, baseline lint/CI hook, the
   overlay, docs). `bun run check` passes for all three variants; a generated
   station project passed the fake-server CLI walkthrough (JSON results, exit
@@ -66,8 +72,6 @@ build on them, so confirm or correct them.
     Rust files) stays in the station overlay for now. It would hold in every
     stack; moving it means a baseline script, a `check` step in each template
     and fixing convex-web's files that lack a header.
-12. **station's theme follows the OS** (light, dark from
-    `prefers-color-scheme`), as the source kit does, rather than dark only.
 
 ## Settled by Blaz
 
@@ -76,9 +80,10 @@ build on them, so confirm or correct them.
   generalised. `station` is the final name (chosen over rig and workbench).
 - **station's CLI uses citty**, not trpc-cli and not a hand-written spec
   table: one `defineCommand` per command whose `args` and `meta` drive parsing
-  and `--help`, nested subcommands for `server` and `logs`. One wrapper
-  (`outcome.ts`) owns JSON output and the fixed exit codes; flag values are
-  parsed with the contract's zod schemas inside `run`.
+  and `--help`, nested subcommands for `server`; `logs` is one command with
+  `--lines` and `--follow`. One wrapper (`outcome.ts`) owns JSON output and
+  the fixed exit codes; flag values are parsed with the contract's zod
+  schemas inside `run`.
 - **Published publicly** as `barisgit/starters`, after a scan of the full
   history and working tree for private names.
 
@@ -108,7 +113,7 @@ build on them, so confirm or correct them.
   `rust-toolchain.toml`) and the Rust cache, so the parallel cargo tasks never
   race to install the toolchain. The starters' own CI installs the same pinned
   toolchain from `templates/station` before `bun run check`. Rust needs rustup
-  on the machine; no libudev, since nothing opens serial ports.
+  on the machine; no system libraries.
 - **station's CLI wraps citty's parse.** Spiked on citty 0.2.2: `runMain`
   exits 1 on a usage error, printing text usage on stdout and the message on
   stderr; unknown flags (`list --bogus`) and extra arguments are accepted with

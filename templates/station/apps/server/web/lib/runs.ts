@@ -22,13 +22,9 @@ export type LogLine = {
 
 export type Run = {
   action: ActionName;
-  /** Who started it when another client did; null for this page. */
-  heldBy: string | null;
   running: boolean;
   phase: string | null;
   progress: { done: number; total: number } | null;
-  ok: boolean | null;
-  summary: string | null;
 };
 
 export type Entry = { run: Run | null; log: LogLine[] };
@@ -36,7 +32,7 @@ export type Entry = { run: Run | null; log: LogLine[] };
 const logLimit = 2000;
 const empty: Entry = { run: null, log: [] };
 
-export const clockTime = (date: Date) =>
+const clockTime = (date: Date) =>
   date.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
@@ -131,7 +127,7 @@ export class Runs {
     else {
       const { ok, summary } = event.result;
       this.#append(device, ok ? "out" : "err", summary);
-      this.#patch(device, { running: false, ok, summary });
+      this.#patch(device, { running: false });
     }
   }
 
@@ -139,15 +135,7 @@ export class Runs {
     const before = this.entry(device);
     this.#update(device, (entry) => ({
       ...entry,
-      run: {
-        action,
-        heldBy,
-        running: true,
-        phase: null,
-        progress: null,
-        ok: null,
-        summary: null,
-      },
+      run: { action, running: true, phase: null, progress: null },
     }));
     const by = heldBy === null ? "" : ` by ${heldBy}`;
     this.#append(device, "mark", `${action}${by}  ${clockTime(new Date())}`);
@@ -164,7 +152,7 @@ export class Runs {
       if (heldBy === null)
         showError(this.#toasts, { title: `${action}: ${title}`, message });
       this.#append(device, "err", `${title}: ${message}`);
-      this.#patch(device, { running: false, ok: false, summary: message });
+      this.#patch(device, { running: false });
     }
     const { orpc, queryClient } = this.#api;
     void queryClient.invalidateQueries({

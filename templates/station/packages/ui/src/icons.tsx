@@ -1,28 +1,18 @@
 // The kit's inline SVG icons: chevron, cross and spinner.
 import { cn } from "./cn";
 
-/** A 12 px chevron; points right, or down inside a picker trigger. */
-export function Chevron({
-  dir,
-  className,
-}: {
-  dir: "down" | "right";
-  className?: string;
-}) {
+/** A 12 px chevron pointing down, as in a picker trigger. */
+export function Chevron({ className }: { className?: string }) {
   return (
     <svg
       width="12"
       height="12"
       viewBox="0 0 12 12"
-      className={cn(
-        "size-3 flex-none",
-        dir === "down" && "rotate-90",
-        className,
-      )}
+      className={cn("size-3 flex-none", className)}
       aria-hidden="true"
     >
       <path
-        d="M4.5 2.5 8 6l-3.5 3.5"
+        d="M2.5 4.5 6 8l3.5-3.5"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"

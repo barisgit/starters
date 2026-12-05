@@ -93,7 +93,7 @@ export function claimServerFile(
           throw error;
       }
       const holder = readInfo(path);
-      // A `bun --hot` reload claims again from the same process.
+      // `bun --watch` restarts the server in the same process, same PID.
       if (holder && holder.pid !== info.pid && isAlive(holder.pid))
         return holder;
       if (holder) removeStaleServerFile(path, holder);

@@ -5,8 +5,8 @@
   ],
   "scripts": {
     "setup": "bun install && bun run native",
-    "dev": "bun run native && bun --hot apps/server/src/main.ts",
-    "fake": "bun run native && bun --hot apps/server/src/main.ts --fake",
+    "dev": "bun run native && bun --watch apps/server/src/main.ts",
+    "fake": "bun run native && bun --watch apps/server/src/main.ts --fake",
     "cli": "bun apps/cli/src/main.ts",
     "native": "turbo run build --filter=@__PROJECT__/native --output-logs=errors-only",
     "check": "bun run lint && bun run headers && turbo run typecheck test clippy fmt-check cargo-test --output-logs=errors-only && tsc && bun test ./test",

@@ -83,10 +83,12 @@ export function DevicePanel({ device }: { device: Device }) {
   const { runs } = usePage();
   const { run, log } = useEntry(runs, device.id);
   const [passes, setPasses] = useState(1);
-  const busy = device.run !== null || (run?.running ?? false);
+  const running = run?.running ?? false;
+  const busy = device.run !== null || running;
   const { text, tone, detail } = heading(device, run);
   const pct = run?.running ? percent(run.progress) : null;
-  // A run another client started is followed into this view.
+  // A run another client started is followed into this view; the button
+  // spins only for this page's own run.
   const other = device.run !== null && device.run.heldBy !== PAGE_HOLDER;
   useEffect(() => {
     if (other && device.run) runs.follow(device.id, device.run);
@@ -124,8 +126,7 @@ export function DevicePanel({ device }: { device: Device }) {
           disabled={busy}
         />
         <Button
-          size="md"
-          loading={run?.running ?? false}
+          loading={running && !other}
           disabled={busy}
           onClick={() =>
             void runs.start(device.id, { action: "probe", passes })

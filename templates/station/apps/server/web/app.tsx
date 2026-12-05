@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DeviceList } from "./components/device-list";
 import { DevicePanel } from "./components/device-panel";
+import { errorText, isOutdated } from "./lib/api";
 import { usePage } from "./lib/page";
 import { itemFromUrl, shownOf, urlWithItem } from "./lib/selection";
 
@@ -36,7 +37,9 @@ export function App() {
         <h1 className="font-[650] text-lg">__PROJECT__</h1>
         {devices.isError && (
           <span className="ml-auto font-semibold text-bad text-sm">
-            Server not responding
+            {isOutdated(devices.error)
+              ? errorText(devices.error).title
+              : "Server not responding"}
           </span>
         )}
       </header>

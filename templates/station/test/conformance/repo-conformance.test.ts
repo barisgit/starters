@@ -1,7 +1,13 @@
 // The workspace boundaries hold in this repository, and the scan catches
 // each kind of crossing.
-import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { afterAll, describe, expect, test } from "bun:test";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { policy } from "./policy";
@@ -10,9 +16,16 @@ import { scanRepository } from "./scan";
 const root = join(import.meta.dir, "../..");
 const workspaces = Object.keys(policy.imports);
 
+/** Every fixture made, removed once the tests end. */
+const fixtures: string[] = [];
+afterAll(() => {
+  for (const dir of fixtures) rmSync(dir, { recursive: true, force: true });
+});
+
 /** A project with this repository's workspaces plus `files`. */
 function fixture(files: Readonly<Record<string, string>>): string {
   const dir = mkdtempSync(join(tmpdir(), "conformance-"));
+  fixtures.push(dir);
   const all: Record<string, string> = {
     "package.json": JSON.stringify({ workspaces: ["apps/*", "packages/*"] }),
     ...Object.fromEntries(
