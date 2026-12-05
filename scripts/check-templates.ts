@@ -41,6 +41,16 @@ function packageLines(lock: string): string[] {
 }
 
 /**
+ * What an entry resolved: its value (`["name@version", ..., integrity]`)
+ * without its key. The key is the hoisting path, which moves when pruning
+ * drops a flag's packages (a nested `a/b` can become the top-level `b`)
+ * without resolving anything new.
+ */
+function resolution(line: string): string {
+  return line.slice(line.indexOf('": [') + 3);
+}
+
+/**
  * Whether the project's pruned lockfile resolved every package from the
  * template's lockfile; false (with the strays printed) when Bun resolved
  * something new, meaning the template needs `bun run lock`.
@@ -57,11 +67,11 @@ async function resolvedFromTemplateLock(
   const known = new Set(
     packageLines(
       (await templateLock.text()).replaceAll(projectToken, probeName),
-    ),
+    ).map(resolution),
   );
   const strays = packageLines(
     await Bun.file(join(project, "bun.lock")).text(),
-  ).filter((line) => !known.has(line));
+  ).filter((line) => !known.has(resolution(line)));
   if (strays.length > 0)
     console.error(
       `Resolved outside templates/${ownLayer}/bun.lock; run \`bun run lock ${id}\`:\n${strays.join("\n")}`,
