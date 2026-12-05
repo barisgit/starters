@@ -1,0 +1,25 @@
+{
+  "name": "@__PROJECT__/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "__PROJECT__": "./src/main.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@__PROJECT__/contract": "workspace:*",
+    "@__PROJECT__/runtime": "workspace:*",
+    "@orpc/client": "1.17.2",
+    "@orpc/contract": "1.17.2",
+    "citty": "0.2.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@__PROJECT__/server": "workspace:*",
+    "@types/bun": "1.4.4"
+  }
+}

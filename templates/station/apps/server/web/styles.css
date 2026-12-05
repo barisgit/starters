@@ -1,0 +1,3 @@
+/* The kit's theme and controls; Tailwind scans this page's sources too. */
+@import "@__PROJECT__/ui/styles.css";
+@source "./";

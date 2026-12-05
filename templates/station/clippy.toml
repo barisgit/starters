@@ -1,0 +1,5 @@
+# Rust limits beside the pedantic group, whose too_many_lines holds functions
+# to its default of 100 lines. TypeScript limits are in biome.json; the .rs
+# file length is held by scripts/headers.ts.
+too-many-arguments-threshold = 4
+excessive-nesting-threshold = 4

@@ -1,0 +1,8 @@
+{
+  "files": {
+    "includes": ["!!packages/native/index.js", "!!packages/native/index.d.ts"]
+  },
+  "css": {
+    "parser": { "tailwindDirectives": true }
+  }
+}

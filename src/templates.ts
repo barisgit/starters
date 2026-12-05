@@ -29,6 +29,12 @@ export const templates = {
       },
     },
   },
+  station: {
+    summary:
+      "Turbo + Bun monorepo: local server (page + oRPC) owning devices, agent CLI (citty), Base UI kit, Rust core behind a napi-rs addon.",
+    layers: ["baseline", "station"],
+    flags: {},
+  },
 } as const satisfies Record<string, TemplateDefinition>;
 
 export type TemplateId = keyof typeof templates;

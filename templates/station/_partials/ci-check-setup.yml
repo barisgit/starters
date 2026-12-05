@@ -1,0 +1,4 @@
+      # Install the toolchain rust-toolchain.toml pins once, before the
+      # parallel cargo tasks of the check race to install it.
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
