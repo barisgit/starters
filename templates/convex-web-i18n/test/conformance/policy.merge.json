@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "apps/web": ["packages/i18n"],
+    "packages/i18n": ["packages/domain"]
+  }
+}

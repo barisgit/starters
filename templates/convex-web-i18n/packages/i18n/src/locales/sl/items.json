@@ -1,0 +1,13 @@
+{
+  "items.title": "Postavke",
+  "items.signOut": "Odjava",
+  "items.new.label": "Nova postavka",
+  "items.new.submit": "Dodaj",
+  "items.list.label": "Postavke",
+  "items.list.empty": "Ni še nobene postavke.",
+  "items.list.loading": "Nalaganje postavk …",
+  "items.status.open": "Odprto",
+  "items.status.done": "Končano",
+  "items.mark.open": "Označi kot odprto",
+  "items.mark.done": "Označi kot končano"
+}
