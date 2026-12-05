@@ -1,56 +1,50 @@
 // `logs`: the server log as plain text lines, the one command that prints no
 // JSON, so it reads like `tail` (`--follow` like `tail -f`, across rotation).
-// It reads the file itself and works with no server running.
+// It reads the file itself and works with no server running; one log per
+// cache serves both modes, so `--fake` changes nothing.
 import {
   followServerLog,
   readServerLog,
   serverLogPath,
 } from "@__PROJECT__/runtime/server-log";
-import { defineCommand } from "citty";
+import { buildCommand } from "@stricli/core";
 import { z } from "zod";
-import type { CliContext } from "./context";
-import { CliError } from "./outcome";
+import { act, docs, GLOBAL, type Global, toggle, value } from "./stricli";
 
-const Lines = z.coerce.number().int().min(0);
-
-export const logs = (context: CliContext) =>
-  defineCommand({
-    meta: {
-      name: "logs",
-      description:
-        "The server log's last lines as text, `<ISO time> <level> <text>`: info (start, stop, each action's start and end with its result), error (failed requests, crashes), trace (with __PROJECT_ENV___TRACE=1: action phases). Reaches into the rotated server.log.1. Needs no server; a failure is the usual JSON error.",
-    },
-    args: {
+export const logs = buildCommand({
+  docs: docs(
+    "logs",
+    "The server log's last lines as text (--follow: then new ones until Ctrl-C)",
+    [
+      "Prints the last --lines lines (default 50) of <cache>/server.log as plain",
+      "text, not JSON: `<ISO time> <level> <text>`, level info (start, stop, each",
+      "action's start and end with its result), error (failed requests, crashes)",
+      "or trace (with __PROJECT_ENV___TRACE=1: action phases). Past its size limit the",
+      "server moves the log to server.log.1 (one backup), which --lines reaches",
+      "into. Needs no server. A failure is the usual JSON error object.",
+    ].join("\n"),
+    ["", "--lines 200", "-f"],
+  ),
+  parameters: {
+    flags: {
+      ...GLOBAL,
       lines: {
-        type: "string",
-        alias: "n",
+        ...value("n", z.coerce.number().int().min(0), "How many lines"),
         default: "50",
-        valueHint: "n",
-        description: "How many lines",
       },
-      follow: {
-        type: "boolean",
-        alias: "f",
-        description: "Keep printing new lines until Ctrl-C",
-      },
+      follow: toggle("Keep printing new lines until Ctrl-C"),
     },
-    run: async ({ args }) => {
-      const count = Lines.safeParse(args.lines);
-      if (!count.success)
-        throw new CliError(
-          "USAGE",
-          `--lines: expected a whole number, got '${args.lines}'`,
-          {
-            hint: "logs --help shows the usage",
-          },
-        );
-      const path = serverLogPath(context.env().__PROJECT_ENV___CACHE);
+    aliases: { n: "lines", f: "follow" },
+  },
+  func: act<Global & { lines: number; follow: boolean }>(
+    async ({ env, lines: count, follow }) => {
+      const path = serverLogPath(env.__PROJECT_ENV___CACHE);
       const write = (batch: string[]) => {
         if (batch.length > 0) process.stdout.write(`${batch.join("\n")}\n`);
       };
-      const { lines, end } = readServerLog(path, count.data);
+      const { lines, end } = readServerLog(path, count);
       write(lines);
-      if (args.follow === true) {
+      if (follow) {
         const stop = new AbortController();
         process.once("SIGINT", () => stop.abort());
         // From where the read stopped: a line written in between is neither lost nor repeated.
@@ -58,4 +52,5 @@ export const logs = (context: CliContext) =>
       }
       return undefined;
     },
-  });
+  ),
+});

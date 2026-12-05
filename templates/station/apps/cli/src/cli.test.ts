@@ -261,7 +261,7 @@ test("a bad __PROJECT_ENV___* value is a USAGE error naming it, before any serve
   expect(result.json.error?.message).toContain('__PROJECT_ENV___PORT="eighty"');
 });
 
-test("--help prints citty's usage as plain text; the top level adds the exit codes", async () => {
+test("--help prints stricli's help as plain text with examples; the top level adds the exit codes", async () => {
   const top = await cli("--help");
   expect(top.exit).toBe(0);
   expect(top.stdout).toContain("devices");
@@ -269,6 +269,7 @@ test("--help prints citty's usage as plain text; the top level adds the exit cod
   const probe = await cli("run", "probe", "--help");
   expect(probe.exit).toBe(0);
   expect(probe.stdout).toContain("--device");
+  expect(probe.stdout).toContain("Examples:");
   for (const { stdout } of [top, probe]) {
     expect(stdout).not.toContain("\u001b[");
     expect(stdout).not.toMatch(/[ \t]$/m);
@@ -279,6 +280,10 @@ test.each([
   ["an unknown command", ["nonsense"], "USAGE"],
   ["a group without its subcommand", ["server"], "USAGE"],
   ["an unknown flag", ["devices", "list", "--bogus"], "USAGE"],
+  ["a boolean flag with a value", ["devices", "list", "--fake=yes"], "USAGE"],
+  ["a short boolean flag with a value", ["logs", "-f=no"], "USAGE"],
+  ["a negated boolean flag", ["devices", "list", "--no-fake"], "USAGE"],
+  ["a flag before the command", ["--fake", "devices", "list"], "USAGE"],
   ["an extra argument", ["devices", "list", "extra"], "USAGE"],
   ["a missing required flag", ["run", "probe", "--fake"], "USAGE"],
   ["a flag without its value", ["run", "probe", "--device"], "USAGE"],

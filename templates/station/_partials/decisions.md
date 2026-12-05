@@ -5,11 +5,15 @@
   holder. The CLI starts the server headless when none runs, like adb.
 - **oRPC contract** in its own package with a version header; the server
   refuses another version, so a stale page or CLI fails loudly.
-- **The CLI is for agents**: citty commands, one JSON object per call and a
-  fixed exit-code table. citty's own usage errors exit 1 with text, and it
-  accepts unknown flags, so `apps/cli/src/dispatch.ts` finds the command,
-  rejects undeclared flags and arguments, and maps citty's errors to USAGE
-  (exit 2) with JSON.
+- **The CLI is for agents**: @stricli/core, strict about flags and
+  arguments; one `buildCommand` per command, flag values parsed with the
+  contract's zod schemas, one JSON object per call and a fixed exit-code
+  table (`apps/cli/src/outcome.ts`). `main.ts` turns stricli's refusals, a
+  boolean flag given a value (`--fake=yes`, which stricli would parse) and a
+  group named alone into USAGE (exit 2) with JSON.
+- **The CLI skips library typings** (`skipLibCheck` in `apps/cli` only):
+  @stricli/core 1.3.0's typings break `exactOptionalPropertyTypes`. Its own
+  code stays fully checked.
 - **Rust behind napi-rs.** `crates/devices` is pure Rust and testable with
   `cargo test`; `packages/native` only converts types. The addon's loader and
   typings are committed so TypeScript checks need no fresh build; CI's

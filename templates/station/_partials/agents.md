@@ -19,7 +19,7 @@ flowchart LR
 ```text
 apps/server/        Bun.serve: page (HTML import) + /rpc; src/main.ts is its composition root
   web/                the page (React, React Query); ?item=<id> holds the shown device
-apps/cli/           agent CLI (citty); src/main.ts is its composition root
+apps/cli/           agent CLI (stricli); src/main.ts is its composition root
 packages/contract/  oRPC contract: schemas, errors, CONTRACT_VERSION
 packages/core/      router, Devices (one action per device), probe, run log, clock, fakes
 packages/runtime/   env, server file, server log, temp dirs: what CLI and server share
