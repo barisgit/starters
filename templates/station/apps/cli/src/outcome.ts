@@ -20,7 +20,7 @@ export const exits: Record<Code, { exit: number; means: string }> = {
   OK: { exit: 0, means: "done; for run, the action passed" },
   ERROR: {
     exit: 1,
-    means: "unexpected failure (a bug or a dropped connection)",
+    means: "unexpected failure (a bug)",
   },
   USAGE: { exit: 2, means: "bad command, flags or env; nothing was sent" },
   ACTION_FAILED: {
@@ -29,7 +29,7 @@ export const exits: Record<Code, { exit: number; means: string }> = {
   },
   SERVER_UNAVAILABLE: {
     exit: 4,
-    means: "no server could be started or reached",
+    means: "no server could be started or reached, or it went away mid-call",
   },
   SERVER_OUTDATED: {
     exit: 5,
@@ -67,8 +67,45 @@ export class CliError extends Error {
 const isCode = (code: string): code is Code => Object.hasOwn(exits, code);
 
 /**
- * Any thrown value as a CliError: contract errors keep their code, a refused
- * connection is SERVER_UNAVAILABLE, anything else is ERROR.
+ * The socket errors Bun's fetch throws when the server is gone, by `code`:
+ * refused before the call, or reset during it (the server stopped or
+ * restarted, also mid-stream). Other errors stay ERROR, so bugs keep exit 1.
+ */
+const lostServer = new Map([
+  [
+    "ECONNREFUSED",
+    {
+      message: "the server does not answer",
+      hint: "server status names its pid; rerun once it answers or is gone",
+    },
+  ],
+  [
+    "ECONNRESET",
+    {
+      message:
+        "the server closed the connection mid-call (it stopped or restarted)",
+      hint: "logs show how far the call got; a rerun reaches the restarted server or starts one",
+    },
+  ],
+]);
+
+/** `error` as SERVER_UNAVAILABLE when it is one of the `lostServer` errors, else null. */
+function lostServerError(error: unknown): CliError | null {
+  if (!(error instanceof Error && "code" in error)) return null;
+  const lost =
+    typeof error.code === "string" ? lostServer.get(error.code) : undefined;
+  if (!lost) return null;
+  return new CliError(
+    "SERVER_UNAVAILABLE",
+    `${lost.message}: ${error.message}`,
+    { hint: lost.hint },
+  );
+}
+
+/**
+ * Any thrown value as a CliError: contract errors keep their code, a server
+ * that refuses or drops the connection is SERVER_UNAVAILABLE, anything else
+ * is ERROR.
  */
 export function toCliError(error: unknown): CliError {
   if (error instanceof CliError) return error;
@@ -78,16 +115,8 @@ export function toCliError(error: unknown): CliError {
     if (typeof code === "string" && isCode(code))
       return new CliError(code, error.message, { data });
   }
-  if (
-    error instanceof Error &&
-    "code" in error &&
-    error.code === "ECONNREFUSED"
-  )
-    return new CliError(
-      "SERVER_UNAVAILABLE",
-      `the server does not answer: ${error.message}`,
-      { hint: "server status names its pid; rerun once it answers or is gone" },
-    );
+  const lost = lostServerError(error);
+  if (lost) return lost;
   return new CliError(
     "ERROR",
     error instanceof Error ? error.message : String(error),

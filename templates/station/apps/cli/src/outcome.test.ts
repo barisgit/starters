@@ -1,6 +1,6 @@
 // The outcome table without a server: ERROR for anything unexpected, contract
-// codes kept, and the numbers agents rely on. cli.test.ts covers every other
-// code end to end.
+// codes kept, a lost server's socket errors, and the numbers agents rely on.
+// cli.test.ts covers every other code end to end.
 import { expect, test } from "bun:test";
 import { ORPCError } from "@orpc/client";
 import { CliError, errorJson, exits, toCliError } from "./outcome";
@@ -40,6 +40,31 @@ test("a refused connection is SERVER_UNAVAILABLE; a CliError passes through", ()
     message: "no",
     hint: "yes",
   });
+});
+
+test("a connection the server resets mid-call is SERVER_UNAVAILABLE; other coded errors stay ERROR", () => {
+  // What Bun's fetch throws when the server stops or restarts during a call or a stream.
+  const reset = Object.assign(
+    new TypeError(
+      "ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()",
+    ),
+    {
+      code: "ECONNRESET",
+      path: "http://127.0.0.1:8089/rpc/devices/run",
+      errno: 0,
+    },
+  );
+  const lost = toCliError(reset);
+  expect(errorJson(lost).error).toMatchObject({
+    code: "SERVER_UNAVAILABLE",
+    message: expect.stringContaining("ECONNRESET"),
+    hint: expect.any(String),
+  });
+  expect(exits[lost.code].exit).toBe(4);
+  for (const code of ["ERR_INVALID_ARG_TYPE", "toString", 104])
+    expect(toCliError(Object.assign(new Error("x"), { code })).code).toBe(
+      "ERROR",
+    );
 });
 
 test("the exit codes are stable", () => {

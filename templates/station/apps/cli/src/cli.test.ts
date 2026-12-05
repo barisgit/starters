@@ -1,8 +1,8 @@
 // The CLI end to end against the fake server: it auto-starts apps/server
 // --fake on a free port with a temp cache (so it never meets a real server;
 // both end with the test process), and the tests check the server file's
-// lifecycle, the version guard, BUSY with its holder, logs and every exit
-// code the CLI owns.
+// lifecycle, the version guard, BUSY with its holder, logs, a server lost
+// mid-run and every exit code the CLI owns.
 import { afterAll, expect, test } from "bun:test";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
@@ -439,6 +439,36 @@ test("CLIs starting at once share one server", async () => {
   expect((await cli("server", "stop", "--fake")).json).toMatchObject({
     stopped: true,
     pid,
+  });
+}, 15_000);
+
+test("a server stopped mid-stream is SERVER_UNAVAILABLE, not ERROR", async () => {
+  // dev-2's slow link over five passes outlasts the stop by far.
+  const run = start([
+    "run",
+    "probe",
+    "--device",
+    "dev-2",
+    "--passes",
+    "5",
+    "--stream",
+    "--fake",
+  ]);
+  const reader = run.stdout.getReader();
+  const decoder = new TextDecoder();
+  const rest = async (text: string): Promise<string> => {
+    const { done, value } = await reader.read();
+    return done ? text : rest(text + decoder.decode(value));
+  };
+  const first = await reader.read();
+  expect(decoder.decode(first.value)).toContain('"type":"phase"');
+  // As a restart or a crash would: the run still holds dev-2, so server stop refuses.
+  process.kill(info().pid, "SIGTERM");
+  const last = (await rest("")).trim().split("\n").at(-1) ?? "";
+  expect(await run.exited).toBe(exits.SERVER_UNAVAILABLE.exit);
+  expect(Json.parse(JSON.parse(last)).error).toMatchObject({
+    code: "SERVER_UNAVAILABLE",
+    message: expect.stringContaining("mid-call"),
   });
 }, 15_000);
 
