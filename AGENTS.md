@@ -9,19 +9,23 @@ decisions, open questions and the current status are in
 
 ```text
 src/cli.ts            `bun run new`: composition root (arguments, generate, git init, format)
-src/generate.ts       layering rules: replace, merge files, partials, placeholder
+src/generate.ts       layering rules: replace, merge files, partials, placeholders
 src/templates.ts      the template registry: layers and flags per template
 scripts/              check-templates (generate every variant and check it), lock-template
 test/                 generator, emitted lifecycle and layer/registry tests
 templates/baseline/   files every project gets
 templates/convex-web/ the convex-web overlay, including its bun.lock
 templates/convex-web-selfhost/  the --convex-selfhost flag layer
+templates/station/    the station overlay: server, CLI, web UI, Rust crate + napi addon,
+                      its bun.lock and Cargo.lock
 ```
 
 ## Commands
 
 `bun run check` is the full gate and what CI runs; it takes several minutes
-because it installs and checks every generated variant. The pre-commit hook
+because it installs and checks every generated variant. The station template
+builds Rust, so it needs rustup; `templates/station/rust-toolchain.toml` pins
+the toolchain, which rustup installs on first use. The pre-commit hook
 runs lint on staged files, typecheck and the generator tests.
 `bun run check:templates convex-web` checks one template.
 
@@ -40,7 +44,10 @@ bun run new convex-web .scratch/app && cd .scratch/app && bun install
 `bun run lock <template>` so its `bun.lock` matches; the check installs with
 `--frozen-lockfile`. Generated sources that need a running Convex deployment
 (`convex/_generated`, `routeTree.gen.ts`) are refreshed by running `bun run
-setup` and a build in the generated copy and copying them back.
+setup` and a build in the generated copy and copying them back. Station's
+`packages/native/index.js`, `index.d.ts` and `Cargo.lock` come from `bun run
+setup` in a generated copy the same way (map the project name back to
+`__PROJECT__`); `bun run lock` does not refresh `Cargo.lock`.
 
 Put a file in the lowest layer that is true for every template using it:
 baseline only for what holds in every stack. Baseline owns CI's `check` job;
