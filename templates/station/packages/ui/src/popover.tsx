@@ -1,5 +1,5 @@
-// Popover parts: the focus-trapping root, trigger, close, and the popup below
-// its trigger.
+// Popover parts: the focus-trapping root, its trigger, and the popup below
+// the trigger.
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import type { ComponentProps } from "react";
 import { cn } from "./cn";
@@ -12,7 +12,6 @@ export function Popover(props: ComponentProps<typeof PopoverPrimitive.Root>) {
 }
 
 export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverClose = PopoverPrimitive.Close;
 
 /** The popup below its trigger, left-aligned: one surface with the page's shadow. */
 export function PopoverContent({

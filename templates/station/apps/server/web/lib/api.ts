@@ -39,6 +39,10 @@ const errorTitles: Record<ErrorCode, string> = {
 const isErrorCode = (code: unknown): code is ErrorCode =>
   typeof code === "string" && Object.hasOwn(errorTitles, code);
 
+/** Whether the server refused the call for speaking another contract version. */
+export const isOutdated = (error: unknown) =>
+  error instanceof ORPCError && error.defined && error.code === "SERVER_OUTDATED";
+
 /** Title and message for a notification; contract refusals get their own title. */
 export function errorText(error: unknown): { title: string; message: string } {
   if (error instanceof ORPCError) {

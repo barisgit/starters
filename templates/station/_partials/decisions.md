@@ -27,3 +27,6 @@
 - **Headers check** (`scripts/headers.ts`): an ownership comment on every
   handwritten source file and a 600-line cap on Rust files, which no linter
   enforces.
+- **Servers restart on edits** (`bun --watch`), never hot-reload: a hot
+  reload rebuilds `Devices` inside the same process, dropping the per-device
+  lock while a run continues. A restart cuts a running action off instead.

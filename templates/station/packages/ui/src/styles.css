@@ -1,43 +1,35 @@
 /*
  * The theme: only these tokens exist (Tailwind's palette, type scale, radii
  * and shadows are cleared), so a utility outside them does not compile.
- * Light by default, dark from the OS preference.
+ * One dark theme.
  */
 @import "tailwindcss" source(none);
 @source "./";
 
 @theme {
   --color-*: initial;
-  --color-page: #e4e8eb;
-  --color-surface: #ffffff;
-  --color-surface-2: #f3f5f7;
-  --color-surface-hover: #eef2f4;
-  --color-line: #cfd6db;
-  --color-line-soft: #e4e9ec;
-  --color-control-line: #7c8890;
-  --color-ink: #121a1f;
-  --color-ink-2: #3a454d;
-  --color-ink-3: #56626b;
-  --color-accent: #0b5d70;
-  --color-accent-hover: #084a5a;
-  --color-accent-ink: #ffffff;
-  --color-accent-text: #0a596b;
-  --color-accent-soft: #e0eef1;
-  --color-accent-line: #a6cbd4;
-  --color-ok: #126636;
-  --color-ok-soft: #e1f2e7;
-  --color-ok-line: #a9d5bb;
-  --color-warn: #804d00;
-  --color-warn-soft: #fbefd6;
-  --color-warn-line: #e5c98c;
-  --color-bad: #ab221a;
-  --color-bad-soft: #fce7e4;
-  --color-bad-line: #eeb7b0;
-  --color-neutral-soft: #f5f7f8;
-  --color-neutral-line: #d8dfe3;
+  --color-page: #040506;
+  --color-surface: #0f1315;
+  --color-surface-2: #161b1e;
+  --color-surface-hover: #1a2024;
+  --color-line: #2a3236;
+  --color-line-soft: #1d2427;
+  --color-control-line: #5d6b74;
+  --color-ink: #eef2f4;
+  --color-ink-2: #b9c3c9;
+  --color-ink-3: #8d99a1;
+  --color-accent: #58c0d4;
+  --color-accent-hover: #7fd1e1;
+  --color-accent-ink: #03222a;
+  --color-accent-text: #6fcadc;
+  --color-accent-soft: #0f2e37;
+  --color-accent-line: #265a68;
+  --color-ok: #5dcf8c;
+  --color-bad: #ff8d82;
+  --color-bad-line: #6c2b25;
 
   --shadow-*: initial;
-  --shadow-pop: 0 0.25rem 1rem rgb(18 26 31 / 0.12);
+  --shadow-pop: 0 0.25rem 1rem rgb(0 0 0 / 0.45);
 
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue",
@@ -47,7 +39,6 @@
     "DejaVu Sans Mono", Consolas, monospace;
 
   --text-*: initial;
-  --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
   --text-code: 0.8125rem;
   --text-sm: 0.8125rem;
@@ -64,7 +55,6 @@
   --container-page: 82rem;
 
   --breakpoint-*: initial;
-  --breakpoint-sm: 40rem;
   --breakpoint-lg: 61.25rem;
 
   --animate-stripes: stripes 1s linear infinite;
@@ -78,42 +68,9 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-page: #040506;
-    --color-surface: #0f1315;
-    --color-surface-2: #161b1e;
-    --color-surface-hover: #1a2024;
-    --color-line: #2a3236;
-    --color-line-soft: #1d2427;
-    --color-control-line: #5d6b74;
-    --color-ink: #eef2f4;
-    --color-ink-2: #b9c3c9;
-    --color-ink-3: #8d99a1;
-    --color-accent: #58c0d4;
-    --color-accent-hover: #7fd1e1;
-    --color-accent-ink: #03222a;
-    --color-accent-text: #6fcadc;
-    --color-accent-soft: #0f2e37;
-    --color-accent-line: #265a68;
-    --color-ok: #5dcf8c;
-    --color-ok-soft: #0f2c1d;
-    --color-ok-line: #22583a;
-    --color-warn: #e9b553;
-    --color-warn-soft: #2e230c;
-    --color-warn-line: #5d4617;
-    --color-bad: #ff8d82;
-    --color-bad-soft: #381614;
-    --color-bad-line: #6c2b25;
-    --color-neutral-soft: #171f24;
-    --color-neutral-line: #28333a;
-    --shadow-pop: 0 0.25rem 1rem rgb(0 0 0 / 0.45);
-  }
-}
-
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: dark;
   }
   html,
   body {

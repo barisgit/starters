@@ -121,6 +121,13 @@ const wantsHelp = (rest: readonly string[]) => {
   return flags.includes("--help") || flags.includes("-h");
 };
 
+/** citty's usage text without colours or the padding after each line. */
+const plain = (usage: string) =>
+  Bun.stripANSI(usage)
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .join("\n");
+
 /** What one command line produced: a result to print, or help text. */
 export type Dispatched = { result: unknown } | { help: string };
 
@@ -134,7 +141,7 @@ export async function dispatch(
 ): Promise<Dispatched> {
   const { command, parent, rest, path } = await find(root, argv);
   if (wantsHelp(rest) || argv.length === 0)
-    return { help: await renderUsage(command, parent) };
+    return { help: plain(await renderUsage(command, parent)) };
   const usage = (message: string) =>
     new CliError("USAGE", message, {
       hint: `${[...path, "--help"].join(" ")} shows the usage`,

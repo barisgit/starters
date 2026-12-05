@@ -55,7 +55,11 @@ async function heldDevice(info: ServerInfo): Promise<CliError | null> {
         "BUSY",
         `${held.id} is running ${held.run.action} for ${held.run.heldBy}`,
         {
-          data: { device: held.id, ...held.run },
+          data: {
+            device: held.id,
+            heldBy: held.run.heldBy,
+            action: held.run.action,
+          },
           hint: "wait for it to end",
         },
       )
