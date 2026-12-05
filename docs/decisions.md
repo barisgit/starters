@@ -91,6 +91,10 @@ Updated as work lands; newest first.
 - **The file-header check stays station-only.** station's `scripts/headers.ts`
   (an ownership comment atop every handwritten source file, a 600-line cap
   on Rust files) is not promoted to the baseline.
+- **A station call cut off mid-stream exits 4 (`SERVER_UNAVAILABLE`)**, not
+  1: a server stop, crash or `bun --watch` restart surfaces as
+  `ECONNRESET`, which the CLI maps next to `ECONNREFUSED`; other errors stay
+  `ERROR`. An end-to-end test kills the server during a streamed run.
 - **Generated projects get a CLAUDE.md** containing only `@AGENTS.md`
   (baseline layer), so Claude Code loads the same rules as other agents
   without a second copy to keep current.
