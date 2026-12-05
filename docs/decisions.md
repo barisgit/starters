@@ -8,7 +8,7 @@ Updated as work lands; newest first.
   generation; pairwise coverage from four flags). `--i18n` and `--storybook`
   for convex-web are in progress.
 
-- station's CLI moved from citty to @stricli/core 1.3.0, mirroring his newest
+- station's CLI moved from citty to @stricli/core 1.3.0, mirroring the owner's newest
   CLI (no hand-written tree walk left; help is plain text from stricli).
   `bun run check` passes for all three variants; a generated project passed
   the walkthrough (JSON and exit codes, BUSY 11, `logs --follow`, USAGE exit 2
@@ -58,7 +58,7 @@ build on them, so confirm or correct them.
    Better Auth, Postgres; ORM undecided between Drizzle and MikroORM) and
    station (built; see Settled by the owner).
 3. **The baseline** every project gets: pinned Bun, strict TypeScript 7, Biome
-   with a reference project's rule set plus the quality-baseline size and
+   with the rule set of the owner's projects plus the quality-baseline size and
    complexity limits, a pre-commit hook, one `check` command reused by CI, a
    GitHub Actions workflow, AGENTS.md, CONTEXT.md, README, reference.json, a
    worktree script, env validation, a logger, one composition root, a sample
@@ -67,21 +67,22 @@ build on them, so confirm or correct them.
    Playwright + axe are on with no flag to turn them off; i18n, Storybook, PWA
    and job queues are later flags.
 5. **Script names**: `typecheck`, not `check-types`.
-6. **Exact version pins** taken from a reference project's manifests and bun.lock.
+6. **Exact version pins** taken from the manifests and bun.lock files of the owner's existing
+   projects.
 
 ## Open: choices made here that the owner may want to change
 
 7. **No CLAUDE.md in generated projects.** Of the seven recent repositories
-   checked, only a reference project (`@AGENTS.md`) and a reference project (a one-line pointer)
+   checked, only two (`@AGENTS.md` and a one-line pointer)
    have one, so it is not the convention. Adding it is one baseline file.
-8. **Email and password sign-in** in convex-web, not a reference project's magic
-   links: it needs no mail delivery locally or in the journey test. Email
+8. **Email and password sign-in** in convex-web, not the magic links of the
+   owner's projects: it needs no mail delivery locally or in the journey test. Email
    verification is off until the project configures a mail sender.
-9. **Biome omits `useBlockStatements`** to match a reference project's braceless
-   style; the quality-baseline reference lists it.
+9. **Biome omits `useBlockStatements`** to match the braceless style of
+   the owner's projects; the quality-baseline reference lists it.
 10. **No quality-baseline suppression script.** A new project has nothing to
     grandfather; Biome already rejects unreasoned and unused suppressions.
-    Add a reference project's ratchet when a project adopts existing code.
+    Add the ratchet one of the owner's projects uses when a project adopts existing code.
 11. **Promote the headers check to baseline?** station's `scripts/headers.ts`
     (an ownership comment atop every handwritten source file, 600-line cap on
     Rust files) stays in the station overlay for now. It would hold in every
@@ -91,9 +92,9 @@ build on them, so confirm or correct them.
 ## Settled by the owner
 
 - **The third template is `station`**: a local daemon, an agent-facing CLI, a
-  web UI and a native module (napi-rs), extracted from one of his tools and
+  web UI and a native module (napi-rs), extracted from one of the owner's tools and
   generalised. `station` is the final name (chosen over rig and workbench).
-- **station's CLI uses @stricli/core** (pinned exactly), mirroring his newest
+- **station's CLI uses @stricli/core** (pinned exactly), mirroring the owner's newest
   CLI: one `buildCommand` per command, flag values parsed with the
   contract's zod schemas, results through a typed context, stricli's errors
   mapped to USAGE JSON and exit 2, a boolean `--x=value` refused before
@@ -182,7 +183,7 @@ build on them, so confirm or correct them.
   and `check:templates` runs each generated project's own gates.
 - **Convex types without a deployment.** `convex codegen` needs a deployment
   once a component (Better Auth) is installed, so convex-web ships its
-  `convex/_generated` and `routeTree.gen.ts`, as a reference project commits them.
+  `convex/_generated` and `routeTree.gen.ts`, as the owner's projects commit them.
   `check` therefore needs no Convex account or running service. CI's second
   job regenerates both against an anonymous local deployment and fails on a
   diff, and runs the journey test.
