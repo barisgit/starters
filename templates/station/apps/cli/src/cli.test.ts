@@ -266,6 +266,7 @@ test("--help prints stricli's help as plain text with examples; the top level ad
   expect(top.exit).toBe(0);
   expect(top.stdout).toContain("devices");
   expect(top.stdout).toContain("BUSY");
+  expect((await cli("help")).stdout).toBe(top.stdout);
   const probe = await cli("run", "probe", "--help");
   expect(probe.exit).toBe(0);
   expect(probe.stdout).toContain("--device");

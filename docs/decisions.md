@@ -132,8 +132,9 @@ build on them, so confirm or correct them.
 - **station's CLI skips library typings.** @stricli/core 1.3.0 (the newest)
   ships typings that break `exactOptionalPropertyTypes`
   (`OptionalBooleanFlagParameter` narrows `default` to `undefined`), so
-  `apps/cli/tsconfig.json` alone sets `skipLibCheck`. Loosening `exactOptionalPropertyTypes` would weaken checks of
-  our own code; the rest of station and the baseline keep `skipLibCheck` off.
+  `apps/cli/tsconfig.json` alone sets `skipLibCheck`. Loosening
+  `exactOptionalPropertyTypes` would weaken checks of our own code; the rest of
+  station and the baseline keep `skipLibCheck` off.
 - **station's fake keeps the Rust path.** `--fake` and the tests replace
   device IO but keep the addon's checksum, so the crate runs on every probe;
   tests and `--fake` therefore need the addon built (`bun run setup`, and

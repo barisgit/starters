@@ -111,7 +111,8 @@ async function main(argv: string[]): Promise<number> {
     },
   };
   const context: Context = { process: proc, env: lazyEnv() };
-  await run(app, argv[0] === "help" ? ["--help"] : argv, {
+  const args = argv[0] === "help" ? ["--help"] : argv;
+  await run(app, args, {
     process: proc,
     forCommand: () => context,
   });
@@ -123,7 +124,7 @@ async function main(argv: string[]): Promise<number> {
   }
   if (
     proc.exitCode === 0 &&
-    (argv.length === 0 || argv.some((arg) => HELP.has(arg)))
+    (args.length === 0 || args.some((arg) => HELP.has(arg)))
   ) {
     process.stdout.write(out.stdout);
     return 0;

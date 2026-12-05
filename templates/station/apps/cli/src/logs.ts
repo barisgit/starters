@@ -9,7 +9,7 @@ import {
 } from "@__PROJECT__/runtime/server-log";
 import { buildCommand } from "@stricli/core";
 import { z } from "zod";
-import { act, docs, GLOBAL, type Global, toggle, value } from "./stricli";
+import { act, docs, GLOBAL_NO_MODE, type Global, toggle, value } from "./stricli";
 
 export const logs = buildCommand({
   docs: docs(
@@ -27,7 +27,7 @@ export const logs = buildCommand({
   ),
   parameters: {
     flags: {
-      ...GLOBAL,
+      ...GLOBAL_NO_MODE,
       lines: {
         ...value("n", z.coerce.number().int().min(0), "How many lines"),
         default: "50",
