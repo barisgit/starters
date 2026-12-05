@@ -1,7 +1,9 @@
 // `bun run lock <template>`: refreshes the template's bun.lock after its
 // package manifests change, its own or a flag layer's. It generates the
-// template with every flag on, runs an unlocked install there and copies the
-// lockfile back with the project name replaced by the placeholder. That one
+// template with every flag on, runs an unlocked install there (keeping the
+// lockfile's existing resolutions, so a relock moves no other package; delete
+// the template's bun.lock first to refresh every transitive version) and
+// copies the lockfile back with the project name replaced by the placeholder. That one
 // lockfile covers the union of all flags; `bun run new` prunes it to the
 // flags a project turns on (see src/cli.ts), and `bun run check:templates`
 // fails if a variant needed a package the lockfile lacks.
@@ -22,7 +24,6 @@ if (id === undefined || !isTemplateId(id)) {
 const ownLayer = templates[id].layers.at(-1);
 const project = await generateScratch(id, Object.keys(templates[id].flags));
 if (ownLayer === undefined || project === null) process.exit(1);
-await rm(join(project, "bun.lock"), { force: true });
 if (!(await step(["bun", "install"], project))) process.exit(1);
 
 const lock = await Bun.file(join(project, "bun.lock")).text();
