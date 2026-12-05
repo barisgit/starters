@@ -58,10 +58,37 @@ export function layersOf(
   return layers;
 }
 
-/** Every combination of a template's flags: the variants the check generates. */
+/**
+ * From this many flags on, the check covers flag pairs instead of every
+ * combination, which doubles with each flag.
+ */
+export const pairwiseFrom = 4;
+
+/**
+ * The flag sets the check generates for a template. Below `pairwiseFrom`
+ * flags, every combination. From there, a pairwise cover: every two flags
+ * appear in all four on/off combinations in some variant. No flags and all
+ * flags cover off/off and on/on; for each bit of a flag's index, the flags
+ * with that bit set and those without separate every pair both ways, since
+ * two indices differ in some bit. That is 2 + 2 * ceil(log2(n)) variants.
+ */
 export function variantsOf(template: TemplateDefinition): string[][] {
-  let variants: string[][] = [[]];
-  for (const flag of Object.keys(template.flags))
-    variants = variants.flatMap((variant) => [variant, [...variant, flag]]);
+  const flags = Object.keys(template.flags);
+  if (flags.length < pairwiseFrom) {
+    let variants: string[][] = [[]];
+    for (const flag of flags)
+      variants = variants.flatMap((variant) => [variant, [...variant, flag]]);
+    return variants;
+  }
+  const variants: string[][] = [[], flags];
+  for (let bit = 1; bit < flags.length; bit *= 2) {
+    variants.push(flags.filter((_, index) => (index & bit) !== 0));
+    variants.push(flags.filter((_, index) => (index & bit) === 0));
+  }
   return variants;
+}
+
+/** How the check covers a template's flags. */
+export function coverageOf(template: TemplateDefinition): "all" | "pairwise" {
+  return Object.keys(template.flags).length < pairwiseFrom ? "all" : "pairwise";
 }

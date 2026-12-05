@@ -26,8 +26,8 @@ is pinned by station's `rust-toolchain.toml` and installs on first use.
 | Command | What it does |
 |---|---|
 | `bun run check` | Lint, typecheck and unit tests here, then every template variant generated into a temp dir with its own `bun install --frozen-lockfile` and `bun run check`. CI runs this. |
-| `bun run check:templates [template...]` | Only the template part, optionally for some templates. A failing variant's directory is kept and printed. |
-| `bun run lock <template>` | Refreshes `templates/<template>/bun.lock` after its manifests change. |
+| `bun run check:templates [template...]` | Only the template part, optionally for some templates. Writes `.scratch/check-templates.json`; a failing variant's directory is kept and printed. |
+| `bun run lock <template>` | Refreshes `templates/<template>/bun.lock`, which covers every flag, after its or a flag layer's manifests change. |
 | `bun run fix` | Formats and applies safe lint fixes. |
 
 See [AGENTS.md](AGENTS.md) for the layout and how to add a template or flag,
