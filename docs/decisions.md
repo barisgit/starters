@@ -4,20 +4,15 @@
 
 Updated as work lands; newest first.
 
-- `--storybook` for convex-web: `apps/storybook` (Storybook 10.5.10, React +
-  Vite) with stories in `packages/ui/stories`. `check:templates convex-web`
-  passes all four variants; a generated project's check fails on a story
-  with a bad import or a type error, and `bun run test:stories` renders all
-  stories in light and dark with axe. Its CI job has not run on GitHub yet.
-- convex-web `--i18n` landed on its branch: `check:templates convex-web`
-  passes all four variants; a generated `--i18n` project passed both
-  journeys (the canonical one in English, one switching to Slovenian and
-  keeping it across a reload). Its pairing with `--storybook` is checked
-  after both branches merge and the lockfile is regenerated.
-
-- Flags may now add dependencies (one union lockfile per template, pruned at
-  generation; pairwise coverage from four flags). `--i18n` for convex-web is
-  in progress.
+- convex-web `--i18n` and `--storybook` merged; flags may add dependencies
+  (one union lockfile, pruned at generation). `bun run check` passes all 9
+  variants (8 convex-web flag combinations, station). A generated
+  `--i18n --storybook` project passed both journeys (English canonical,
+  Slovenian switch kept across a reload) and built Storybook (11 stories);
+  one cold first run of the locale journey failed and did not reproduce in
+  four reruns. Independent review: one round repaired (root error page
+  without a locale provider, the `--i18n` page title). Station's CLI exits 4
+  for a call cut off by a server restart. Not yet run on GitHub CI.
 
 - station's CLI moved from citty to @stricli/core 1.3.0, mirroring the owner's newest
   CLI (no hand-written tree walk left; help is plain text from stricli).

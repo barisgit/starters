@@ -29,7 +29,7 @@ const sourceGlob = new Bun.Glob("**/*.{ts,tsx,mts,cts,js,jsx,mjs}");
 // Dot directories are scanned (config such as .storybook imports code too);
 // tool output and local state are not.
 const skippedDirs =
-  /(^|\/)(node_modules|dist|\.git|\.output|\.vercel|\.vinxi|\.turbo|\.tanstack|\.convex|\.cache|_generated)\//;
+  /(^|\/)(node_modules|dist|\.git|\.output|\.vercel|\.vinxi|\.turbo|\.tanstack|\.convex|\.cache|\.worktrees|\.scratch|_generated)\//;
 // import ... from "x", export ... from "x", import "x", import("x"), require("x")
 const importPattern =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g;
