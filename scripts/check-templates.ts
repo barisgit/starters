@@ -69,6 +69,13 @@ async function resolvedFromTemplateLock(
       (await templateLock.text()).replaceAll(projectToken, probeName),
     ).map(resolution),
   );
+  if (known.size === 0) {
+    // A changed lockfile layout must fail the check, not pass it unchecked.
+    console.error(
+      `No package entries found in templates/${ownLayer}/bun.lock.`,
+    );
+    return false;
+  }
   const strays = packageLines(
     await Bun.file(join(project, "bun.lock")).text(),
   ).filter((line) => !known.has(resolution(line)));

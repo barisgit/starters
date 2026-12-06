@@ -1,3 +1,4 @@
+import { defaultLocale } from "@__PROJECT__/i18n";
 import type { ConvexQueryClient } from "@convex-dev/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import {
@@ -11,6 +12,7 @@ import { ConvexProviderWithAuth } from "convex/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { getToken } from "../auth/auth-server";
 import { sessionAuth } from "../auth/session";
+import { ErrorPage } from "../shell/ErrorPage";
 import { LocaleProvider, useLocale } from "../shell/locale";
 import { readLocale } from "../shell/locale-cookie";
 import appCss from "../styles.css?url";
@@ -27,7 +29,7 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "app" },
+      { title: "__PROJECT__" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
@@ -41,6 +43,14 @@ export const Route = createRootRouteWithContext<{
     return { isAuthenticated: token !== null, token, locale };
   },
   component: RootComponent,
+  // When the root's own beforeLoad fails there is no locale from the server
+  // and no LocaleProvider above, so the error page brings one with the
+  // default locale.
+  errorComponent: ({ error }) => (
+    <LocaleProvider initial={defaultLocale}>
+      <ErrorPage error={error} />
+    </LocaleProvider>
+  ),
 });
 
 function RootComponent() {

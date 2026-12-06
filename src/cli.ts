@@ -123,7 +123,7 @@ try {
     flagsOff.length > 0 &&
     (await Bun.file(join(target, "bun.lock")).exists())
   )
-    await run(["bun", "install", "--lockfile-only"], target);
+    await run([process.execPath, "install", "--lockfile-only"], target);
   const flagText = flags.length === 0 ? "" : ` (${flags.join(", ")})`;
   console.log(
     `Generated ${id}${flagText} as "${name}" in ${target}: ${result.files.length} files.\nNext: cd ${target} && bun install, then follow README.md.`,
