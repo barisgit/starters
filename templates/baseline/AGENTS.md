@@ -2,13 +2,12 @@
 
 <!-- include: agents.md -->
 
-Use the words in [CONTEXT.md](CONTEXT.md) in code, UI copy and docs; add a
-new concept there when it appears.
+Use the words in [CONTEXT.md](CONTEXT.md) in code, UI copy and docs.
 
 ## Quality gates
 
-- `bun run check` is the full suite and what CI runs; run it before calling
-  work done. The pre-commit hook (installed by `bun install`) lints staged
+- `bun run check` is the full suite and what CI runs. TypeScript is configured
+  once in `tsconfig.base.json`; packages add only targets, libs and types. The pre-commit hook (installed by `bun install`) lints staged
   files and runs typecheck and unit tests.
 - No `any`, non-null assertions, `@ts-ignore` or unchecked casts. Validate
   every boundary (env, requests, files) with a schema.
