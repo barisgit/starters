@@ -46,15 +46,15 @@ test/conformance/   workspace boundary policy and its test
   Throw `ConvexError` with a message written for users; the web app shows
   only those.
 - `convex/_generated/` and `apps/web/src/routeTree.gen.ts` are generated and
-  committed, so `check` works offline. `bun run dev` refreshes them; commit
+  committed (`convex codegen` needs a deployment once a component is
+  installed), so `check` works offline. `bun run dev` refreshes them; commit
   the result with the change that caused it. CI fails if they are stale.
 - Screens use `packages/ui` components and token utilities only (`bg-surface`,
   `text-fg-muted`, `border-line`): no raw colours or new stylesheet rules.
 - The web app reaches the backend only through
   `@__PROJECT__/backend/convex/_generated/*`; shared rules go in
   `packages/domain`.
-- User-visible changes are verified in the running app; extend the journey in
-  `apps/e2e` when the canonical path changes.
+- The e2e journey in `apps/e2e` covers the canonical path.
 
 <!-- include: agents-i18n.md -->
 

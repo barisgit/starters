@@ -2,28 +2,20 @@
 
 <!-- include: agents.md -->
 
-## Authority
-
-`AGENTS.md` > `docs/decisions.md` (why) > code comments. Use the words in
-[CONTEXT.md](CONTEXT.md) in code, UI copy and docs; add a new concept there
-when it appears. Settled decisions are not re-litigated without new evidence;
-record new ones in `docs/decisions.md` in the same change.
+Use the words in [CONTEXT.md](CONTEXT.md) in code, UI copy and docs.
 
 ## Quality gates
 
-- `bun run check` is the full suite and what CI runs. The pre-commit hook
-  (installed by `bun install`) lints staged files and runs typecheck and unit
-  tests. Run `bun run check` before calling work done and report what ran.
-- Strict TypeScript everywhere: no `any`, non-null assertions, `@ts-ignore` or
-  unchecked casts. Validate every boundary (env, requests, files) with a
-  schema.
+- `bun run check` is the full suite and what CI runs. TypeScript is configured
+  once in `tsconfig.base.json`; packages add only targets, libs and types. The pre-commit hook (installed by `bun install`) lints staged
+  files and runs typecheck and unit tests.
+- No `any`, non-null assertions, `@ts-ignore` or unchecked casts. Validate
+  every boundary (env, requests, files) with a schema.
 - Biome limits: 600 lines per file (1000 for tests), 80 lines per function,
-  cognitive complexity 15, 4 parameters. Split by responsibility instead of
-  raising a limit; a suppression needs a rule-specific reason. Loosening a
-  limit needs a reason recorded in `docs/decisions.md`, never to make a check
-  pass.
-- Pinned exact versions (`bun.lock` is committed). Bun's version is
-  `packageManager` in package.json; CI reads it from there.
+  cognitive complexity 15, 4 parameters (pass an object beyond that). Split
+  by responsibility instead of raising a limit, and never loosen one to make
+  a check pass; a suppression needs a rule-specific reason.
+- Pin exact versions; `bun.lock` is committed.
 
 ## Structure rules
 
