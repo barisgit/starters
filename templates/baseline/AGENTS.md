@@ -4,7 +4,7 @@
 
 Behaviour lives in `openspec/specs/<capability>/spec.md` (CLI:
 `bunx @fission-ai/openspec@2.3.0`), cross-cutting structure in
-`docs/architecture.md`, and terms in [CONTEXT.md](CONTEXT.md), whose words
+`docs/architecture.md` once it exists, and terms in [CONTEXT.md](CONTEXT.md), whose words
 code, UI copy and docs use.
 
 ## Quality gates
