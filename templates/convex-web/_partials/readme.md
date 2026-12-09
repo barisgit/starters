@@ -30,4 +30,6 @@ The web app deploys to Vercel with the root directory `apps/web`
 dashboard) and `CONVEX_SITE_URL` (the deployment's `.convex.site` URL). On the
 Convex deployment set `SITE_URL` (the web app's origin) and
 `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) with `bunx convex env set`,
-run from `packages/backend`.
+run from `packages/backend`. Email verification is off because no mail
+sender is configured; add one and turn on `requireEmailVerification` in
+`packages/backend/convex/auth.ts` before real users sign up.

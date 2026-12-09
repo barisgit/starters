@@ -10,5 +10,4 @@
 | `bun run fix` | Formats and applies safe lint fixes. |
 | `bun run worktree <branch>` | New isolated checkout in `.worktrees/`. |
 
-Agent and contributor rules are in [AGENTS.md](AGENTS.md); decisions in
-[docs/decisions.md](docs/decisions.md).
+Agent and contributor rules are in [AGENTS.md](AGENTS.md).

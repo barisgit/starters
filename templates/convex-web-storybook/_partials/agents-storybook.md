@@ -20,6 +20,8 @@ apps/storybook/        Storybook (React + Vite + Tailwind only; no router, Conve
   using the components' props and token utilities only.
 - Themes follow the system colour scheme as in the web app; switch the
   browser or system theme to review dark, and run `bun run test:stories`
-  after changing `packages/ui`.
+  after changing `packages/ui`. A theme toolbar would need tokens keyed on an
+  attribute (`html[data-theme]`) and a stored choice in the web app; add
+  both together.
 - `apps/storybook` imports `packages/ui` and no other workspace; stories
   import the ui package's own sources (`../src`).

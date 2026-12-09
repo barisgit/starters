@@ -30,8 +30,15 @@ apps/e2e/journeys/locale.spec.ts  switches to Slovenian and keeps it
   `itemStatusKeys` (`satisfies Record<ItemStatus, ...>`), not a key built at
   runtime: a new Item status then fails the typecheck until it has copy.
 - The locale is a cookie the root route reads on the server, so the page and
-  `<html lang>` render in the reader's language. Use `useLocale()` to read or
-  change it; never change a shared i18next instance.
-- Messages the backend throws (`ConvexError`) and Better Auth's other errors
-  are shown as sent, in English; translate a failure the reader can fix by
-  giving it a code the web app maps to a key, as `SignInPage` does.
+  `<html lang>` render in the reader's language and hydration matches (a URL
+  prefix would move every route; localStorage would render English first).
+  Use `useLocale()` to read or change it; never change a shared i18next
+  instance.
+- `src/resources.ts` imports the JSON by hand and i18next types keys from
+  it; `test/catalog.test.ts` checks every locale has every key with the same
+  `{{placeholders}}`. Generate the registry and literal message types when
+  copy needs interpolation or the namespaces grow.
+- Route `head()` titles are static and stay English. Messages the backend
+  throws (`ConvexError`) and Better Auth's other errors are shown as sent, in
+  English; translate a failure the reader can fix by giving it a code the web
+  app maps to a key, as `SignInPage` does.

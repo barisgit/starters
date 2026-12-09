@@ -21,6 +21,10 @@ is pinned by station's `rust-toolchain.toml` and installs on first use.
 | `convex-web` | Turbo monorepo: TanStack Start web app, Convex backend with Better Auth, Radix + Tailwind 4 UI package, Playwright + axe journeys, Vercel config. Flags: `--convex-selfhost` adds a Docker Compose self-hosted Convex; `--i18n` adds English and Slovenian copy (i18next) with a locale switcher; `--storybook` adds Storybook with a story per UI component, built by `check` and rendered with axe in CI. |
 | `station` | Turbo + Bun monorepo for tools that own local devices: a server (Bun.serve page + oRPC) as the only process touching devices, an agent CLI (stricli, JSON output, fixed exit codes), a Base UI page, and a Rust crate behind a napi-rs addon. Needs rustup. |
 
+convex-web always includes Better Auth and Playwright + axe. Planned: a
+`sql-web` template (Elysia, oRPC, Better Auth, Drizzle on Postgres) and
+convex-web flags for a PWA and job queues.
+
 ## Commands
 
 | Command | What it does |
@@ -30,5 +34,4 @@ is pinned by station's `rust-toolchain.toml` and installs on first use.
 | `bun run lock <template>` | Refreshes `templates/<template>/bun.lock`, which covers every flag, after its or a flag layer's manifests change. |
 | `bun run fix` | Formats and applies safe lint fixes. |
 
-See [AGENTS.md](AGENTS.md) for the layout and how to add a template or flag,
-and [docs/decisions.md](docs/decisions.md) for decisions and open questions.
+See [AGENTS.md](AGENTS.md) for the layout and how to add a template or flag.
