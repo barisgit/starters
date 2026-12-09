@@ -54,8 +54,7 @@ test/conformance/   workspace boundary policy and its test
 - The web app reaches the backend only through
   `@__PROJECT__/backend/convex/_generated/*`; shared rules go in
   `packages/domain`.
-- User-visible changes are verified in the running app; extend the journey in
-  `apps/e2e` when the canonical path changes.
+- The e2e journey in `apps/e2e` covers the canonical path.
 
 <!-- include: agents-i18n.md -->
 
