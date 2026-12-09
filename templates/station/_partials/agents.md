@@ -45,6 +45,20 @@ pedantic as errors (an `allow` needs a `reason`), and `bun run headers`:
 every handwritten .ts, .tsx and .rs file opens with a comment saying what it
 owns, and a .rs file stays within 600 lines.
 
+## Stack rules
+
+- The CLI uses @stricli/core because it refuses unknown flags and extra
+  arguments; `main.ts` maps its refusals, a boolean flag given a value
+  (`--fake=yes`) and a group named alone to USAGE (exit 2) with JSON.
+- `apps/cli` alone sets `skipLibCheck` (see its tsconfig). `@opentelemetry/api`
+  is a dev dependency only because `@orpc/shared`'s typings reference it, so
+  the rest keeps library checks on.
+- Servers restart on edits (`bun --watch`), never hot-reload: a hot reload
+  would rebuild `Devices` in the same process and drop the per-device lock
+  while a run continues. A cut-off run exits 4 (SERVER_UNAVAILABLE); rerun it.
+- Tests and `--fake` replace device IO only; the checksum stays the addon's,
+  so they need it built (`bun run setup`; turbo builds it before tests).
+
 ## Agents using the CLI
 
 Run `bun run cli <command> [--fake]`. It starts the server in the
