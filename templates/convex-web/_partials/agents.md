@@ -9,8 +9,9 @@ apps/web/           TanStack Start app; src/router.tsx is its composition root
   src/routes/         file routes (routeTree.gen.ts is generated and committed)
   src/auth/           Better Auth client, server proxy, Convex session bridge, sign-in page
   src/items/          the Items screen: the canonical path
-  src/shell/          AppShell (header: Brand, viewer, sign-out), Page (title
-                      row), error and not-found pages
+  src/shell/          AppShell (header: Brand, Account; header and content share
+                      one column, narrow for routes with staticData.column),
+                      Page (title row), error and not-found pages
 apps/e2e/           Playwright + axe journeys against the local stack
 packages/backend/   Convex: convex/ holds functions, schema and auth
   convex/lib/functions.ts  backend composition root: userQuery/userMutation give

@@ -43,4 +43,8 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;
   }
+  interface StaticDataRouteOption {
+    /** The shell's column, header included: narrow for a lone form such as sign-in. */
+    column?: "narrow";
+  }
 }

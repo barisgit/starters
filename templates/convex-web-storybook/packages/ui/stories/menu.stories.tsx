@@ -6,6 +6,7 @@ import {
   Menu,
   MenuContent,
   MenuItem,
+  MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,
@@ -29,6 +30,7 @@ export const Actions: Story = {
         </Button>
       </MenuTrigger>
       <MenuContent align="start">
+        <MenuLabel>Launch announcement</MenuLabel>
         <MenuItem>
           <Pencil aria-hidden="true" />
           Rename

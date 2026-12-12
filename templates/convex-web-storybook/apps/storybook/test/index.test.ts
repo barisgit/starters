@@ -15,6 +15,7 @@ const storyIndex = z.object({
 const compoundParts = new Set([
   "MenuContent",
   "MenuItem",
+  "MenuLabel",
   "MenuRadioGroup",
   "MenuRadioItem",
   "MenuTrigger",

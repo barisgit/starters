@@ -9,6 +9,7 @@ export {
   Menu,
   MenuContent,
   MenuItem,
+  MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,

@@ -33,6 +33,22 @@ export function MenuContent({
 const itemClass =
   "relative flex h-9 cursor-pointer select-none items-center gap-2 rounded-md px-2.5 text-base outline-none pointer-coarse:min-h-11 data-disabled:cursor-default data-highlighted:bg-surface-muted data-disabled:text-fg-disabled [&>svg]:size-4 [&>svg]:text-fg-subtle";
 
+/** Text heading a menu, such as who the menu is for; not an action. */
+export function MenuLabel({
+  className,
+  ...props
+}: ComponentProps<typeof Primitive.Label>) {
+  return (
+    <Primitive.Label
+      className={cn(
+        "border-line border-b px-2.5 pt-1.5 pb-2.5 mb-1 text-fg-subtle text-sm wrap-anywhere",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 /** An action in a menu. */
 export function MenuItem({
   className,

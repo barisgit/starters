@@ -52,7 +52,7 @@ export function SignInPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-4 sm:pt-8">
+    <div className="flex flex-col gap-4 sm:pt-8">
       <form
         className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 sm:p-8"
         onSubmit={(event) => void onSubmit(event)}
