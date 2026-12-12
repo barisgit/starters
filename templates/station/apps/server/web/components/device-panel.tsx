@@ -94,7 +94,7 @@ export function DevicePanel({ device }: { device: Device }) {
     if (other && device.run) runs.follow(device.id, device.run);
   }, [other, device.id, device.run, runs]);
   return (
-    <article className="panel relative grid gap-4 overflow-hidden px-6 py-5">
+    <article className="panel relative grid grid-cols-[minmax(0,1fr)] gap-4 overflow-hidden px-6 py-5 max-lg:px-4">
       <header className="grid gap-1.5">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h2 className={`font-[650] text-[1.625rem] leading-[1.15] ${tone}`}>
@@ -102,7 +102,7 @@ export function DevicePanel({ device }: { device: Device }) {
           </h2>
           {detail && (
             <span
-              className="min-w-0 flex-1 truncate text-ink-2 text-md"
+              className="min-w-0 flex-1 basis-64 text-ink-2 text-md"
               aria-live="polite"
             >
               {detail}
