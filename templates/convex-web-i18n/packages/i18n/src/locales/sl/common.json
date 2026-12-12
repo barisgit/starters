@@ -1,5 +1,10 @@
 {
   "locale.label": "Jezik",
   "error.title": "Prišlo je do napake",
-  "error.retry": "Prišlo je do napake. Poskusite znova."
+  "error.retry": "Prišlo je do napake. Poskusite znova.",
+  "shell.signOut": "Odjava",
+  "error.page": "Strani ni bilo mogoče naložiti.",
+  "error.reload": "Znova naloži stran",
+  "notFound.title": "Strani ni mogoče najti",
+  "notFound.home": "Na domačo stran"
 }

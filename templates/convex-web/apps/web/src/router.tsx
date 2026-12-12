@@ -8,6 +8,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { env } from "./env";
 import { routeTree } from "./routeTree.gen";
 import { ErrorPage } from "./shell/ErrorPage";
+import { NotFoundPage } from "./shell/NotFoundPage";
 
 export function getRouter() {
   // expectAuth: queries wait until auth is settled, so a signed-in page never
@@ -32,6 +33,7 @@ export function getRouter() {
     context: { queryClient, convexQueryClient },
     scrollRestoration: true,
     defaultErrorComponent: ErrorPage,
+    defaultNotFoundComponent: NotFoundPage,
   });
   setupRouterSsrQueryIntegration({ router, queryClient });
   return router;

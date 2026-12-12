@@ -8,14 +8,18 @@ const tones = {
     icon: Info,
     iconClass: "text-fg-subtle",
   },
-  ok: { box: "border-ok bg-ok-soft", icon: CircleCheck, iconClass: "text-ok" },
+  ok: {
+    box: "border-ok/30 bg-ok-soft",
+    icon: CircleCheck,
+    iconClass: "text-ok",
+  },
   warn: {
-    box: "border-warn bg-warn-soft",
+    box: "border-warn/30 bg-warn-soft",
     icon: TriangleAlert,
     iconClass: "text-warn",
   },
   danger: {
-    box: "border-danger bg-danger-soft",
+    box: "border-danger/30 bg-danger-soft",
     icon: CircleAlert,
     iconClass: "text-danger",
   },
@@ -45,7 +49,7 @@ export function Notice({
   return (
     <div
       className={cn(
-        "flex gap-2 rounded-md border px-3 py-2.5 text-fg",
+        "flex gap-2.5 rounded-lg border px-3.5 py-3 text-fg",
         box,
         className,
       )}
@@ -55,11 +59,11 @@ export function Notice({
         aria-hidden="true"
         className={cn("mt-0.5 size-4 shrink-0", iconClass)}
       />
-      <div className="flex min-w-0 flex-col gap-1.5">
-        {title !== undefined && <p className="font-semibold">{title}</p>}
+      <div className="flex min-w-0 flex-col gap-1">
+        {title !== undefined && <p className="font-medium">{title}</p>}
         {children}
         {actions !== undefined && (
-          <div className="flex flex-wrap gap-2">{actions}</div>
+          <div className="mt-2 flex flex-wrap gap-2">{actions}</div>
         )}
       </div>
     </div>

@@ -1,4 +1,5 @@
-import { Notice } from "@__PROJECT__/ui";
+import { Button, Notice } from "@__PROJECT__/ui";
+import { RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "./errors";
 import { Page } from "./Page";
@@ -8,8 +9,17 @@ export function ErrorPage({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <Page title={t("error.title")}>
-      <Notice tone="danger" role="alert">
-        {errorMessage(error, t("error.retry"))}
+      <Notice
+        tone="danger"
+        role="alert"
+        actions={
+          <Button onClick={() => window.location.reload()}>
+            <RotateCw aria-hidden="true" />
+            {t("error.reload")}
+          </Button>
+        }
+      >
+        {errorMessage(error, t("error.page"))}
       </Notice>
     </Page>
   );

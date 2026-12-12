@@ -22,20 +22,39 @@ type ConvexAuth = {
   }) => Promise<string | null>;
 };
 
-/** The claim used from a token: the session the Better Auth Convex plugin adds. */
-const tokenClaims = z.object({ sessionId: z.string().min(1) });
+/**
+ * The claims used from a token: the session the Better Auth Convex plugin
+ * adds, and the user's email, which it copies from the user record.
+ */
+const tokenClaims = z.object({
+  sessionId: z.string().min(1),
+  email: z.string().optional(),
+});
 
-/** The session a Convex token belongs to, or null if unreadable. */
-function sessionIdOf(token: string | null): string | null {
+/** A Convex token's claims, or null if unreadable. Not a verification. */
+function claimsOf(token: string | null): z.infer<typeof tokenClaims> | null {
   const payload = token?.split(".")[1];
   if (payload === undefined) return null;
   try {
     const json = atob(payload.replaceAll("-", "+").replaceAll("_", "/"));
     const claims = tokenClaims.safeParse(JSON.parse(json));
-    return claims.success ? claims.data.sessionId : null;
+    return claims.success ? claims.data : null;
   } catch {
     return null;
   }
+}
+
+function sessionIdOf(token: string | null): string | null {
+  return claimsOf(token)?.sessionId ?? null;
+}
+
+/** Who is signed in, for display: the shell shows their email when known. */
+export type Viewer = { readonly email: string | null };
+
+/** The viewer a token from the server render belongs to, or null. */
+export function viewerOf(token: string | null): Viewer | null {
+  const claims = claimsOf(token);
+  return claims === null ? null : { email: claims.email ?? null };
 }
 
 /**

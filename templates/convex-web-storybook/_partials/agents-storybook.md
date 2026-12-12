@@ -14,7 +14,8 @@ apps/storybook/        Storybook (React + Vite + Tailwind only; no router, Conve
 | `bun run test:stories` | Builds Storybook, renders every story in light and dark in Chromium and fails on axe (WCAG A/AA) violations or console errors. Needs the browser from `bun run setup`; CI runs it. |
 
 - Every component `packages/ui` exports has a story titled
-  `Components/<Name>`; `bun run check` builds Storybook and fails when one is
+  `Components/<Name>` (a compound's parts, such as `MenuItem`, appear in
+  `Components/Menu`); `bun run check` builds Storybook and fails when one is
   missing or a story does not compile.
 - Stories show each variant, state (disabled, loading, invalid) and long text,
   using the components' props and token utilities only.

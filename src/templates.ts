@@ -29,7 +29,7 @@ export const templates = {
       },
       i18n: {
         summary:
-          "Adds English and Slovenian copy (i18next + react-i18next) in packages/i18n, typed keys and a locale switcher.",
+          "Adds English and Slovenian copy (i18next + react-i18next) in packages/i18n, typed keys and a language menu.",
         layer: "convex-web-i18n",
       },
       storybook: {

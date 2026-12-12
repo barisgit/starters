@@ -1,5 +1,10 @@
 {
   "locale.label": "Language",
   "error.title": "Something went wrong",
-  "error.retry": "Something went wrong. Try again."
+  "error.retry": "Something went wrong. Try again.",
+  "shell.signOut": "Sign out",
+  "error.page": "This page could not be loaded.",
+  "error.reload": "Reload page",
+  "notFound.title": "Page not found",
+  "notFound.home": "Go to the home page"
 }

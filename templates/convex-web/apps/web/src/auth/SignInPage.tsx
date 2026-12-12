@@ -1,6 +1,5 @@
 import { Button, Field, Input, Notice } from "@__PROJECT__/ui";
 import { type FormEvent, useState } from "react";
-import { Page } from "../shell/Page";
 import { authClient } from "./auth-client";
 
 type Mode = "sign_in" | "sign_up";
@@ -53,47 +52,51 @@ export function SignInPage() {
   }
 
   return (
-    <Page title={copy.title}>
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-4 sm:pt-8">
       <form
-        className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
+        className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 sm:p-8"
         onSubmit={(event) => void onSubmit(event)}
       >
-        <Field label="Email">
-          {(control) => (
-            <Input
-              {...control}
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-            />
-          )}
-        </Field>
-        <Field label="Password">
-          {(control) => (
-            <Input
-              {...control}
-              name="password"
-              type="password"
-              autoComplete={
-                mode === "sign_in" ? "current-password" : "new-password"
-              }
-              minLength={8}
-              required
-            />
-          )}
-        </Field>
+        <h1 className="font-semibold text-2xl tracking-tight">{copy.title}</h1>
+        <div className="flex flex-col gap-4">
+          <Field label="Email">
+            {(control) => (
+              <Input
+                {...control}
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+              />
+            )}
+          </Field>
+          <Field label="Password">
+            {(control) => (
+              <Input
+                {...control}
+                name="password"
+                type="password"
+                autoComplete={
+                  mode === "sign_in" ? "current-password" : "new-password"
+                }
+                minLength={8}
+                required
+              />
+            )}
+          </Field>
+        </div>
         {error !== null && (
           <Notice tone="danger" role="alert">
             {error}
           </Notice>
         )}
-        <Button type="submit" variant="primary" loading={pending}>
+        <Button type="submit" variant="primary" size="lg" loading={pending}>
           {copy.submit}
         </Button>
       </form>
       <Button
         variant="quiet"
+        className="self-center"
         onClick={() => {
           setError(null);
           setMode(copy.other);
@@ -101,6 +104,6 @@ export function SignInPage() {
       >
         {mode === "sign_in" ? "Create an account instead" : "Sign in instead"}
       </Button>
-    </Page>
+    </div>
   );
 }

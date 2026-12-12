@@ -13,7 +13,7 @@ packages/i18n/        copy and i18next setup; imports only packages/domain
   src/react.tsx       I18nProvider
   test/catalog.test.ts  every key in every locale, status copy per locale
 apps/web/src/shell/   locale.tsx (LocaleProvider, useLocale), locale-cookie.ts,
-                      LocaleSwitcher.tsx (in Page)
+                      LocaleMenu.tsx (in the AppShell header)
 apps/e2e/journeys/locale.spec.ts  switches to Slovenian and keeps it
 ```
 

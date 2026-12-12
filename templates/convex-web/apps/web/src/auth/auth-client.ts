@@ -5,3 +5,9 @@ import { createAuthClient } from "better-auth/react";
 export const authClient = createAuthClient({
   plugins: [convexClient()],
 });
+
+/** Ends the session; a full load lets the server render see it is gone. */
+export async function signOut() {
+  await authClient.signOut();
+  window.location.assign("/sign-in");
+}

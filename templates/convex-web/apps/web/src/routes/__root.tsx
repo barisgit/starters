@@ -10,7 +10,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { ConvexProviderWithAuth } from "convex/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { getToken } from "../auth/auth-server";
-import { sessionAuth } from "../auth/session";
+import { sessionAuth, viewerOf } from "../auth/session";
+import { AppShell } from "../shell/AppShell";
+import { ErrorPage } from "../shell/ErrorPage";
 import appCss from "../styles.css?url";
 
 const getAuthToken = createServerFn({ method: "GET" }).handler(
@@ -36,13 +38,22 @@ export const Route = createRootRouteWithContext<{
     // handles auth.
     if (token !== null)
       context.convexQueryClient.serverHttpClient?.setAuth(token);
-    return { isAuthenticated: token !== null, token };
+    return { isAuthenticated: token !== null, token, viewer: viewerOf(token) };
   },
   component: RootComponent,
+  // When the root's own beforeLoad fails the root component does not render,
+  // so the error page brings the document, with no viewer to show.
+  errorComponent: ({ error }) => (
+    <RootDocument>
+      <AppShell viewer={null}>
+        <ErrorPage error={error} />
+      </AppShell>
+    </RootDocument>
+  ),
 });
 
 function RootComponent() {
-  const { convexQueryClient, token } = Route.useRouteContext();
+  const { convexQueryClient, token, viewer } = Route.useRouteContext();
   // Built once: the hook must keep its identity, and only the first token,
   // from the server render, is needed (auth/session.ts).
   const [useAuth] = useState(() => sessionAuth(token));
@@ -61,7 +72,9 @@ function RootComponent() {
       useAuth={useAuth}
     >
       <RootDocument>
-        <Outlet />
+        <AppShell viewer={viewer}>
+          <Outlet />
+        </AppShell>
       </RootDocument>
     </ConvexProviderWithAuth>
   );

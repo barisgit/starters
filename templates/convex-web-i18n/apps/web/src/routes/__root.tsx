@@ -11,7 +11,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { ConvexProviderWithAuth } from "convex/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { getToken } from "../auth/auth-server";
-import { sessionAuth } from "../auth/session";
+import { sessionAuth, viewerOf } from "../auth/session";
+import { AppShell } from "../shell/AppShell";
 import { ErrorPage } from "../shell/ErrorPage";
 import { LocaleProvider, useLocale } from "../shell/locale";
 import { readLocale } from "../shell/locale-cookie";
@@ -40,21 +41,31 @@ export const Route = createRootRouteWithContext<{
     // handles auth.
     if (token !== null)
       context.convexQueryClient.serverHttpClient?.setAuth(token);
-    return { isAuthenticated: token !== null, token, locale };
+    return {
+      isAuthenticated: token !== null,
+      token,
+      viewer: viewerOf(token),
+      locale,
+    };
   },
   component: RootComponent,
-  // When the root's own beforeLoad fails there is no locale from the server
-  // and no LocaleProvider above, so the error page brings one with the
-  // default locale.
+  // When the root's own beforeLoad fails the root component does not render:
+  // there is no locale from the server, no viewer and no LocaleProvider above,
+  // so the error page brings the document and a provider with the default
+  // locale.
   errorComponent: ({ error }) => (
     <LocaleProvider initial={defaultLocale}>
-      <ErrorPage error={error} />
+      <RootDocument>
+        <AppShell viewer={null}>
+          <ErrorPage error={error} />
+        </AppShell>
+      </RootDocument>
     </LocaleProvider>
   ),
 });
 
 function RootComponent() {
-  const { convexQueryClient, token, locale } = Route.useRouteContext();
+  const { convexQueryClient, token, viewer, locale } = Route.useRouteContext();
   // Built once: the hook must keep its identity, and only the first token,
   // from the server render, is needed (auth/session.ts).
   const [useAuth] = useState(() => sessionAuth(token));
@@ -76,7 +87,9 @@ function RootComponent() {
         useAuth={useAuth}
       >
         <RootDocument>
-          <Outlet />
+          <AppShell viewer={viewer}>
+            <Outlet />
+          </AppShell>
         </RootDocument>
       </ConvexProviderWithAuth>
     </LocaleProvider>

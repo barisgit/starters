@@ -1,4 +1,5 @@
-import { Notice } from "@__PROJECT__/ui";
+import { Button, Notice } from "@__PROJECT__/ui";
+import { RotateCw } from "lucide-react";
 import { errorMessage } from "./errors";
 import { Page } from "./Page";
 
@@ -6,8 +7,17 @@ import { Page } from "./Page";
 export function ErrorPage({ error }: { error: unknown }) {
   return (
     <Page title="Something went wrong">
-      <Notice tone="danger" role="alert">
-        {errorMessage(error)}
+      <Notice
+        tone="danger"
+        role="alert"
+        actions={
+          <Button onClick={() => window.location.reload()}>
+            <RotateCw aria-hidden="true" />
+            Reload page
+          </Button>
+        }
+      >
+        {errorMessage(error, "This page could not be loaded.")}
       </Notice>
     </Page>
   );

@@ -16,6 +16,14 @@ Create an account on the sign-in page, then add items. The browser journey
 failed row action and retry. It starts its own stack: stop any app on :3000
 first, even this checkout's `bun run dev`, so it cannot test another checkout.
 
+## Brand
+
+The look is set in one file, `packages/ui/src/styles.css`: change
+`--brand-hue` (0-360) and `--brand-chroma` to move the accent and the tinted
+neutrals, in light and dark, and `--font-sans`/`--font-mono` (with their
+Fontsource imports) to change the type. Replace the letter mark in
+`apps/web/src/shell/Brand.tsx` with the product's logo.
+
 <!-- include: readme-selfhost.md -->
 
 <!-- include: readme-i18n.md -->

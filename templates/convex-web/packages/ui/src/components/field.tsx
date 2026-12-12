@@ -1,3 +1,4 @@
+import { CircleAlert } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { cn } from "../lib/cn";
 
@@ -36,18 +37,22 @@ export function Field({ label, help, error, className, children }: FieldProps) {
     ...(error === undefined ? {} : { "aria-invalid": true }),
   };
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
-      <label htmlFor={id} className="font-semibold text-fg-muted">
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="font-medium text-fg text-sm">
         {label}
       </label>
       {children(control)}
       {help !== undefined && (
-        <p id={helpId} className="text-fg-subtle">
+        <p id={helpId} className="text-fg-subtle text-sm">
           {help}
         </p>
       )}
       {error !== undefined && (
-        <p id={errorId} className="text-danger">
+        <p id={errorId} className="flex gap-1.5 text-danger text-sm">
+          <CircleAlert
+            aria-hidden="true"
+            className="mt-0.5 size-3.5 shrink-0"
+          />
           {error}
         </p>
       )}

@@ -8,12 +8,13 @@ import { focusRing } from "../lib/focus";
 /**
  * Button classes, exported for the rare element that cannot be a Button or
  * take `asChild`. One primary per region; danger is for destructive actions.
+ * On touch screens every size grows to a 44px target.
  */
 export const buttonVariants = cva(
   [
-    "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md border font-medium no-underline transition-colors",
-    "disabled:cursor-default disabled:opacity-50 aria-busy:cursor-progress",
-    "pointer-coarse:min-h-9",
+    "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border font-medium no-underline transition-[color,background-color,border-color] duration-150",
+    "disabled:cursor-default disabled:opacity-55 aria-busy:cursor-progress",
+    "pointer-coarse:min-h-11",
     focusRing,
   ],
   {
@@ -24,14 +25,14 @@ export const buttonVariants = cva(
         secondary:
           "border-line-strong bg-surface text-fg hover:not-disabled:bg-surface-muted",
         quiet:
-          "border-transparent bg-transparent text-fg hover:not-disabled:bg-surface-muted",
+          "border-transparent bg-transparent text-fg-muted hover:not-disabled:bg-surface-muted hover:not-disabled:text-fg",
         danger:
           "border-danger bg-danger text-on-danger hover:not-disabled:border-danger-hover hover:not-disabled:bg-danger-hover",
       },
       size: {
-        sm: "h-6 px-2 text-base [&_svg]:size-3.5",
-        md: "h-7 px-3 text-base [&_svg]:size-4",
-        lg: "h-8 px-4 text-md [&_svg]:size-4",
+        sm: "h-8 px-2.5 text-sm [&_svg]:size-3.5",
+        md: "h-9 px-3.5 text-base [&_svg]:size-4",
+        lg: "h-10 px-4 text-base [&_svg]:size-4",
       },
     },
     defaultVariants: { variant: "secondary", size: "md" },
