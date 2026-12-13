@@ -1,0 +1,17 @@
+{
+  "files": {
+    "includes": ["!!packages/db/drizzle"]
+  },
+  "overrides": [
+    {
+      "includes": ["packages/db/scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
+}

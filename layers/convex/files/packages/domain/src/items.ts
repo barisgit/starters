@@ -2,8 +2,8 @@
 // by one user. Replace it with the product's first real record.
 
 /**
- * The statuses an Item can have: the registry every layer reads. The Convex
- * schema validates against the ids, and the web app shows the label in the
+ * The statuses an Item can have: the registry every layer reads. The backend
+ * validates against the ids, and the web app shows the label in the
  * badge tone, so a new status is one entry here.
  */
 export const itemStatusIds = ["open", "done"] as const;

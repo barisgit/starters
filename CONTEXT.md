@@ -5,7 +5,7 @@ The words this repository uses in code, docs and commit messages.
 - **Layer**: a directory under `layers/` holding `files/` (copied into projects), `GUIDE.md`, `APPLY.md` and `layer.json`. Everything a project gets comes from layers.
 - **Capability**: a name a layer `provides` or `requires`, such as `root`, `web` or `server`. Two layers providing one capability conflict; a missing required capability is filled by the supported layer providing it.
 - **Root layer**: the layer providing `root` (`turbo`): the repository shape. It holds the lockfile for every supported layer.
-- **Tier**: `supported` layers make up new projects and every combination of them is checked; `recipe` layers are only added to a generated project with `bun run add`, each checked once on its minimal base.
+- **Tier**: `supported` layers make up new projects and their combinations are checked; `recipe` layers are only added to a generated project with `bun run add`, each checked once on its minimal base.
 - **Combination**: the layers of one project `bun run new` can produce, after requirements are filled. `bun run check:templates` checks every one (or a pairwise cover once there are many).
 - **Minimal base**: the root and the supported layers a recipe requires, directly or through their own requirements, and nothing else.
 - **Anchor**: a comment line `starters:<name>` (after `//`, `#` or `<!--`) in a layer's file, declared in its `layer.json` `anchors`; another layer's insert goes directly above it.

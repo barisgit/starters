@@ -19,7 +19,8 @@ Paths are relative to this checkout. From inside a project, run
 `bun <this checkout>/src/cli.ts add <layer>`. Then follow the generated
 project's README (`bun run setup`, `bun run dev`). `bun run check` here, and
 projects with the local server, need rustup; its toolchain is pinned by
-`rust-toolchain.toml` and installs on first use.
+`rust-toolchain.toml` and installs on first use. Projects with the sql layer
+need Docker for their local Postgres; `bun run check` does not.
 
 | Layer | Tier | Provides | Requires | What it is |
 |---|---|---|---|---|
@@ -28,6 +29,8 @@ projects with the local server, need rustup; its toolchain is pinned by
 | `web` | supported | web | root | Base UI kit in `packages/ui`: light and dark themes, brand tokens. |
 | `convex` | supported | backend, convex, auth | root, web | TanStack Start app on Convex with Better Auth, Playwright + axe journeys, Vercel config. |
 | `local-server` | supported | backend, server | root, web | Local server owning devices: Bun.serve page + oRPC API, Rust crate behind a napi-rs addon. |
+| `drizzle` | supported | orm | root | Postgres schema, committed migrations and stores in `packages/db` (Drizzle, postgres.js); tests on PGlite. |
+| `sql` | supported | backend, sql, auth | root, web, orm | TanStack Start app with an oRPC API and Better Auth on Postgres (Docker Compose per checkout), Playwright + axe journeys. |
 | `cli` | supported | cli | server | Agent CLI (stricli) for the local server: JSON output, fixed exit codes. |
 | `i18n` | recipe | i18n | convex, web | English and Slovenian copy (i18next), typed keys, language menu. |
 | `storybook` | recipe | storybook | web | Storybook with a story per kit component, rendered with axe. |
@@ -35,7 +38,7 @@ projects with the local server, need rustup; its toolchain is pinned by
 
 `new` takes supported layers and fills what they require, so `--layers cli`
 gives baseline, turbo, web, local-server and cli. Two layers providing one
-capability (convex and local-server both provide `backend`) are refused.
+capability (convex, local-server and sql all provide `backend`) are refused.
 Recipes are added to a generated project: `add` copies the files the project
 lacks, merges JSON, fills `starters:` anchors, runs `biome check --write` on
 what it wrote, and reports what it could not do with the layer's APPLY.md
@@ -48,7 +51,7 @@ reported. After merging by hand, run `bun run fix` in the project.
 
 | Command | What it does |
 |---|---|
-| `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers, every recipe on its minimal base and all recipes added to one base, each generated into a temp dir with its own install and `bun run check`; `add` must report nothing. CI runs this. |
+| `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers (a pairwise cover beyond eight), every recipe on its minimal base and all recipes added to one base, each generated into a temp dir with its own install and `bun run check`; `add` must report nothing. CI runs this. |
 | `bun run check:templates [layer...]` | Only the generated part, optionally for some layers. Writes `.scratch/check-templates.json`; a failing project's directory is kept and printed. |
 | `bun run lock` | Refreshes `layers/turbo/bun.lock`, which covers every supported layer, after a layer's manifests change. |
 | `bun run fix` | Formats and applies safe lint fixes. |

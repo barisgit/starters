@@ -1,0 +1,12 @@
+{
+  "name": "drizzle",
+  "tier": "supported",
+  "provides": [
+    "orm"
+  ],
+  "requires": [
+    "root"
+  ],
+  "anchors": [],
+  "inserts": []
+}

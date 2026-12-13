@@ -8,14 +8,14 @@ import {
   variantsOf,
 } from "../src/variants";
 
-test("every combination of this repository's supported layers is checked", async () => {
+test("this repository's supported layers are checked by a pairwise cover", async () => {
   const registry = await loadRegistry(defaultLayersRoot);
+  const combinations = combinationsOf(registry).map((set) => set.join(","));
   const { coverage, variants } = variantsOf(registry);
-  expect(coverage).toBe("all");
-  expect(variants).toEqual(combinationsOf(registry));
-  expect(variants.map((variant) => variant.join(","))).toContain(
-    "baseline,turbo,web,local-server,cli",
-  );
+  expect(coverage).toBe("pairwise");
+  const checked = variants.map((variant) => variant.join(","));
+  for (const variant of checked) expect(combinations).toContain(variant);
+  expect(checked).toContain("baseline,turbo,web,local-server,cli");
 });
 
 function layer(name: string, provides: string[], requires: string[]): Layer {
