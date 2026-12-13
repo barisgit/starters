@@ -91,6 +91,9 @@ packages (`devices`, `native`) carry no project token: one would reorder
   `test/conformance/<layer>-conformance.test.ts`.
 - Pin exact versions. Upgrade shared versions across layers together, then
   relock.
+- Files convex and sql both carry stay byte-identical
+  (`test/shared-files.test.ts`); change both, or drop a file that must differ
+  from that list.
 
 ## Repository rules
 

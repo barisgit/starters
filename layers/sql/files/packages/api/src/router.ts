@@ -3,7 +3,7 @@
 // request's session cookie; handlers get the user id and a logger through
 // the context and read no environment.
 
-import { createRouterClient, implement } from "@orpc/server";
+import { implement } from "@orpc/server";
 import { contract, Item } from "@__PROJECT__/contract";
 import type { ItemStore } from "@__PROJECT__/db";
 import { parseItemTitle } from "@__PROJECT__/domain";
@@ -64,13 +64,3 @@ export const router = os.router({
 
 /** The services every call shares: the context without the request. */
 export type ApiServices = Omit<ApiContext, "headers">;
-
-/**
- * The API called in-process, for the server render. `headers` is read on
- * every call, so one client serves each request as that request's user.
- */
-export function createApiClient(services: ApiServices, headers: () => Headers) {
-  return createRouterClient(router, {
-    context: () => ({ ...services, headers: headers() }),
-  });
-}

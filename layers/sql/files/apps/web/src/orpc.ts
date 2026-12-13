@@ -4,6 +4,7 @@
 
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
+import { SimpleCsrfProtectionLinkPlugin } from "@orpc/client/plugins";
 import type { ContractRouterClient } from "@orpc/contract";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { api } from "@__PROJECT__/api/server";
@@ -18,7 +19,11 @@ const createClient = createIsomorphicFn()
   .client(
     (): Client =>
       createORPCClient(
-        new RPCLink({ url: `${window.location.origin}${rpcPath}` }),
+        new RPCLink({
+          url: `${window.location.origin}${rpcPath}`,
+          // The header the server requires of every call (handlers.ts).
+          plugins: [new SimpleCsrfProtectionLinkPlugin()],
+        }),
       ),
   );
 

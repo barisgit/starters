@@ -27,9 +27,10 @@ packages/contract/             the API: procedures, Zod schemas, declared errors
 packages/api/                  the server: implements the contract, builds Better Auth
   src/server.ts                  composition root: env, database, auth, logger, handlers (`./server`)
   src/router.ts                  procedures; the session middleware
-  src/auth.ts                    Better Auth options
+  src/handlers.ts                the API over HTTP (CSRF check) and in-process; fault logging
+  src/auth.ts                    Better Auth options, its HTTP handler and log bridge
   src/env.ts                     the server's only environment reader
-  test/router.test.ts            the API in-process on PGlite with real sessions
+  test/router.test.ts            the API in-process and over HTTP on PGlite, real sessions
 packages/domain/               pure rules and registries shared by API and web
 postgres/compose.yml           the local Postgres service
 scripts/postgres-up.ts         start this checkout's Postgres, write .env.local
@@ -51,12 +52,14 @@ PGlite.
 
 ## Local Postgres
 
-- `scripts/postgres-up.ts` is the one entry: it runs Compose with the project
-  `__PROJECT__-postgres-<hash of the checkout path>`, publishes on
+- `scripts/postgres-up.ts` starts the database: it runs Compose with the
+  project `__PROJECT__-postgres-<hash of the checkout path>`, publishes on
   `127.0.0.1` at a port from the same hash (override with
   `__PROJECT_ENV___POSTGRES_PORT`), waits for the health check and writes
-  `.env.local`. Reason: worktrees and checkouts each get their own data and
-  port, so none migrates or tests another's database.
+  `.env.local`. `postgres:down` and `postgres:logs` go through
+  `scripts/postgres-compose.ts`, which derives the same project name. Reason:
+  worktrees and checkouts each get their own data and port, so none migrates
+  or tests another's database.
 - `.env.local` (root, ignored by git) holds `DATABASE_URL`, `SITE_URL` and
   `BETTER_AUTH_SECRET`. `DATABASE_URL` follows the port on every run; the
   others are written once and kept, so sessions survive a rerun. The web
@@ -83,7 +86,14 @@ PGlite.
 - A refusal the user should read is a declared error with a message written
   for them (`INVALID_TITLE`, `NOT_FOUND`), thrown with `errors.X()`. The web
   app shows only declared errors (`shell/errors.ts`); anything else shows a
-  generic message and the server logs it (`server.ts`, `onError`).
+  generic message. Both ways in (`handlers.ts`) log faults only: an error
+  that is not an `ORPCError`, or one with status 500 and up. Refusals are
+  the caller's to handle and are not logged.
+- Every call over HTTP carries the header `SimpleCsrfProtectionLinkPlugin`
+  adds (`orpc.ts`), and the handler refuses calls without it with 403.
+  Reason: another site can post a form to `/api/rpc` and the browser sends
+  the session cookie with it, but it cannot add a header. A new HTTP client
+  needs the same link plugin.
 - Another user's record is NOT_FOUND, like a missing one, so ids reveal
   nothing; the stores scope by owner in SQL, so the handler only maps null.
 - Calls a user can repeat take the target state (`setStatus` with `status`),
@@ -94,6 +104,12 @@ PGlite.
   `useSuspenseQuery`, and `orpc.x.y.mutationOptions()` with `useMutation`;
   the server render's data is handed to the browser
   (`@tanstack/react-router-ssr-query`).
+- The build bundles every server dependency, React included
+  (`vite.config.ts`): left external, CommonJS code from packages the app
+  does not list (Base UI's `use-sync-external-store`) loads a second React
+  and every signed-in render fails with "Invalid hook call". Check a change
+  there with `bun run build`, then the built server
+  (`node apps/web/.output/server/index.mjs`) on a signed-in page.
 - Browser code imports `@__PROJECT__/api/server` only inside a server
   function or the server branch of `createIsomorphicFn`; any other value
   import from it pulls Postgres into the client bundle.
@@ -112,6 +128,15 @@ PGlite.
   `context.isAuthenticated` (`routes/index.tsx`, `routes/sign-in.tsx`).
 - Sign-in, sign-up and sign-out end in a full page load
   (`window.location.assign`), so the server render sees the new cookie.
+- `tanstackStartCookies()` is the last plugin (`auth.ts`): reading the
+  session inside a request renews it once a day, and the plugin puts the
+  renewed cookie on the response. Without it the cookie expires after seven
+  days however active the user is. Plugins added later go before it.
+- Better Auth's lines go through the project's logger (`logger.log` in
+  `auth.ts`), and a fault in an auth request leaves Better Auth
+  (`onAPIError.throw`) for `createAuthHandler` to log. Both log only the
+  bottom of an error's cause chain: a failed query's error holds its
+  parameters (emails, session tokens).
 - `SITE_URL` is Better Auth's base URL and trusted origin; set it to the
   public origin when deployed. `BETTER_AUTH_SECRET` signs sessions; rotating
   it signs everyone out.

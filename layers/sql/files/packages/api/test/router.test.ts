@@ -1,28 +1,51 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+// The API in-process and over HTTP on a migrated PGlite database, with real
+// Better Auth sessions: ownership, refusals, CSRF and what gets logged.
+
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
+import { createORPCClient } from "@orpc/client";
+import { RPCLink } from "@orpc/client/fetch";
+import { SimpleCsrfProtectionLinkPlugin } from "@orpc/client/plugins";
+import type { RouterClient } from "@orpc/server";
+import { rpcPath } from "@__PROJECT__/contract";
 import type { Database } from "@__PROJECT__/db";
 import { createTestDatabase } from "@__PROJECT__/db/testing";
-import { type Auth, createAuth } from "../src/auth";
+import { type Auth, createAuth, createAuthHandler } from "../src/auth";
+import { createApiClient, createRpcHandler } from "../src/handlers";
 import { createLogger } from "../src/log";
-import { createApiClient } from "../src/router";
+import type { ApiServices, router } from "../src/router";
+
+const origin = "http://localhost:3000";
 
 let db: Database;
+let dbOpen: boolean;
 let auth: Auth;
+/** Every line logged at warn or above during the test. */
+let logged: string[];
+let services: ApiServices;
 beforeEach(async () => {
   db = await createTestDatabase();
+  dbOpen = true;
+  logged = [];
+  const log = createLogger("warn", (_level, line) => logged.push(line));
   auth = createAuth({
     database: db.auth,
-    baseURL: "http://localhost:3000",
+    baseURL: origin,
     secret: "test-secret-at-least-32-characters-long",
+    log,
   });
+  services = { auth, items: db.items, log };
 });
-afterEach(() => db.close());
+afterEach(() => (dbOpen ? db.close() : undefined));
+
+/** Takes the database away, as when Postgres goes down. */
+async function stopDatabase() {
+  dbOpen = false;
+  await db.close();
+}
 
 /** The API as called by a request with `headers`. */
 function clientFor(headers: Headers) {
-  return createApiClient(
-    { auth, items: db.items, log: createLogger("error", () => undefined) },
-    () => headers,
-  );
+  return createApiClient(services, () => headers);
 }
 
 /** A new user's session cookie. */
@@ -47,10 +70,7 @@ async function signedIn(email: string) {
 test("one in-process client answers each call as that call's request", async () => {
   const ada = await signUp("ada@example.com");
   let current = ada;
-  const client = createApiClient(
-    { auth, items: db.items, log: createLogger("error", () => undefined) },
-    () => current,
-  );
+  const client = createApiClient(services, () => current);
   await client.items.create({ title: "Ada's" });
   current = new Headers();
   await expect(client.items.list()).rejects.toMatchObject({
@@ -108,5 +128,96 @@ describe("items", () => {
     expect((await ada.items.list())[0]?.status).toBe("done");
     await ada.items.setStatus({ id, status: "open" });
     expect((await ada.items.list())[0]?.status).toBe("open");
+  });
+});
+
+describe("over HTTP", () => {
+  /** The browser's client, as src/orpc.ts builds it, sending `cookie`. */
+  function browserClient(cookie: Headers): RouterClient<typeof router> {
+    const handle = createRpcHandler(services);
+    return createORPCClient(
+      new RPCLink({
+        url: `${origin}${rpcPath}`,
+        headers: Object.fromEntries(cookie),
+        plugins: [new SimpleCsrfProtectionLinkPlugin()],
+        fetch: (request) => handle(request),
+      }),
+    );
+  }
+
+  test("the browser's client calls the API with its cookie", async () => {
+    const ada = browserClient(await signUp("ada@example.com"));
+    await ada.items.create({ title: "Over HTTP" });
+    expect((await ada.items.list()).map((item) => item.title)).toEqual([
+      "Over HTTP",
+    ]);
+  });
+
+  // A page on another site can post a form to /api/rpc, and the browser
+  // sends the session cookie with it; it cannot add a custom header.
+  test("a cross-site form post with the cookie is refused", async () => {
+    const cookie = await signUp("ada@example.com");
+    const form = new FormData();
+    form.set("data", JSON.stringify({ json: { title: "Forged" } }));
+    const response = await createRpcHandler(services)(
+      new Request(`${origin}${rpcPath}/items/create`, {
+        method: "POST",
+        headers: {
+          cookie: cookie.get("cookie") ?? "",
+          origin: "https://evil.example",
+        },
+        body: form,
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(await clientFor(cookie).items.list()).toEqual([]);
+  });
+});
+
+describe("logging", () => {
+  test("refusals the caller handles are not logged; faults are", async () => {
+    await expect(clientFor(new Headers()).items.list()).rejects.toThrow();
+    const ada = await signedIn("ada@example.com");
+    await expect(ada.items.create({ title: " " })).rejects.toThrow();
+    expect(logged).toEqual([]);
+
+    await stopDatabase();
+    await expect(ada.items.list()).rejects.toThrow();
+    expect(logged.some((line) => line.startsWith("Call failed"))).toBe(true);
+  });
+
+  /** Signs in through Better Auth's HTTP handler. */
+  function signInOverHttp(password: string) {
+    return createAuthHandler(
+      auth,
+      services.log,
+    )(
+      new Request(`${origin}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin },
+        body: JSON.stringify({ email: "ada@example.com", password }),
+      }),
+    );
+  }
+
+  test("a wrong password is Better Auth's answer, not a fault", async () => {
+    await signUp("ada@example.com");
+    expect((await signInOverHttp("not the password")).status).toBe(401);
+    // Better Auth notes the failed attempt itself ("Invalid password").
+    expect(logged.some((line) => line.startsWith("Auth request failed"))).toBe(
+      false,
+    );
+  });
+
+  test("Better Auth's failed queries are logged without their parameters", async () => {
+    const printed = spyOn(console, "error");
+    await stopDatabase();
+    expect((await signInOverHttp("correct horse battery")).status).toBe(500);
+    expect(logged.some((line) => line.startsWith("Auth request failed"))).toBe(
+      true,
+    );
+    expect(logged.join("\n")).not.toContain("ada@example.com");
+    expect(printed).not.toHaveBeenCalled();
+    printed.mockRestore();
   });
 });

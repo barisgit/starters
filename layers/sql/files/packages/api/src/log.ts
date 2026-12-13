@@ -8,9 +8,9 @@ export const logLevels = ["debug", "info", "warn", "error"] as const;
 export type LogLevel = (typeof logLevels)[number];
 
 /**
- * Fields of one line. Names follow the domain words (`runId`, `attempt`,
- * `engine`); a name ending in `Ms` is a duration in milliseconds and is
- * printed rounded. `cause` takes the error that caused the line. Undefined
+ * Fields of one line. Names follow the domain words (`userId`, `itemId`);
+ * a name ending in `Ms` is a duration in milliseconds and is printed
+ * rounded. `cause` takes the error that caused the line. Undefined
  * fields are left out.
  */
 export type LogFields = {
