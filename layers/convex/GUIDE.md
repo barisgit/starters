@@ -19,8 +19,10 @@ apps/web/                      TanStack Start app
   vite.config.ts, vercel.json    build (Nitro) and Vercel deploy
 apps/e2e/                      Playwright journeys against this checkout's stack
   journeys/items.spec.ts         the canonical journey
+  journeys/errors.spec.ts        failed sign-up, sign-out and list refresh
   src/hydrated.ts                wait for hydration before clicking
-  src/fail-next-status-change.ts fault injection on the Convex websocket
+  src/accessible.ts              axe, WCAG 2.1 A/AA
+  src/fail-*.ts                  fault injection on the Convex websocket
 packages/backend/              Convex deployment source
   convex/lib/functions.ts        composition root: userQuery, userMutation
   convex/env.ts                  the backend's only environment reader
@@ -41,6 +43,7 @@ test/conformance/              policy entries for these workspaces and their tes
 | `bun run setup` | Install, create the local Convex deployment (no account, data in `packages/backend/.convex`), set `SITE_URL` and `BETTER_AUTH_SECRET`, push functions, install Playwright's Chromium. Safe to rerun. |
 | `bun run dev` | Convex dev (pushes on save, tails logs) and the web app on http://localhost:3000. |
 | `bun run test:e2e` | Journeys with axe; starts its own stack and fails if :3000 is taken. |
+| `E2E_SERVER=built bun run test:e2e` | The same journeys against the built server (`bun run build` first) beside the local backend. CI runs both. |
 | `bun run build:vercel` | Deploys the Convex functions, then builds the web app (Vercel's build command). |
 
 `bun run check` needs no deployment or network: it runs on the committed
@@ -118,6 +121,17 @@ generated files.
 - Live data: `useSuspenseQuery(convexQuery(api.x.y, args))` under a
   `Suspense` with a loading message; writes: `useConvexMutation` with local
   `pending` and `error` state (`ItemsPage.tsx`).
+- Every request a screen makes ends in a visible state: a refusal or a
+  failed request shows an alert (`role="alert"`) and leaves the action ready
+  to retry. Sign-in catches a request that never reaches the server;
+  `signOut()` reports failure and the shell shows it; a list whose refresh
+  fails keeps its rows under an alert offering a reload
+  (`journeys/errors.spec.ts`).
+- The build bundles every server dependency, React included
+  (`vite.config.ts`): left external, CommonJS code from packages the app
+  does not list (Base UI's `use-sync-external-store`) loads a second React
+  and every signed-in render fails with "Invalid hook call". The e2e job
+  runs the journeys on the built server to catch that.
 
 ## Playwright
 
@@ -130,7 +144,9 @@ generated files.
 - Query by role and label, as a user would, and run axe (WCAG 2.1 A/AA) after
   each state change worth checking.
 - Inject backend failures at the websocket (`fail-next-status-change.ts`
-  matches the mutation's `udfPath`) instead of adding test hooks to the app.
+  matches the mutation's `udfPath`; `fail-list-refreshes.ts` turns the
+  list's pushed updates into query failures) and auth failures with
+  `page.route`, instead of adding test hooks to the app.
 
 ## The example: Items
 

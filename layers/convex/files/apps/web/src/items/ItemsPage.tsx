@@ -1,7 +1,7 @@
 import { api } from "@__PROJECT__/backend/convex/_generated/api";
 import type { Doc } from "@__PROJECT__/backend/convex/_generated/dataModel";
 import { itemStatuses, itemTitleMaxLength } from "@__PROJECT__/domain";
-import { Badge, Button, Field, Input } from "@__PROJECT__/ui";
+import { Badge, Button, Field, Input, Notice } from "@__PROJECT__/ui";
 import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CircleAlert, ListTodo, Plus } from "lucide-react";
@@ -101,21 +101,48 @@ function ListMessage({ children }: { children: ReactNode }) {
   );
 }
 
-function ItemList() {
-  const { data } = useSuspenseQuery(convexQuery(api.items.list, {}));
-  if (data.length === 0)
-    return (
-      <ListMessage>
-        <ListTodo aria-hidden="true" className="size-6 text-ink-3" />
-        <p>No items yet.</p>
-      </ListMessage>
-    );
+/** The list failed to update after it loaded, so it may be out of date. */
+function RefreshFailed() {
   return (
-    <ul aria-label="Items" className="divide-y divide-line">
-      {data.map((item) => (
-        <ItemRow key={item._id} item={item} />
-      ))}
-    </ul>
+    <Notice
+      tone="bad"
+      role="alert"
+      className="m-4 sm:m-5"
+      actions={
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => window.location.reload()}
+        >
+          Reload page
+        </Button>
+      }
+    >
+      The list could not be refreshed, so it may be out of date.
+    </Notice>
+  );
+}
+
+function ItemList() {
+  // A failed first load reaches the error page; a failed refresh keeps the
+  // last list and sets `error`.
+  const { data, error } = useSuspenseQuery(convexQuery(api.items.list, {}));
+  return (
+    <>
+      {error !== null && <RefreshFailed />}
+      {data.length === 0 ? (
+        <ListMessage>
+          <ListTodo aria-hidden="true" className="size-6 text-ink-3" />
+          <p>No items yet.</p>
+        </ListMessage>
+      ) : (
+        <ul aria-label="Items" className="divide-y divide-line">
+          {data.map((item) => (
+            <ItemRow key={item._id} item={item} />
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

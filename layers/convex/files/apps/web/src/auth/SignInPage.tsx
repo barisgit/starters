@@ -16,17 +16,26 @@ const modes = {
   { title: string; submit: string; other: Mode }
 >;
 
-async function submit(mode: Mode, email: string, password: string) {
-  // Both answer with { data, error } rather than throwing.
-  const { error } =
-    mode === "sign_in"
-      ? await authClient.signIn.email({ email, password })
-      : await authClient.signUp.email({
-          email,
-          password,
-          name: email.split("@")[0] ?? email,
-        });
-  return error === null ? null : (error.message ?? "Sign-in failed.");
+/** Null when signed in, else the message to show. */
+async function submit(
+  mode: Mode,
+  email: string,
+  password: string,
+): Promise<string | null> {
+  try {
+    // Both answer a refusal with { data, error }; a failed request throws.
+    const { error } =
+      mode === "sign_in"
+        ? await authClient.signIn.email({ email, password })
+        : await authClient.signUp.email({
+            email,
+            password,
+            name: email.split("@")[0] ?? email,
+          });
+    return error === null ? null : (error.message ?? "Sign-in failed.");
+  } catch {
+    return "Could not reach the server. Check your connection and try again.";
+  }
 }
 
 /** Email and password sign-in, with a switch to create an account. */

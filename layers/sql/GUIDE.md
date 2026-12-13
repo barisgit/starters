@@ -21,8 +21,10 @@ apps/web/                      TanStack Start app and its server
   src/shell/                     AppShell, Brand, Account, Page, error and not-found pages, errors.ts
 apps/e2e/                      Playwright journeys against this checkout's stack
   journeys/items.spec.ts         the canonical journey
+  journeys/errors.spec.ts        failed sign-up, sign-out and list refresh
   src/hydrated.ts                wait for hydration before clicking
-  src/fail-next-status-change.ts fault injection on the API route
+  src/accessible.ts              axe, WCAG 2.1 A/AA
+  src/fail-*.ts                  fault injection on the API routes
 packages/contract/             the API: procedures, Zod schemas, declared errors; zod, oRPC contract and domain only
 packages/api/                  the server: implements the contract, builds Better Auth
   src/server.ts                  composition root: env, database, auth, logger, handlers (`./server`)
@@ -45,6 +47,7 @@ test/conformance/              policy entries for these workspaces and their tes
 | `bun run setup` | Install, start Postgres, write `.env.local`, apply migrations, install Playwright's Chromium. Safe to rerun. |
 | `bun run dev` | The web app and API on http://localhost:3000. |
 | `bun run test:e2e` | Journeys with axe; starts its own web server and fails if :3000 is taken. Needs `bun run setup`. |
+| `E2E_SERVER=built bun run test:e2e` | The same journeys against the built server (`bun run build` first) with `.env.local`. CI runs both. |
 | `bun run postgres:up` / `postgres:down` / `postgres:logs` | Start, stop (`--volumes` deletes the data) or tail this checkout's Postgres. |
 
 `bun run check` needs no database or network: API and store tests run on
@@ -107,9 +110,8 @@ PGlite.
 - The build bundles every server dependency, React included
   (`vite.config.ts`): left external, CommonJS code from packages the app
   does not list (Base UI's `use-sync-external-store`) loads a second React
-  and every signed-in render fails with "Invalid hook call". Check a change
-  there with `bun run build`, then the built server
-  (`node apps/web/.output/server/index.mjs`) on a signed-in page.
+  and every signed-in render fails with "Invalid hook call". The e2e job
+  runs the journeys on the built server to catch that.
 - Browser code imports `@__PROJECT__/api/server` only inside a server
   function or the server branch of `createIsomorphicFn`; any other value
   import from it pulls Postgres into the client bundle.
@@ -157,6 +159,12 @@ PGlite.
   returns the list's invalidation, so the row stays pending until the list
   shows the change; the row shows `errorMessage(mutation.error)` and leaves
   the action to retry (`ItemsPage.tsx`).
+- Every request a screen makes ends in a visible state: a refusal or a
+  failed request shows an alert (`role="alert"`) and leaves the action ready
+  to retry. Sign-in catches a request that never reaches the server;
+  `signOut()` reports failure and the shell shows it; a list whose refresh
+  fails keeps its rows under an alert offering a reload
+  (`journeys/errors.spec.ts`).
 
 ## Playwright
 
@@ -171,8 +179,8 @@ PGlite.
   each state change worth checking.
 - Inject failures at the API route with `page.route`
   (`fail-next-status-change.ts` answers one `setStatus` with an undeclared
-  error whose message holds internals) instead of adding test hooks to the
-  app.
+  error whose message holds internals; `fail-list-refreshes.ts` fails the
+  list after an add) instead of adding test hooks to the app.
 
 ## The example: Items
 

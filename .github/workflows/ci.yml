@@ -24,3 +24,21 @@ jobs:
       # Lint, typecheck and unit tests here, then every layer combination
       # and recipe generated into a temp dir with its own install and check.
       - run: bun run check
+
+  # The browser journeys of a generated convex and sql project, on the dev
+  # and the built server, run as that project's own CI e2e job runs them:
+  # a local Convex backend, or Postgres in Docker Compose.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: [convex, sql]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run e2e ${{ matrix.layer }}

@@ -13,6 +13,8 @@ const shared = [
   "packages/domain/src/items.test.ts",
   "apps/e2e/package.json",
   "apps/e2e/tsconfig.json",
+  "apps/e2e/journeys/errors.spec.ts",
+  "apps/e2e/src/accessible.ts",
   "apps/e2e/src/hydrated.ts",
   "apps/e2e/src/playwright-config.test.ts",
   "apps/web/tsconfig.json",

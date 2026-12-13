@@ -6,8 +6,17 @@ export const authClient = createAuthClient({
   plugins: [convexClient()],
 });
 
-/** Ends the session; a full load lets the server render see it is gone. */
-export async function signOut() {
-  await authClient.signOut();
+/**
+ * Ends the session, then loads the sign-in page in full so the server render
+ * sees it gone. False when the session could not be ended.
+ */
+export async function signOut(): Promise<boolean> {
+  try {
+    const { error } = await authClient.signOut();
+    if (error !== null) return false;
+  } catch {
+    return false;
+  }
   window.location.assign("/sign-in");
+  return true;
 }

@@ -76,9 +76,10 @@
       "file": ".github/workflows/ci.yml",
       "at": "ci-jobs",
       "text": [
-        "# The canonical journey against a real local Convex backend. Setup creates",
-        "# an anonymous local deployment and regenerates convex/_generated; the web",
-        "# build regenerates the route tree. Both are committed, so a diff fails.",
+        "# The journeys against a real local Convex backend, on the dev server and",
+        "# on the built server. Setup creates an anonymous local deployment and",
+        "# regenerates convex/_generated; the web build regenerates the route tree.",
+        "# Both are committed, so a diff fails.",
         "e2e:",
         "  runs-on: ubuntu-24.04",
         "  timeout-minutes: 20",
@@ -94,6 +95,7 @@
         "    - run: bun run build",
         "    - run: git diff --exit-code -- packages/backend/convex/_generated apps/web/src/routeTree.gen.ts",
         "    - run: bun run test:e2e",
+        "    - run: E2E_SERVER=built bun run test:e2e",
         ""
       ]
     }

@@ -4,6 +4,7 @@
   "error.retry": "Something went wrong. Try again.",
   "shell.signOut": "Sign out",
   "shell.account": "Account",
+  "shell.signOutFailed": "Sign-out failed. Check your connection and try again.",
   "error.page": "This page could not be loaded.",
   "error.reload": "Reload page",
   "notFound.title": "Page not found",

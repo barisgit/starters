@@ -4,6 +4,7 @@
   "error.retry": "Prišlo je do napake. Poskusite znova.",
   "shell.signOut": "Odjava",
   "shell.account": "Račun",
+  "shell.signOutFailed": "Odjava ni uspela. Preverite povezavo in poskusite znova.",
   "error.page": "Strani ni bilo mogoče naložiti.",
   "error.reload": "Znova naloži stran",
   "notFound.title": "Strani ni mogoče najti",

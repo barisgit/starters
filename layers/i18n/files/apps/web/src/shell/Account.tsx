@@ -8,10 +8,15 @@ import {
 } from "@__PROJECT__/ui";
 import { CircleUser, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { signOut } from "../auth/auth-client";
 
 /** The signed-in viewer: their email beside Sign out, folded into a menu on phones. */
-export function Account({ email }: { email: string | null }) {
+export function Account({
+  email,
+  onSignOut,
+}: {
+  email: string | null;
+  onSignOut: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <>
@@ -24,7 +29,7 @@ export function Account({ email }: { email: string | null }) {
             {email}
           </span>
         )}
-        <Button variant="quiet" size="sm" onClick={() => void signOut()}>
+        <Button variant="quiet" size="sm" onClick={onSignOut}>
           <LogOut aria-hidden="true" />
           {t("shell.signOut")}
         </Button>
@@ -44,7 +49,7 @@ export function Account({ email }: { email: string | null }) {
         </MenuTrigger>
         <MenuContent className="max-w-[calc(100vw-2rem)]">
           {email !== null && <MenuLabel>{email}</MenuLabel>}
-          <MenuItem onClick={() => void signOut()}>
+          <MenuItem onClick={onSignOut}>
             <LogOut aria-hidden="true" />
             {t("shell.signOut")}
           </MenuItem>
