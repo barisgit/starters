@@ -43,19 +43,23 @@ async function submit(
   password: string,
   t: TFunction<"auth">,
 ): Promise<string | null> {
-  // Both answer with { data, error } rather than throwing.
-  const { error } =
-    mode === "sign_in"
-      ? await authClient.signIn.email({ email, password })
-      : await authClient.signUp.email({
-          email,
-          password,
-          name: email.split("@")[0] ?? email,
-        });
-  if (error === null) return null;
-  const key = error.code === undefined ? undefined : errorKeys[error.code];
-  if (key !== undefined) return t(key);
-  return error.message ?? t("auth.error.failed");
+  try {
+    // Both answer a refusal with { data, error }; a failed request throws.
+    const { error } =
+      mode === "sign_in"
+        ? await authClient.signIn.email({ email, password })
+        : await authClient.signUp.email({
+            email,
+            password,
+            name: email.split("@")[0] ?? email,
+          });
+    if (error === null) return null;
+    const key = error.code === undefined ? undefined : errorKeys[error.code];
+    if (key !== undefined) return t(key);
+    return error.message ?? t("auth.error.failed");
+  } catch {
+    return t("auth.error.unreachable");
+  }
 }
 
 /** Email and password sign-in, with a switch to create an account. */

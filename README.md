@@ -53,6 +53,7 @@ reported. After merging by hand, run `bun run fix` in the project.
 |---|---|
 | `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers (a pairwise cover beyond sixteen), every recipe on its minimal base and all recipes added to one base, each generated into a temp dir with its own install and `bun run check`; `add` must report nothing. CI runs this. |
 | `bun run check:templates [layer...]` | Only the generated part, optionally for some layers. Writes `.scratch/check-templates.json`; a failing project's directory is kept and printed. |
+| `bun run e2e <layer>` | Generates a project with the layer and runs its CI's e2e job steps: the browser journeys on the dev and the built server (Docker for sql). CI runs it for convex and sql. |
 | `bun run lock` | Refreshes `layers/turbo/bun.lock`, which covers every supported layer, after a layer's manifests change. |
 | `bun run fix` | Formats and applies safe lint fixes. |
 

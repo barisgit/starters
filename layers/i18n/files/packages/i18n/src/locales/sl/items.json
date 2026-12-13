@@ -5,6 +5,7 @@
   "items.list.label": "Postavke",
   "items.list.empty": "Ni še nobene postavke.",
   "items.list.loading": "Nalaganje postavk …",
+  "items.list.refreshFailed": "Seznama ni bilo mogoče osvežiti, zato morda ni posodobljen.",
   "items.status.open": "Odprto",
   "items.status.done": "Končano",
   "items.mark.open": "Označi kot odprto",

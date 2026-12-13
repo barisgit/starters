@@ -15,7 +15,7 @@ src/layers.ts     the registry (layer.json) and planning: requirements, conflict
 src/apply.ts      applying one layer: copy, replace, merge, guide, inserts; gaps for `add`
 src/anchors.ts    the anchor grammar and inserting above an anchor
 src/variants.ts   the combinations the check generates
-scripts/          check-templates (the combinations and recipes), lock (the union bun.lock)
+scripts/          check-templates (the combinations and recipes), e2e (a project's journeys), lock (the union bun.lock)
 test/             generator unit tests; anchors.test.ts holds the byte-exact insert cases
 layers/<name>/    files/, GUIDE.md, APPLY.md, layer.json
 layers/turbo/bun.lock  the lockfile for every supported layer
@@ -27,7 +27,9 @@ layers/turbo/bun.lock  the lockfile for every supported layer
 because it installs and checks the combinations and recipes, and needs rustup
 for the local-server layer. `bun run check:templates <layer>...` checks only
 the combinations containing every named supported layer and the named
-recipes.
+recipes. `bun run e2e <layer>` runs a generated project's CI e2e job (its
+browser journeys on the dev and the built server); CI runs it for convex
+and sql, so a layer's e2e job steps must work on a fresh runner.
 
 ## Working on a layer
 

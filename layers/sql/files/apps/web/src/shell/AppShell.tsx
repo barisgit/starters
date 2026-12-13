@@ -1,6 +1,7 @@
-import { cn } from "@__PROJECT__/ui";
+import { cn, Notice } from "@__PROJECT__/ui";
 import { useMatches } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { signOut } from "../auth/auth-client";
 import type { Viewer } from "../auth/session";
 import { Account } from "./Account";
 import { Brand } from "./Brand";
@@ -17,10 +18,16 @@ export function AppShell({
   const narrow = useMatches({
     select: (matches) => matches.some((m) => m.staticData.column === "narrow"),
   });
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const column = cn(
     "mx-auto w-full px-4 sm:px-6",
     narrow ? "max-w-md" : "max-w-3xl",
   );
+  async function onSignOut() {
+    setSignOutFailed(false);
+    setSignOutFailed(!(await signOut()));
+  }
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-line border-b bg-surface">
@@ -29,12 +36,22 @@ export function AppShell({
           {viewer !== null && (
             // The negative margin lines the last button's label up with the column edge.
             <div className="-mr-2.5 ml-auto flex min-w-0 items-center gap-1">
-              <Account email={viewer.email} />
+              <Account
+                email={viewer.email}
+                onSignOut={() => void onSignOut()}
+              />
             </div>
           )}
         </div>
       </header>
-      <main className={cn(column, "flex-1 py-8 sm:py-12")}>{children}</main>
+      <main className={cn(column, "flex-1 py-8 sm:py-12")}>
+        {signOutFailed && (
+          <Notice tone="bad" role="alert" className="mb-6">
+            Sign-out failed. Check your connection and try again.
+          </Notice>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

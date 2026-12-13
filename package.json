@@ -10,6 +10,7 @@
     "lock": "bun scripts/lock.ts",
     "check": "bun run lint && bun run typecheck && bun run test && bun run check:templates",
     "check:templates": "bun scripts/check-templates.ts",
+    "e2e": "bun scripts/e2e.ts",
     "lint": "biome check --error-on-warnings .",
     "fix": "biome check --write .",
     "typecheck": "tsc",

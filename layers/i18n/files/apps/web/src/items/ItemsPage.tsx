@@ -4,7 +4,7 @@ import { api } from "@__PROJECT__/backend/convex/_generated/api";
 import type { Doc } from "@__PROJECT__/backend/convex/_generated/dataModel";
 import { itemStatuses, itemTitleMaxLength } from "@__PROJECT__/domain";
 import { itemStatusKeys } from "@__PROJECT__/i18n";
-import { Badge, Button, Field, Input } from "@__PROJECT__/ui";
+import { Badge, Button, Field, Input, Notice } from "@__PROJECT__/ui";
 import { CircleAlert, ListTodo, Plus } from "lucide-react";
 import { type FormEvent, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -108,22 +108,53 @@ function ListMessage({ children }: { children: ReactNode }) {
   );
 }
 
+/** The list failed to update after it loaded, so it may be out of date. */
+function RefreshFailed() {
+  const { t } = useTranslation(["items", "common"]);
+  return (
+    <Notice
+      tone="bad"
+      role="alert"
+      className="m-4 sm:m-5"
+      actions={
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => window.location.reload()}
+        >
+          {t("common:error.reload")}
+        </Button>
+      }
+    >
+      {t("items.list.refreshFailed")}
+    </Notice>
+  );
+}
+
 function ItemList() {
   const { t } = useTranslation("items");
-  const { data } = useSuspenseQuery(convexQuery(api.items.list, {}));
-  if (data.length === 0)
-    return (
-      <ListMessage>
-        <ListTodo aria-hidden="true" className="size-6 text-ink-3" />
-        <p>{t("items.list.empty")}</p>
-      </ListMessage>
-    );
+  // A failed first load reaches the error page; a failed refresh keeps the
+  // last list and sets `error`.
+  const { data, error } = useSuspenseQuery(convexQuery(api.items.list, {}));
   return (
-    <ul aria-label={t("items.list.label")} className="divide-y divide-line">
-      {data.map((item) => (
-        <ItemRow key={item._id} item={item} />
-      ))}
-    </ul>
+    <>
+      {error !== null && <RefreshFailed />}
+      {data.length === 0 ? (
+        <ListMessage>
+          <ListTodo aria-hidden="true" className="size-6 text-ink-3" />
+          <p>{t("items.list.empty")}</p>
+        </ListMessage>
+      ) : (
+        <ul
+          aria-label={t("items.list.label")}
+          className="divide-y divide-line"
+        >
+          {data.map((item) => (
+            <ItemRow key={item._id} item={item} />
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

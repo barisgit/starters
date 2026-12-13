@@ -4,7 +4,7 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   // `convex dev` writes the local deployment's URLs to packages/backend/.env.local.
   // Reading env from there means local development needs no second env file.
   // In deployed builds the same names come from the process environment.
@@ -12,6 +12,13 @@ export default defineConfig({
   envPrefix: ["CONVEX_URL", "CONVEX_SITE_URL"],
   // The Better Auth component ships untranspiled code that must be bundled for SSR.
   ssr: { noExternal: ["@convex-dev/better-auth"] },
+  // The build bundles every server dependency in one pass, React included.
+  // Left external, React is imported by the ESM code but `require`d at run
+  // time by CommonJS code bundled from packages the app does not list (Base
+  // UI's use-sync-external-store), which loads a second React and fails every
+  // signed-in render with "Invalid hook call".
+  environments:
+    command === "build" ? { ssr: { resolve: { noExternal: true } } } : {},
   // Modules Vite's dependency scan misses because TanStack Start's client
   // entry and the auth client import them late. Without this the first page
   // load after a cache reset fails until Vite re-optimizes and reloads, which
@@ -52,4 +59,4 @@ export default defineConfig({
     nitro({ compatibilityDate: "2026-10-11" }),
     viteReact(),
   ],
-});
+}));
