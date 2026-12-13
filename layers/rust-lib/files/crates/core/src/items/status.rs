@@ -82,7 +82,8 @@ mod tests {
     use super::*;
 
     /// The status after `status` in [`Status::ALL`]. No `_ =>`: a new variant
-    /// does not compile here until it joins this chain, which must match ALL.
+    /// does not compile until it has an arm; link it into the chain (not
+    /// `=> None` alone) so the test below fails until ALL lists it.
     fn after(status: Status) -> Option<Status> {
         match status {
             Status::Open => Some(Status::Done),

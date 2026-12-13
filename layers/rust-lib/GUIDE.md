@@ -42,8 +42,10 @@ crates/core/tests/snapshots/           committed snapshots
 - A closed set is an enum with `ALL` and `as_str`; parsing, help text and
   error messages come from those, never from another list. Match it
   exhaustively (see `Items::summary`): a new variant then fails to compile
-  wherever it matters, including the test beside `ALL` (an exhaustive
-  chain of every variant), which then fails until `ALL` lists it.
+  wherever it matters, including the `after` chain in the test beside
+  `ALL`. Link the new variant into that chain (not `=> None` on its own);
+  the test then fails until `ALL` lists it. Rust cannot list an enum's
+  variants, so that link is the one step the compiler does not check.
 - `Items` is the only code that changes items; its fields are private, so
   its invariants (ids unique, issued in order, never reused) hold for every
   caller. Stored data is checked when loaded (`InvalidItems`).

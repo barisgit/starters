@@ -147,7 +147,8 @@ mod tests {
     use super::*;
 
     /// The code after `code` in [`Code::ALL`]. No `_ =>`: a new code does not
-    /// compile here until it joins this chain, which must match ALL.
+    /// compile until it has an arm; link it into the chain (not `=> None`
+    /// alone) so the test below fails until ALL lists it.
     fn after(code: Code) -> Option<Code> {
         match code {
             Code::Unchanged => Some(Code::Internal),
