@@ -26,7 +26,7 @@ test/conformance/              policy entries for apps/e2e and packages/domain a
 These files import what the backend layer provides at fixed paths:
 `auth/auth-client.ts` (`authClient`, `signOut`), `auth/session.ts`
 (`Viewer`), `shell/errors.ts` and `items/ItemsPage.tsx`; the journeys import
-`src/fail-list-refreshes.ts`. A difference between backends goes into one
+`src/fail-list-refreshes.ts` and `playwright.config.ts`. A difference between backends goes into one
 of those files, never a condition here.
 
 ## Screens
@@ -81,9 +81,10 @@ of those files, never a condition here.
 
 ## Remove
 
-Remove it with the last backend layer (convex or sql) requiring it; that
+Remove it with its backend layer (convex or sql); that
 layer's Remove section deletes `apps/web/` and `apps/e2e/`. Delete
 `packages/domain/`, `test/conformance/web-app-conformance.test.ts` and
 `docs/layers/web-app.md`, take the `apps/e2e` and `packages/domain` entries
-out of `test/conformance/policy.json`, and remove `web-app` from
+out of `test/conformance/policy.json`, remove this layer's line in
+`AGENTS.md`, and remove `web-app` from
 `starters.layers` in `package.json`.

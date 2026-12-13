@@ -31,6 +31,9 @@ for (const name of requested)
   if (!registry.has(name)) {
     console.error(`Unknown layer "${name}".`);
     process.exit(2);
+  } else if (registry.get(name)?.tier === "part") {
+    console.error(`${name} is a part; check a layer that requires it.`);
+    process.exit(2);
   }
 const named = (tier: Layer["tier"]) =>
   requested.filter((name) => registry.get(name)?.tier === tier);

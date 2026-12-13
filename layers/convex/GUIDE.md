@@ -169,7 +169,7 @@ backend test, screen and route, journey step.
 ## Remove
 
 Remove `i18n` and `convex-selfhost` first if present; both require this
-layer. Without `sql`, remove `web-app` too (its guide's Remove section).
+layer. Remove `web-app` with it (its guide's Remove section).
 
 1. Delete `apps/web/`, `apps/e2e/`, `packages/backend/`,
    `test/conformance/convex-conformance.test.ts` and `docs/layers/convex.md`.

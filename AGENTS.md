@@ -59,7 +59,7 @@ packages (`devices`, `native`) carry no project token: one would reorder
 
 ## Layer rules
 
-- `layer.json`: `name` (the directory), `tier` (`supported` or `recipe`),
+- `layer.json`: `name` (the directory), `tier` (`supported`, `part` or `recipe`),
   `provides` and `requires` (capabilities), `anchors` (the anchor names its
   files declare), `replaces` (project paths a required layer writes that
   this layer's version replaces) and `inserts` (`file`, `at`, `text` as a

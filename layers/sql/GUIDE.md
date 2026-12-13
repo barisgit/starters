@@ -207,8 +207,8 @@ migration, contract, handlers and their test, screen and route, journey step.
 ## Remove
 
 Removing this layer leaves `drizzle` (packages/db) in place; remove it after
-if nothing else uses it, and `web-app` (its guide's Remove section) unless
-`convex` is present.
+if nothing else uses it. Remove `web-app` with it (its guide's Remove
+section).
 
 1. Delete `apps/web/`, `apps/e2e/`, `packages/api/`, `packages/contract/`,
    `postgres/`, `scripts/postgres-up.ts`,
