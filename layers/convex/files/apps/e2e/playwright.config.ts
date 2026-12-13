@@ -2,10 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const signInPage = "http://localhost:3000/sign-in";
 
-// The dev stack, or with E2E_SERVER=built the server `bun run build` wrote,
-// which is what deploys, beside the local Convex backend. Bun runs it, as
-// it runs every script here (`bunx --bun` makes `node` Bun too); deployed,
-// Node does.
+// The dev stack, or with E2E_SERVER=built the Bun server `bun run build`
+// wrote, beside the local Convex backend.
 const servers = {
   dev: [
     {

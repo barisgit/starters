@@ -1,7 +1,9 @@
 name: ci
 
+# Once per change: pull requests, and main after a merge.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:

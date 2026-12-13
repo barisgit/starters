@@ -1,4 +1,5 @@
-node_modules/
+# No trailing slash: a worktree may link node_modules to the main checkout's.
+node_modules
 .worktrees/
 .reference/
 .scratch/

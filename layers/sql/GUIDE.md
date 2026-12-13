@@ -111,6 +111,9 @@ PGlite.
   does not list (Base UI's `use-sync-external-store`) loads a second React
   and every signed-in render fails with "Invalid hook call". The e2e job
   runs the journeys on the built server to catch that.
+- `bun run build` writes a Bun server (Nitro's `bun` preset, run with
+  `bun apps/web/.output/server/index.mjs`), which the e2e job runs;
+  `NITRO_PRESET` builds for another host.
 - Browser code imports `@__PROJECT__/api/server` only inside a server
   function or the server branch of `createIsomorphicFn`; any other value
   import from it pulls Postgres into the client bundle.
