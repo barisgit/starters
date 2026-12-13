@@ -14,7 +14,8 @@ layer requires `web` (packages/ui).
    has none, and list compound parts in `compoundParts` in
    `apps/storybook/test/index.test.ts`.
 3. Apply the JSON merges:
-   - `package.merge.json` into `package.json`: scripts `storybook`,
+   - `package.merge.json` into `package.json`: scripts `setup`
+     (`bun install && turbo run setup`, which runs `apps/storybook`'s), `storybook`,
      `test:stories`.
    - `biome.merge.json` into `biome.json`: console allowed in
      `apps/storybook/scripts/**`.

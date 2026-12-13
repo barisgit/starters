@@ -15,7 +15,8 @@ imports its components). Needs Bun and rustup.
    to its members and the clippy lints from the layer's.
 2. Apply the merges (objects merge by key, arrays append, other values are
    replaced):
-   - `package.merge.json` into `package.json`: scripts `dev`, `fake`,
+   - `package.merge.json` into `package.json`: scripts `setup`
+     (`bun install && turbo run setup`), `dev`, `fake`,
      `native`, `check` (replaces the root's; it adds `headers`, clippy,
      `fmt-check` and `cargo-test` to the gate), `fix`, `headers`, `clippy`,
      `fmt-check`, `cargo-test`; devDependencies `@opentelemetry/api`

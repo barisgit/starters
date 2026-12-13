@@ -179,8 +179,10 @@ export async function addLayer(options: {
  */
 function lazyGeneration(name: string, layers: readonly Layer[]) {
   let root: Promise<string> | undefined;
+  let made: string | undefined;
   const generate = async () => {
     const target = await mkdtemp(join(tmpdir(), "starters-generated-"));
+    made = target;
     const copy: Project = {
       root: target,
       name,
@@ -200,8 +202,7 @@ function lazyGeneration(name: string, layers: readonly Layer[]) {
       return (await file.exists()) ? file.text() : undefined;
     },
     async remove(): Promise<void> {
-      if (root !== undefined)
-        await rm(await root, { recursive: true, force: true });
+      if (made !== undefined) await rm(made, { recursive: true, force: true });
     },
   };
 }

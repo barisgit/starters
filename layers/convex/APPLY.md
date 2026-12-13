@@ -18,9 +18,9 @@ cannot join a project with another `backend` layer such as `local-server`.
 2. Copy `GUIDE.md` to `docs/layers/convex.md`.
 3. Apply the JSON merges (objects merge by key, arrays gain the values they
    lack, other values are replaced):
-   - `package.merge.json` into `package.json`: scripts `build:vercel`,
-     `test:e2e`. The backend's and e2e's `setup` scripts run from the root's
-     `turbo run setup`.
+   - `package.merge.json` into `package.json`: scripts `setup`
+     (`bun install && turbo run setup`, which runs the backend's and e2e's
+     `setup` scripts), `build:vercel`, `test:e2e`.
    - `biome.merge.json` into `biome.json`: ignore the generated files, allow
      console in `packages/backend`.
    - `turbo.merge.json` into `turbo.json`: the `build` task's `transit`
