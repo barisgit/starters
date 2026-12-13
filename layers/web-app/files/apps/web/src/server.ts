@@ -3,7 +3,8 @@
 // throwing the request signal's abort reason, and h3 logs every error that
 // is not an HTTPError as an unhandled 500. Aborting with a 499 HTTPError
 // (client closed request) keeps the cancellation and drops that log line;
-// every other error still logs. Upstream: TanStack/router#8521.
+// every other error still logs, including a server function's failed read
+// of a body the client cut off. Upstream: TanStack/router#8521.
 import handler, {
   createServerEntry,
 } from "@tanstack/react-start/server-entry";

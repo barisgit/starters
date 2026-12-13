@@ -14,6 +14,9 @@ const env = Object.fromEntries(
   Object.entries(Bun.env).filter(([key]) => !key.startsWith("GIT_")),
 );
 
+/** A shell word: `path` in single quotes. */
+const quote = (path: string) => `'${path.replaceAll("'", `'\\''`)}'`;
+
 async function git(cwd: string, ...args: string[]): Promise<string> {
   const child = Bun.spawn(
     [
@@ -44,7 +47,7 @@ test("`new` from a hook in a linked worktree leaves the main repository non-bare
   const target = join(root, "generated");
   await writeTree(main, {
     "README.md": "main\n",
-    ".hooks/pre-commit": `#!/bin/sh\nset -e\nbun ${cli} new ${target}\n`,
+    ".hooks/pre-commit": `#!/bin/sh\nset -e\nbun ${quote(cli)} new ${quote(target)}\n`,
   });
   await chmod(join(main, ".hooks/pre-commit"), 0o755);
   await git(main, "init", "-q", "-b", "main");

@@ -14,7 +14,7 @@ apps/web/
   src/routes/sign-in.tsx         the sign-in route, signed-out only
   src/auth/SignInPage.tsx        email and password sign-in and sign-up
   src/shell/                     AppShell, Brand, Account, Page, error and not-found pages
-  src/server.ts                  server entry: a client's disconnect is not logged as a 500
+  src/server.ts                  server entry: a client's disconnect mid-request is not logged as a 500
   src/styles.css, tsconfig.json
 apps/e2e/                      Playwright journeys against this checkout's stack
   journeys/errors.spec.ts        failed sign-up, sign-out and list refresh
