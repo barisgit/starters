@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "apps/console": ["packages/openapi", "packages/ui"],
+    "packages/openapi": []
+  }
+}

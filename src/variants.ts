@@ -6,7 +6,7 @@
 import { type Layer, plan, type Registry } from "./layers";
 
 /** Up to this many combinations the check runs them all; beyond, pairs. */
-export const allUpTo = 16;
+export const allUpTo = 20;
 
 /**
  * Every distinct project `new` can produce: each subset of the supported

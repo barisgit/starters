@@ -1,0 +1,35 @@
+# An example unit for the daemon. Install the binary as
+# /usr/local/bin/__PROJECT__ and this file in /etc/systemd/system/, then
+# `systemctl enable --now __PROJECT__`.
+
+[Unit]
+Description=__PROJECT__ items API
+After=network.target
+
+[Service]
+# The daemon sends READY=1 once TCP and the socket are bound, so units
+# ordered after this one start when the API answers.
+Type=notify
+ExecStart=/usr/local/bin/__PROJECT__ run
+Restart=on-failure
+# systemd restarts the daemon when its pings (every half of this) stop.
+WatchdogSec=30s
+
+# A fresh unprivileged user per start. The database survives restarts in
+# the state directory (/var/lib/__PROJECT__); the socket lives in the
+# runtime directory (/run/__PROJECT__), which goes away when it stops.
+DynamicUser=yes
+StateDirectory=__PROJECT__
+RuntimeDirectory=__PROJECT__
+Environment=__PROJECT_ENV___DB=%S/__PROJECT__/items.db
+Environment=__PROJECT_ENV___SOCKET=%t/__PROJECT__/__PROJECT__.sock
+Environment=__PROJECT_ENV___LISTEN=127.0.0.1:8090
+# The built UI, when it is installed:
+#Environment=__PROJECT_ENV___WEB=/usr/local/share/__PROJECT__/web
+# The socket belongs to the service's user, so other users cannot connect
+# to it; `UMask=0000` lets every local user in, as the TCP port already does.
+# Clients name the socket: `sudo __PROJECT__ items list --socket
+# /run/__PROJECT__/__PROJECT__.sock`, or set __PROJECT_ENV___SOCKET to it.
+
+[Install]
+WantedBy=multi-user.target

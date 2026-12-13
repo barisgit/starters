@@ -2,3 +2,4 @@
 # Rust is pinned by rust-toolchain.toml, which rustup reads.
 moon = "2.6.9"
 proto = "0.65.0"
+# starters:prototools

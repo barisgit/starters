@@ -1,0 +1,10 @@
+# The packages and the shared tsconfig are inputs of every Bun workspace's
+# tasks: a change in packages/ui reruns the console's typecheck and build
+# instead of serving them from the cache. Not the root's: its cargo tasks
+# do not read them.
+inheritedBy:
+  toolchains:
+    and: ['bun']
+    not: ['rust']
+
+implicitInputs: ['/packages/**/*', '/tsconfig.base.json']

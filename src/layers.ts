@@ -2,7 +2,8 @@
 // the rules that turn a request into an ordered set of layers. A layer
 // provides capabilities and requires others; two layers providing one
 // capability conflict, and a missing capability is filled by the one
-// supported layer or part that provides it.
+// supported layer or part that provides it, or, of several, the one that
+// does not clash with the project's root.
 
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -159,31 +160,55 @@ function layerNamed(registry: Registry, name: string): Layer {
   return layer;
 }
 
-/** The supported layer or part providing `capability`, which `needer` requires. */
+/** Whether `layer` provides a capability some chosen layer already does. */
+function clashes(layer: Layer, chosen: ReadonlyMap<string, Layer>): boolean {
+  return [...chosen.values()].some((other) =>
+    other.provides.some((capability) => layer.provides.includes(capability)),
+  );
+}
+
+/** The supported layers and parts providing `capability`. */
+function providers(registry: Registry, capability: string): Layer[] {
+  return [...registry.values()].filter(
+    (candidate) =>
+      candidate.tier !== "recipe" && candidate.provides.includes(capability),
+  );
+}
+
+/**
+ * The supported layer or part providing `capability`, which `needer`
+ * requires. Of several, the one that clashes with no chosen layer (turbo
+ * and the moon-bun part both provide Bun workspaces; the root decides).
+ */
 function provider(
   registry: Registry,
   needer: string,
   capability: string,
+  chosen: ReadonlyMap<string, Layer> = new Map(),
 ): Layer {
-  const candidates = [...registry.values()].filter(
-    (candidate) =>
-      candidate.tier !== "recipe" && candidate.provides.includes(capability),
-  );
-  const [only, ...others] = candidates;
+  const candidates = providers(registry, capability);
+  const fitting = candidates.filter((candidate) => !clashes(candidate, chosen));
+  const [only, ...others] = fitting.length > 0 ? fitting : candidates;
   if (only === undefined)
     throw new Error(
       `${needer} requires "${capability}", which no supported layer or part provides.`,
     );
-  if (others.length > 0)
-    throw new Error(
-      `${needer} requires "${capability}": choose one of ${candidates.map((candidate) => candidate.name).join(", ")}.`,
-    );
-  return only;
+  if (others.length === 0) return only;
+  throw new Error(
+    `${needer} requires "${capability}": choose one of ${[only, ...others].map((candidate) => candidate.name).join(", ")}.`,
+  );
+}
+
+function hasRoot(chosen: ReadonlyMap<string, Layer>): boolean {
+  return [...chosen.values()].some((layer) =>
+    layer.provides.includes(rootCapability),
+  );
 }
 
 /**
  * Adds the providers of every missing requirement, transitively, except the
- * root, which `plan` picks once every other requirement is known.
+ * root, which `plan` picks once every other requirement is known, and,
+ * until the root is chosen, a requirement several layers provide.
  */
 function fill(registry: Registry, chosen: Map<string, Layer>): void {
   const pending = [...chosen.values()];
@@ -194,7 +219,9 @@ function fill(registry: Registry, chosen: Map<string, Layer>): void {
         candidate.provides.includes(capability),
       );
       if (provided) continue;
-      const added = provider(registry, layer.name, capability);
+      if (!hasRoot(chosen) && providers(registry, capability).length > 1)
+        continue;
+      const added = provider(registry, layer.name, capability, chosen);
       chosen.set(added.name, added);
       pending.push(added);
     }
@@ -310,14 +337,11 @@ export function plan(registry: Registry, options: PlanOptions): Plan {
     chosen.set(name, layer);
   }
   fill(registry, chosen);
-  const hasRoot = [...chosen.values()].some((layer) =>
-    layer.provides.includes(rootCapability),
-  );
-  if (!hasRoot) {
+  if (!hasRoot(chosen)) {
     const root = rootOf(registry);
     chosen.set(root.name, root);
-    fill(registry, chosen);
   }
+  fill(registry, chosen);
   const layers = [...chosen.values()];
   refuseLoneParts(registry, layers, options.requested);
   if (options.allowConflicts !== true) refuseConflicts(layers);

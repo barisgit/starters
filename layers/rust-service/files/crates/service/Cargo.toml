@@ -1,0 +1,36 @@
+[package]
+name = "app-service"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "__PROJECT__"
+path = "src/main.rs"
+
+[dependencies]
+aide = { workspace = true, features = ["axum", "axum-json", "axum-query"] }
+app-core = { path = "../core" }
+axum = { workspace = true, features = ["http1", "json", "query", "tokio"] }
+clap.workspace = true
+hyper = { workspace = true, features = ["client", "http1"] }
+hyper-util = { workspace = true, features = ["tokio"] }
+rusqlite = { workspace = true, features = ["bundled"] }
+rusqlite_migration.workspace = true
+schemars.workspace = true
+sd-notify.workspace = true
+serde = { workspace = true, features = ["std"] }
+serde_json.workspace = true
+thiserror = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tower-http = { workspace = true, features = ["fs"] }
+tracing = { workspace = true, features = ["std"] }
+tracing-subscriber = { workspace = true, features = ["fmt", "std"] }
+
+[dev-dependencies]
+insta.workspace = true
+tempfile.workspace = true
+tower = { workspace = true, features = ["util"] }
+
+[lints]
+workspace = true

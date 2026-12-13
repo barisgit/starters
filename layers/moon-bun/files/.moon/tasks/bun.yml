@@ -1,0 +1,18 @@
+# Every Bun project's `check`, the root's included: the package.json scripts
+# it has of these. A project without one of them skips it.
+inheritedBy:
+  toolchains: ['bun']
+
+tasks:
+  check:
+    deps:
+      - target: '~:lint'
+        optional: true
+      - target: '~:typecheck'
+        optional: true
+      - target: '~:conformance'
+        optional: true
+      - target: '~:test'
+        optional: true
+      - target: '~:build'
+        optional: true

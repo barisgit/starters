@@ -59,10 +59,14 @@ server's `packages/native/index.js`, `index.d.ts` and `Cargo.lock` come from
 `bun run setup` in a generated copy the same way (map the project name back
 to `__PROJECT__`); `bun run lock` does not refresh `Cargo.lock`. Cargo
 package names carry no project token (local-server's `devices`, `native`;
-the moon layers' `xtask`, `app-core`, `app-cli`): one would reorder
+the moon layers' `xtask`, `app-core`, `app-cli`, `app-service`): one would reorder
 `Cargo.lock` per name and break `--locked`. A binary may carry it. Each moon
 layer with crates carries the `Cargo.lock` of its combination and
 `replaces` the one below; refresh it with a build in a generated copy.
+rust-service's `crates/service/openapi.json` comes from `cargo run -p
+app-service -- openapi` and `packages/openapi/src/schema.gen.ts` from `bun
+run generate` in `packages/openapi`, both in a generated copy; tests fail while
+either is stale.
 
 ## Layer rules
 
@@ -73,7 +77,10 @@ layer with crates carries the `Cargo.lock` of its combination and
   string or a list of lines) and, on a root, `check` (the commands that
   install a new project and run its gate). A layer requires the capabilities
   its files build on: `turbo` or `moon` for what only works on that root,
-  `root` for what works on either; a root requires `baseline`. A project
+  `root` for what works on either; a root requires `baseline`. Of two
+  layers providing a required capability, the one that does not clash with
+  the layers already chosen fills it, so the root decides
+  (`bun-workspaces`: turbo, or the moon-bun part under moon). A project
   whose layers need no particular root gets `turbo`.
 - Put a file in the lowest layer that is true for every project using it;
   baseline only for what holds in every stack.

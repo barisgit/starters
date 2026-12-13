@@ -12,7 +12,10 @@
   "anchors": [
     "cargo-dependencies",
     "ci-setup",
-    "ci-jobs"
+    "ci-jobs",
+    "prototools",
+    "toolchains",
+    "tasks"
   ],
   "check": [
     [
@@ -30,9 +33,10 @@
       "file": "AGENTS.md",
       "at": "check",
       "text": [
-        "- `moon run :check` is the full suite and what CI runs. The pre-commit hook,",
-        "  which moon installs on its first run, checks format, clippy and the quality",
-        "  baseline when staged files touch them."
+        "- `moon run :check` is the full suite and what CI runs: every project's",
+        "  `check`. The pre-commit hook, which moon installs on its first run, runs",
+        "  the targets `.moon/workspace.yml` names (format, clippy and the quality",
+        "  baseline here) for the projects staged files touch."
       ]
     },
     {
@@ -70,7 +74,7 @@
       "file": "README.md",
       "at": "checks",
       "text": [
-        "| `moon run :check` | Format, clippy, tests and the quality baseline: the gate CI runs. |",
+        "| `moon run :check` | Every project's checks (format, clippy, tests and the quality baseline for the Rust): the gate CI runs. |",
         "| `moon run :fix` | Formats the code. |"
       ]
     },

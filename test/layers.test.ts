@@ -129,6 +129,28 @@ describe("plan", () => {
   });
 });
 
+test("of two providers, the one that fits the root fills a requirement", () => {
+  const glue = registryOf(
+    layer("base", { provides: ["base"], requires: [] }),
+    layer("turbo", { provides: ["root", "turbo", "ws"], requires: ["base"] }),
+    layer("moon", { provides: ["root", "moon"], requires: ["base"] }),
+    layer("glue", { tier: "part", provides: ["ws"], requires: ["moon"] }),
+    layer("kit", { requires: ["root", "ws"] }),
+    layer("service", { requires: ["moon", "kit"] }),
+  );
+  const resolve = (requested: string[]) =>
+    names(plan(glue, { requested, recipes: false }).layers);
+  expect(resolve(["kit"])).toEqual(["base", "turbo", "kit"]);
+  expect(resolve(["moon", "kit"])).toEqual(["base", "moon", "glue", "kit"]);
+  expect(resolve(["service"])).toEqual([
+    "base",
+    "moon",
+    "glue",
+    "kit",
+    "service",
+  ]);
+});
+
 test("an insert into an anchor no layer of the set declares is found", () => {
   const writer = parseLayer(
     {
@@ -237,8 +259,26 @@ test("every package has one version across the layers", async () => {
       const name = pin.slice(0, at);
       pins.set(name, (pins.get(name) ?? new Set()).add(pin.slice(at + 1)));
     }
+  // rust-service's packages/openapi pins TypeScript 5 for openapi-typescript,
+  // which needs its compiler API; every other workspace is on 7.
+  pins.get("typescript")?.delete("5.9.3");
   const split = [...pins].filter(([, versions]) => versions.size > 1);
   expect(
     split.map(([name, versions]) => `${name}: ${[...versions].join(", ")}`),
   ).toEqual([]);
+});
+
+test("a recipe built on turbo is refused on a moon project", async () => {
+  const registry = await loadRegistry(defaultLayersRoot);
+  const moonWeb = plan(registry, {
+    requested: ["moon", "web"],
+    recipes: false,
+  }).layers;
+  expect(() =>
+    plan(registry, {
+      present: names(moonWeb),
+      requested: ["storybook"],
+      recipes: true,
+    }),
+  ).toThrow('moon and turbo both provide "root"');
 });
