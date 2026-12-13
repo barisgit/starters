@@ -64,8 +64,8 @@ the moon layers' `xtask`, `app-core`, `app-cli`, `app-service`): one would reord
 layer with crates carries the `Cargo.lock` of its combination and
 `replaces` the one below; refresh it with a build in a generated copy.
 rust-service's `crates/service/openapi.json` comes from `cargo run -p
-app-service -- openapi` and `apps/console/src/api/schema.gen.ts` from `bun
-run generate` in `apps/console`, both in a generated copy; tests fail while
+app-service -- openapi` and `packages/openapi/src/schema.gen.ts` from `bun
+run generate` in `packages/openapi`, both in a generated copy; tests fail while
 either is stale.
 
 ## Layer rules

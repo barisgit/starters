@@ -168,11 +168,11 @@ fn codes(envelope: &Value) -> Vec<&str> {
         .collect()
 }
 
-fn http_get(address: &str, path: &str) -> String {
+fn http_get(address: &str, host: &str, path: &str) -> String {
     let mut stream = TcpStream::connect(address).expect("the TCP listener");
     write!(
         stream,
-        "GET {path} HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n"
+        "GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
     )
     .expect("a request");
     let mut response = String::new();
@@ -213,13 +213,15 @@ fn items_go_through_the_daemon_on_its_socket() {
 }
 
 #[test]
-fn the_daemon_also_serves_tcp_and_stops_cleanly_on_sigterm() {
+fn the_daemon_also_serves_local_hosts_on_tcp_and_stops_cleanly_on_sigterm() {
     let sandbox = Sandbox::new();
     let daemon = sandbox.start();
     sandbox.items(&["add", "Tea"]);
-    let response = http_get(&daemon.tcp, "/api/items");
+    let response = http_get(&daemon.tcp, &daemon.tcp, "/api/items");
     assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
     assert!(response.contains(r#""title":"Tea""#), "{response}");
+    let rebound = http_get(&daemon.tcp, "attacker.example", "/api/items");
+    assert!(rebound.starts_with("HTTP/1.1 403 Forbidden"), "{rebound}");
 
     let (status, logs) = daemon.stop();
     assert!(status.success(), "{status}\n{logs}");
@@ -296,6 +298,25 @@ fn openapi_prints_the_committed_document() {
         run.stdout,
         std::fs::read_to_string(committed).unwrap_or_default()
     );
+}
+
+#[test]
+fn a_failed_write_to_stdout_fails_the_command() {
+    let sandbox = Sandbox::new();
+    for args in [&["openapi"][..], &["items", "list", "--json"]] {
+        let full = std::fs::File::create("/dev/full").expect("/dev/full");
+        let output = sandbox
+            .command(args)
+            .stdout(full)
+            .output()
+            .expect("the binary runs");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(1), "{args:?}: {stderr}");
+        assert!(
+            stderr.starts_with("error: cannot write to stdout"),
+            "{args:?}: {stderr}"
+        );
+    }
 }
 
 fn path(path: &Path) -> &str {

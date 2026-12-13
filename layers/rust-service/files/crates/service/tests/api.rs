@@ -9,7 +9,7 @@ use app_service::api;
 use app_service::store::Store;
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::http::{Request, StatusCode, header};
+use axum::http::{HeaderMap, Request, StatusCode, header};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -27,18 +27,28 @@ async fn send(app: &Router, method: &str, uri: &str, body: Option<Value>) -> (St
             .body(Body::from(body.to_string())),
         None => request.body(Body::empty()),
     };
-    let response = app
-        .clone()
-        .oneshot(request.expect("a request"))
-        .await
-        .expect("a response");
-    let status = response.status();
-    let bytes = to_bytes(response.into_body(), usize::MAX)
-        .await
-        .expect("the body");
+    let (status, _, body) = respond(app, request.expect("a request")).await;
+    (status, body)
+}
+
+/// Sends a body-less GET with this `Host` header, or none.
+async fn get_from(app: &Router, host: Option<&str>, uri: &str) -> (StatusCode, Value) {
+    let request = Request::get(uri);
+    let request = match host {
+        Some(host) => request.header(header::HOST, host),
+        None => request,
+    };
+    let (status, _, body) = respond(app, request.body(Body::empty()).expect("a request")).await;
+    (status, body)
+}
+
+async fn respond(app: &Router, request: Request<Body>) -> (StatusCode, HeaderMap, Value) {
+    let response = app.clone().oneshot(request).await.expect("a response");
+    let (parts, body) = response.into_parts();
+    let bytes = to_bytes(body, usize::MAX).await.expect("the body");
     let body = serde_json::from_slice(&bytes)
         .unwrap_or_else(|_| Value::String(String::from_utf8_lossy(&bytes).into_owned()));
-    (status, body)
+    (parts.status, parts.headers, body)
 }
 
 #[tokio::test]
@@ -129,6 +139,58 @@ async fn a_refused_value_is_invalid() {
 }
 
 #[tokio::test]
+async fn a_route_without_the_method_is_not_allowed() {
+    let request = Request::patch("/api/items").body(Body::empty()).unwrap();
+    let (status, headers, body) = respond(&app(), request).await;
+    assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(headers[header::ALLOW], "GET,HEAD,POST");
+    assert_eq!(
+        body,
+        json!({"code": "METHOD_NOT_ALLOWED", "message": "no API route PATCH /api/items"})
+    );
+}
+
+#[tokio::test]
+async fn behind_the_host_check_only_local_hosts_get_answers() {
+    let web = tempfile::tempdir().unwrap();
+    fs::write(web.path().join("index.html"), "<p>app</p>").unwrap();
+    let app = api::app(Arc::new(Store::in_memory().unwrap()), Some(web.path())).unwrap();
+    let app = api::checking_host(app, "192.168.1.5:8090".parse().unwrap());
+
+    let local = [
+        "localhost:8090",
+        "LocalHost:8090",
+        "127.0.0.1:8090",
+        "[::1]:8090",
+        "192.168.1.5:8090",
+    ];
+    for host in local {
+        for uri in ["/api/items", "/"] {
+            let (status, _) = get_from(&app, Some(host), uri).await;
+            assert_eq!(status, StatusCode::OK, "{host} {uri}");
+        }
+    }
+    let foreign = [
+        Some("attacker.example:8090"),
+        Some("localhost"),
+        Some("127.0.0.1:9000"),
+        None,
+    ];
+    for host in foreign {
+        for uri in ["/api/items", "/"] {
+            let (status, body) = get_from(&app, host, uri).await;
+            assert_eq!(status, StatusCode::FORBIDDEN, "{host:?} {uri}");
+            assert_eq!(body["code"], "FORBIDDEN_HOST", "{host:?} {uri}: {body}");
+        }
+    }
+    let (_, body) = get_from(&app, Some("attacker.example:8090"), "/").await;
+    assert_eq!(
+        body["message"],
+        r#"this server does not answer to the host "attacker.example:8090""#
+    );
+}
+
+#[tokio::test]
 async fn the_ui_gets_every_path_outside_the_api() {
     let web = tempfile::tempdir().unwrap();
     fs::write(web.path().join("index.html"), "<p>app</p>").unwrap();
@@ -145,12 +207,14 @@ async fn the_ui_gets_every_path_outside_the_api() {
     }
     let (_, script) = send(&app, "GET", "/app.js", None).await;
     assert_eq!(script, "run()");
-    let (status, body) = send(&app, "GET", "/api/itemz", None).await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    assert_eq!(
-        body,
-        json!({"code": "NOT_FOUND", "message": "no API route /api/itemz"})
-    );
+    for path in ["/api/itemz", "/api", "/api/"] {
+        let (status, body) = send(&app, "GET", path, None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+        let message = format!("no API route {path}");
+        assert_eq!(body, json!({"code": "NOT_FOUND", "message": message}));
+    }
+    let (_, page) = send(&app, "GET", "/apix", None).await;
+    assert_eq!(page, "<p>app</p>");
     let (status, _) = send(&app, "GET", "/api/items", None).await;
     assert_eq!(status, StatusCode::OK);
 }

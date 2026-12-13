@@ -28,14 +28,14 @@ moon.yml                 gains the root's lint (Biome), typecheck (tsc over test
 ## Rules
 
 - A workspace opts into the gate by naming a script `lint`, `typecheck`,
-  `test` or `build`; `.moon/tasks/bun.yml` lists them as optional
+  `conformance`, `test` or `build`; `.moon/tasks/bun.yml` lists them as optional
   dependencies of its `check`. Give a workspace a `test` script only with a
   test: `bun test` fails when it finds none.
 - A task's cache key is its inputs: an inferred script reads its own
   workspace, and `implicitInputs` adds `packages/` and `tsconfig.base.json`,
   so a change in `packages/ui` reruns its users. A
   task that reads a file outside its workspace declares it in that
-  workspace's `moon.yml` (`apps/console/moon.yml` does for openapi.json).
+  workspace's `moon.yml` (rust-service's `packages/openapi/moon.yml` does for openapi.json).
   Root tasks have no default inputs; the root's TypeScript tasks list theirs.
 - moon runs `bun install` before a Bun task (`bun ci` under CI), so the
   lockfile is the one the check installs from. Commit `bun.lock`.

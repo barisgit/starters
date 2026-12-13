@@ -59,7 +59,7 @@
         "",
         "```sh",
         "cargo run -p app-service -- openapi > crates/service/openapi.json",
-        "bun run --cwd apps/console generate",
+        "bun run --cwd packages/openapi generate",
         "```",
         "",
         "`crates/service/deploy/` holds a systemd unit to start from.",

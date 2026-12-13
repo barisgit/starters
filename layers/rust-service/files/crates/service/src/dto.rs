@@ -81,6 +81,12 @@ pub enum ErrorCode {
     Invalid,
     /// No item has the id (404).
     NotFound,
+    /// The path has a route, but not for this method; the `Allow` header
+    /// lists the methods it has (405).
+    MethodNotAllowed,
+    /// The `Host` header names no address this server answers on, as in a
+    /// DNS rebinding attack (403).
+    ForbiddenHost,
     /// The server failed; its log has the cause (500).
     Internal,
 }

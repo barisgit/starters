@@ -11,7 +11,7 @@ use app_core::TitleError;
 use axum::Json;
 use axum::extract::rejection::{JsonRejection, PathRejection, QueryRejection};
 use axum::extract::{FromRequest, Request};
-use axum::http::{StatusCode, Uri};
+use axum::http::{Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response as HttpResponse};
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -25,6 +25,8 @@ impl ErrorCode {
         match self {
             Self::Invalid => StatusCode::UNPROCESSABLE_ENTITY,
             Self::NotFound => StatusCode::NOT_FOUND,
+            Self::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
+            Self::ForbiddenHost => StatusCode::FORBIDDEN,
             Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -118,6 +120,21 @@ impl From<PathRejection> for ApiError {
 /// Any `/api/...` path without a route.
 pub async fn no_route(uri: Uri) -> ApiError {
     ApiError::new(ErrorCode::NotFound, format!("no API route {}", uri.path()))
+}
+
+/// An API path with a route, but not for this method; axum adds `Allow`.
+pub async fn wrong_method(method: Method, uri: Uri) -> ApiError {
+    let message = format!("no API route {method} {}", uri.path());
+    ApiError::new(ErrorCode::MethodNotAllowed, message)
+}
+
+/// A request whose `Host` header, if any, is not one the server answers to.
+pub fn forbidden_host(host: Option<&str>) -> ApiError {
+    let message = match host {
+        Some(host) => format!("this server does not answer to the host {host:?}"),
+        None => "the request has no readable Host header".to_owned(),
+    };
+    ApiError::new(ErrorCode::ForbiddenHost, message)
 }
 
 /// A 201 with the created resource as JSON.

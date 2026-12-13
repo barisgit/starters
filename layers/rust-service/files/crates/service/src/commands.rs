@@ -73,6 +73,8 @@ impl From<ClientError> for Diagnostic {
                     " run`, or pass --socket where one listens"
                 ))
             }
+            ClientError::Unresponsive { .. } => Self::new(Code::Unavailable, message)
+                .with_hint("the daemon's log may say why it is stuck"),
             ClientError::Refused(dto::ApiError { code, .. }) => refused(code, message),
             ClientError::Protocol(_) => Self::new(Code::Internal, message)
                 .with_hint("is a daemon of this version listening at the socket?"),
@@ -90,6 +92,12 @@ fn refused(code: ErrorCode, message: String) -> Diagnostic {
         )),
         ErrorCode::Internal => {
             Diagnostic::new(Code::Internal, message).with_hint("the daemon's log has the cause")
+        }
+        // The client sends only routes the API has, and the socket skips
+        // the Host check, so these mean a daemon of another version.
+        ErrorCode::MethodNotAllowed | ErrorCode::ForbiddenHost => {
+            Diagnostic::new(Code::Internal, message)
+                .with_hint("is a daemon of this version listening at the socket?")
         }
     }
 }

@@ -63,7 +63,7 @@ export interface components {
             /** @description For people; branch on `code`. */
             message: string;
         };
-        ErrorCode: "INVALID" | "NOT_FOUND" | "INTERNAL";
+        ErrorCode: "INVALID" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN_HOST" | "INTERNAL";
         /** @description A titled thing to do. */
         Item: {
             /**

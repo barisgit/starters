@@ -94,22 +94,31 @@ impl From<ConfigError> for Diagnostic {
 
 /// Everything `run` needs.
 pub fn daemon(flags: Flags, env: &Environment) -> Result<Settings, ConfigError> {
-    let db = db(flags.db, env)?;
     Ok(Settings {
         listen: listen(flags.listen, env)?,
-        socket: socket_path(flags.socket, env, || Ok(db.clone()))?,
+        socket: socket(flags.socket, env)?,
+        db: db(flags.db, env)?,
         web: flags
             .web
             .or_else(|| env.web.clone())
             .map(|dir| env.cwd.join(dir)),
-        db,
     })
 }
 
-/// The socket the client commands connect to: the one `run` listens on in
-/// the same environment.
+/// The socket `run` listens on and the client commands connect to:
+/// `$XDG_RUNTIME_DIR/<name>.sock`, else beside the database `DB_VAR` or the
+/// default names. A system service has no runtime directory unless its unit
+/// sets the socket. `run --db` does not move it: the clients cannot see it.
 pub fn socket(flag: Option<PathBuf>, env: &Environment) -> Result<PathBuf, ConfigError> {
-    socket_path(flag, env, || db(None, env))
+    let file = format!("{NAME}.sock");
+    let chosen = flag
+        .or_else(|| env.socket.clone())
+        .or_else(|| Some(env.xdg_runtime_dir.as_ref()?.join(&file)));
+    let path = match chosen {
+        Some(path) => path,
+        None => db(None, env)?.with_file_name(file),
+    };
+    Ok(env.cwd.join(path))
 }
 
 fn listen(flag: Option<SocketAddr>, env: &Environment) -> Result<SocketAddr, ConfigError> {
@@ -137,24 +146,6 @@ fn db(flag: Option<PathBuf>, env: &Environment) -> Result<PathBuf, ConfigError> 
         Some(data.join(NAME).join("items.db"))
     });
     Ok(env.cwd.join(path.ok_or(ConfigError::NoDataDir)?))
-}
-
-/// `$XDG_RUNTIME_DIR/<name>.sock`, else beside the database: a system
-/// service has no runtime directory unless its unit sets the socket.
-fn socket_path(
-    flag: Option<PathBuf>,
-    env: &Environment,
-    db: impl FnOnce() -> Result<PathBuf, ConfigError>,
-) -> Result<PathBuf, ConfigError> {
-    let file = format!("{NAME}.sock");
-    let chosen = flag
-        .or_else(|| env.socket.clone())
-        .or_else(|| Some(env.xdg_runtime_dir.as_ref()?.join(&file)));
-    let path = match chosen {
-        Some(path) => path,
-        None => db()?.with_file_name(file),
-    };
-    Ok(env.cwd.join(path))
 }
 
 #[cfg(test)]
@@ -240,6 +231,17 @@ mod tests {
         let expected = Path::new("/var/lib/app").join(format!("{NAME}.sock"));
         assert_eq!(socket(None, &env).unwrap(), expected);
         assert_eq!(daemon(Flags::default(), &env).unwrap().socket, expected);
+    }
+
+    #[test]
+    fn run_s_database_flag_leaves_the_socket_where_clients_look() {
+        let flags = Flags {
+            db: Some(PathBuf::from("/elsewhere/items.db")),
+            ..Flags::default()
+        };
+        let settings = daemon(flags, &env()).unwrap();
+        assert_eq!(settings.db, PathBuf::from("/elsewhere/items.db"));
+        assert_eq!(settings.socket, socket(None, &env()).unwrap());
     }
 
     #[test]

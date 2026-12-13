@@ -1,8 +1,9 @@
 // The service's API for the page: openapi-fetch typed by the paths generated
 // from crates/service/openapi.json, on the page's own origin. A changed
 // route or shape is a type error here and in the screens.
+
+import type { components, paths } from "@__PROJECT__/openapi";
 import createClient from "openapi-fetch";
-import type { components, paths } from "./schema.gen";
 
 export type Item = components["schemas"]["Item"];
 export type Status = Item["status"];

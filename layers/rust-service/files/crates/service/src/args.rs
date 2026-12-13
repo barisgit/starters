@@ -93,7 +93,7 @@ fn run_help() -> String {
          Each setting is its flag, else its variable, else the default:\n  \
          --listen  {LISTEN_VAR}  127.0.0.1:8090\n  \
          --db      {DB_VAR}      $XDG_DATA_HOME/{NAME}/items.db, else ~/.local/share/{NAME}/items.db\n  \
-         --socket  {SOCKET_VAR}  $XDG_RUNTIME_DIR/{NAME}.sock, else beside the database\n  \
+         --socket  {SOCKET_VAR}  $XDG_RUNTIME_DIR/{NAME}.sock, else beside {DB_VAR}'s or the default database (not --db's)\n  \
          --web     {WEB_VAR}     none: the API alone\n\n\
          The items commands find the socket the same way. Logs go to stderr, filtered by RUST_LOG \
          (default info). SIGTERM or SIGINT stops it after in-flight requests. Under systemd \

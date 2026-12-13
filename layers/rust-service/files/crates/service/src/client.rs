@@ -5,6 +5,7 @@
 use std::fmt::Display;
 use std::io;
 use std::path::PathBuf;
+use std::time::Duration;
 
 use app_service::dto::ApiError;
 use axum::body::{Body, to_bytes};
@@ -16,11 +17,15 @@ use tokio::net::UnixStream;
 
 /// The most a response may hold; a list of many items fits easily.
 const MAX_BODY: usize = 64 * 1024 * 1024;
+/// How long a whole exchange may take, from connecting to the last byte.
+const DEADLINE: Duration = Duration::from_secs(10);
 
 #[derive(Debug, thiserror::Error)]
 pub enum ClientError {
     #[error("no daemon at {}: {source}", socket.display())]
     Unavailable { socket: PathBuf, source: io::Error },
+    #[error("the daemon at {} did not answer within {}s", socket.display(), after.as_secs_f32())]
+    Unresponsive { socket: PathBuf, after: Duration },
     /// The API refused the request; its body says why.
     #[error("{}", .0.message)]
     Refused(ApiError),
@@ -30,11 +35,15 @@ pub enum ClientError {
 
 pub struct Client {
     socket: PathBuf,
+    deadline: Duration,
 }
 
 impl Client {
     pub const fn new(socket: PathBuf) -> Self {
-        Self { socket }
+        Self {
+            socket,
+            deadline: DEADLINE,
+        }
     }
 
     pub async fn call<T: DeserializeOwned>(
@@ -56,6 +65,20 @@ impl Client {
     }
 
     async fn exchange<T: DeserializeOwned>(
+        &self,
+        method: Method,
+        path: &str,
+        body: Option<Vec<u8>>,
+    ) -> Result<T, ClientError> {
+        tokio::time::timeout(self.deadline, self.exchange_once(method, path, body))
+            .await
+            .map_err(|_| ClientError::Unresponsive {
+                socket: self.socket.clone(),
+                after: self.deadline,
+            })?
+    }
+
+    async fn exchange_once<T: DeserializeOwned>(
         &self,
         method: Method,
         path: &str,
@@ -101,4 +124,35 @@ impl Client {
 
 fn protocol(error: impl Display) -> ClientError {
     ClientError::Protocol(error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_daemon_that_never_answers_runs_into_the_deadline() {
+        let dir = tempfile::tempdir().unwrap();
+        let socket = dir.path().join("silent.sock");
+        let listener = tokio::net::UnixListener::bind(&socket).unwrap();
+        // Accepts and holds the connection, but never answers.
+        let silent = tokio::spawn(async move { listener.accept().await });
+        let client = Client {
+            socket: socket.clone(),
+            deadline: Duration::from_millis(100),
+        };
+        let error = client
+            .call::<serde_json::Value>(Method::GET, "/api/items")
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(&error, ClientError::Unresponsive { socket: at, .. } if *at == socket),
+            "{error}"
+        );
+        assert!(
+            error.to_string().ends_with("did not answer within 0.1s"),
+            "{error}"
+        );
+        silent.abort();
+    }
 }

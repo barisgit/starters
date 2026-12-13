@@ -24,7 +24,7 @@ struct Envelope<'a> {
 }
 
 pub fn outcome(outcome: &Outcome, json: bool) -> ExitCode {
-    if json {
+    let written = if json {
         let envelope = Envelope {
             ok: outcome.result.is_ok(),
             result: outcome.result.as_ref().ok(),
@@ -43,15 +43,22 @@ pub fn outcome(outcome: &Outcome, json: bool) -> ExitCode {
             }
         }
     } else {
-        match &outcome.result {
+        let written = match &outcome.result {
             Ok(report) => line(&mut io::stdout(), report),
-            Err(error) => line(&mut io::stderr(), error),
-        }
+            Err(error) => {
+                let _ = line(&mut io::stderr(), error);
+                Ok(())
+            }
+        };
         for warning in &outcome.warnings {
-            line(&mut io::stderr(), warning);
+            let _ = line(&mut io::stderr(), warning);
         }
+        written
+    };
+    match written {
+        Ok(()) => ExitCode::from(outcome.exit()),
+        Err(error) => unwritten(&error),
     }
-    ExitCode::from(outcome.exit())
 }
 
 /// Help and version print as clap renders them and exit 0. A real parse
@@ -71,14 +78,30 @@ pub fn parse_error(error: &clap::Error, json: bool) -> ExitCode {
 
 /// A failure of `run` or `openapi`, which have no envelope.
 pub fn failure(error: &Diagnostic) -> ExitCode {
-    line(&mut io::stderr(), error);
+    // A closed stderr has nowhere to report to; the exit code still tells.
+    let _ = line(&mut io::stderr(), error);
     ExitCode::from(error.code.exit())
 }
 
 /// The `OpenAPI` document, already ending in a newline.
 pub fn document(text: &str) -> ExitCode {
-    let _ = io::stdout().write_all(text.as_bytes());
-    ExitCode::SUCCESS
+    let mut stdout = io::stdout();
+    match stdout
+        .write_all(text.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => unwritten(&error),
+    }
+}
+
+/// Stdout failed, as on a full disk or a closed pipe: the output is lost or
+/// cut short, so the exit code must not say it was done.
+fn unwritten(error: &io::Error) -> ExitCode {
+    failure(&Diagnostic::new(
+        Code::Internal,
+        format!("cannot write to stdout: {error}"),
+    ))
 }
 
 /// `run`'s logs: plain lines on stderr, which systemd's journal keeps.
@@ -98,7 +121,7 @@ pub fn init_logs(filter: Option<&str>) {
     }
 }
 
-/// A closed stream has nowhere to report to; the exit code still tells.
-fn line(stream: &mut impl Write, text: &impl Display) {
-    let _ = writeln!(stream, "{text}");
+fn line(stream: &mut impl Write, text: &impl Display) -> io::Result<()> {
+    writeln!(stream, "{text}")?;
+    stream.flush()
 }

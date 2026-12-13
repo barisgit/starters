@@ -1,17 +1,21 @@
 //! The HTTP app: the API routes and their `OpenAPI` document, which aide
 //! builds from the same handler types so neither can drift from the other,
-//! and the static UI beside them.
+//! and the static UI beside them; and the `Host` check in front for TCP.
 
 mod items;
 mod responses;
 
+use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::Arc;
 
 use aide::axum::ApiRouter;
 use aide::openapi::OpenApi;
 use axum::Router;
+use axum::extract::{Request, State};
 use axum::http::header;
+use axum::middleware::{self, Next};
+use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
 use tower_http::services::{ServeDir, ServeFile};
 
@@ -66,8 +70,12 @@ pub fn app(store: Arc<Store>, web: Option<&Path>) -> Result<Router, serde_json::
             "/api/openapi.json",
             get(|| async { ([(header::CONTENT_TYPE, "application/json")], document) }),
         )
-        // An unknown API path is a JSON 404, not the UI's index.html.
+        // An unknown API path is a JSON 404, not the UI's index.html; the
+        // wildcard does not match an empty rest, so `/api` and `/api/` too.
+        .route("/api", any(responses::no_route))
+        .route("/api/", any(responses::no_route))
         .route("/api/{*path}", any(responses::no_route))
+        .method_not_allowed_fallback(responses::wrong_method)
         .with_state(AppState { store });
     Ok(match web {
         Some(dir) => {
@@ -76,4 +84,32 @@ pub fn app(store: Arc<Store>, web: Option<&Path>) -> Result<Router, serde_json::
         }
         None => app,
     })
+}
+
+/// `app` answering only requests whose `Host` is `listen` itself or
+/// `localhost`, `127.0.0.1` or `[::1]` with its port; any other, or none,
+/// gets `FORBIDDEN_HOST`. A page whose domain an attacker rebinds to this
+/// address still sends that domain as its `Host`, so it cannot read the API
+/// or the UI. The unix socket goes without: no browser reaches it.
+pub fn checking_host(app: Router, listen: SocketAddr) -> Router {
+    let port = listen.port();
+    let hosts: Arc<[String]> = [
+        format!("localhost:{port}"),
+        format!("127.0.0.1:{port}"),
+        format!("[::1]:{port}"),
+        listen.to_string(),
+    ]
+    .into();
+    app.layer(middleware::from_fn_with_state(hosts, check_host))
+}
+
+async fn check_host(State(hosts): State<Arc<[String]>>, request: Request, next: Next) -> Response {
+    let host = request
+        .headers()
+        .get(header::HOST)
+        .and_then(|host| host.to_str().ok());
+    if host.is_some_and(|host| hosts.iter().any(|known| known.eq_ignore_ascii_case(host))) {
+        return next.run(request).await;
+    }
+    responses::forbidden_host(host).into_response()
 }

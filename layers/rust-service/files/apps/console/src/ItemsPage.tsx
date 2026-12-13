@@ -93,7 +93,10 @@ function ItemRow({ item }: { item: Item }) {
         size="sm"
         className="ml-auto sm:ml-0"
         loading={setStatus.isPending}
-        onClick={() => setStatus.mutate(status.next)}
+        onClick={() => {
+          remove.reset();
+          setStatus.mutate(status.next);
+        }}
       >
         Mark {statuses[status.next].label.toLowerCase()}
       </Button>
@@ -102,7 +105,10 @@ function ItemRow({ item }: { item: Item }) {
         size="sm"
         aria-label={`Remove ${item.title}`}
         loading={remove.isPending}
-        onClick={() => remove.mutate()}
+        onClick={() => {
+          setStatus.reset();
+          remove.mutate();
+        }}
       >
         {!remove.isPending && <Trash2 aria-hidden="true" />}
       </Button>

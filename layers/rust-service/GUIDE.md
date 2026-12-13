@@ -33,25 +33,29 @@ crates/service/migrations/         one SQL file per schema change, applied in or
 crates/service/openapi.json        the API's document, committed; the page's types come from it
 crates/service/deploy/             an example systemd unit
 crates/service/tests/              api.rs: every route on an in-memory database; daemon.rs: the built binary end to end
-apps/console/                      Vite + React on the UI kit; src/api/ the generated types, the client and the drift test
-apps/console/moon.yml              the drift test's inputs include openapi.json
+apps/console/                      Vite + React on the UI kit; src/api/client.ts the typed client
+packages/openapi/                  schema.gen.ts, the API's types from openapi.json; codegen.ts and its drift test
+packages/openapi/moon.yml          the drift test's inputs include openapi.json
 ```
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `moon run :check` | The gate: the Rust tasks, and the console's typecheck, test (drift) and build. |
+| `moon run :check` | The gate: the Rust tasks, the console's typecheck and build, and the types' drift test. |
 | `cargo run -p app-service -- run --web apps/console/dist` | The daemon on 127.0.0.1:8090 and its socket, with the built page. `run --help` lists each setting's flag, variable and default. |
 | `cargo run -p app-service -- items add "Tea"` | A client: `items list [--status]`, `done`, `reopen`, `remove <id>`; `--json` prints one envelope. |
 | `cargo run -p app-service -- openapi > crates/service/openapi.json` | Writes the document after an API change. |
-| `bun run --cwd apps/console generate` | Writes `src/api/schema.gen.ts` from the document. |
+| `bun run --cwd packages/openapi generate` | Writes `src/schema.gen.ts` from the document. |
 | `bun run --cwd apps/console dev` | The page with reload on :5173, forwarding `/api` to a running daemon. |
 
 ## Rules
 
-- One process owns the state. Clients never open the database; a second
-  daemon refuses a socket that answers, and replaces one left by a crash.
+- One process owns the state. Clients never open the database. A daemon
+  holds an exclusive lock on `<socket>.lock` while it runs: a second one
+  exits, and a socket left by a crash is replaced, since the kernel frees
+  its lock. `run --db` moves only the database; the socket's default
+  ignores it, so the items commands find the socket without flags.
 - Routes and their document are one thing: register a route with aide's
   `api_route` and type its body, query and responses, so the document
   cannot describe an API the code does not serve. A tested change to a
@@ -69,6 +73,12 @@ apps/console/moon.yml              the drift test's inputs include openapi.json
   shipped: databases in the field have run the old one.
 - The page talks to the API through `src/api/client.ts` only, on its own
   origin, so the same build works behind the daemon and the dev proxy.
+- Over TCP the daemon answers only a `Host` of `localhost`, `127.0.0.1`,
+  `[::1]` or the listen address, with the listen port; any other, or none,
+  gets 403 `FORBIDDEN_HOST`, so DNS rebinding reaches neither the API nor
+  the page. The socket skips the check: no browser reaches it. A page
+  served on another name (a LAN address under `--listen 0.0.0.0:…`) needs
+  that name added in `api.rs`. The dev proxy sets `changeOrigin` for it.
 - systemd: `Type=notify` units start dependants once the API answers;
   `WatchdogSec` restarts a hung daemon. Without systemd both are no-ops.
   Under the example unit the socket is `/run/__PROJECT__/__PROJECT__.sock`,
@@ -101,13 +111,15 @@ database.
   (`AppState::blocking`).
 - Hard-coding the daemon's address in the page: it would not work behind a
   different port or the dev proxy.
-- Raising `openapi-typescript`'s TypeScript to 7: it needs the TypeScript 5
-  compiler API, which `codegen.ts` loads from the `typescript5` alias.
+- Raising `packages/openapi`'s TypeScript to 7: openapi-typescript needs
+  the TypeScript 5 compiler API, so that package pins 5 and typechecks
+  with it; every other workspace stays on 7.
 
 ## Remove
 
-Delete `crates/service`, `apps/console`, `test/conformance/rust-service-conformance.test.ts`,
-`apps/console` in `test/conformance/policy.json`, the `openapi.json` entry
+Delete `crates/service`, `apps/console`, `packages/openapi`,
+`test/conformance/rust-service-conformance.test.ts`, `apps/console` and
+`packages/openapi` in `test/conformance/policy.json`, the `openapi.json` entry
 in `biome.json`, the README's Service section and the Daemon, Socket and
 Console lines in CONTEXT.md, and the `[workspace.dependencies]` lines no
 other crate uses; then `cargo update -w` and `bun install`.

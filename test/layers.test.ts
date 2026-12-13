@@ -259,6 +259,9 @@ test("every package has one version across the layers", async () => {
       const name = pin.slice(0, at);
       pins.set(name, (pins.get(name) ?? new Set()).add(pin.slice(at + 1)));
     }
+  // rust-service's packages/openapi pins TypeScript 5 for openapi-typescript,
+  // which needs its compiler API; every other workspace is on 7.
+  pins.get("typescript")?.delete("5.9.3");
   const split = [...pins].filter(([, versions]) => versions.size > 1);
   expect(
     split.map(([name, versions]) => `${name}: ${[...versions].join(", ")}`),

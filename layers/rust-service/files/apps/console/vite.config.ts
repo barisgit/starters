@@ -7,5 +7,8 @@ import { defineConfig } from "vite";
 // to a daemon on its default address, so the page never names a host.
 export default defineConfig({
   plugins: [tailwindcss(), viteReact()],
-  server: { proxy: { "/api": "http://127.0.0.1:8090" } },
+  // changeOrigin: the daemon accepts only its own Host (DNS rebinding).
+  server: {
+    proxy: { "/api": { target: "http://127.0.0.1:8090", changeOrigin: true } },
+  },
 });

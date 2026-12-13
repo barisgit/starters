@@ -266,6 +266,16 @@
             "const": "NOT_FOUND"
           },
           {
+            "description": "The path has a route, but not for this method; the `Allow` header\nlists the methods it has (405).",
+            "type": "string",
+            "const": "METHOD_NOT_ALLOWED"
+          },
+          {
+            "description": "The `Host` header names no address this server answers on, as in a\nDNS rebinding attack (403).",
+            "type": "string",
+            "const": "FORBIDDEN_HOST"
+          },
+          {
             "description": "The server failed; its log has the cause (500).",
             "type": "string",
             "const": "INTERNAL"

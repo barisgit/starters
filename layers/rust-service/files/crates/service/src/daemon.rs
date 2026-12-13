@@ -1,12 +1,11 @@
 //! The daemon: open the database, bind TCP and the unix socket, serve the
-//! app on both until SIGTERM or SIGINT, then let in-flight requests finish
-//! and remove the socket.
+//! app on both, behind the `Host` check on TCP, until SIGTERM or SIGINT,
+//! then let in-flight requests finish and remove the socket.
 
-use std::fs;
+use std::fs::{self, File, TryLockError};
 use std::io;
 use std::net::SocketAddr;
 use std::os::unix::fs::FileTypeExt;
-use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -41,6 +40,8 @@ pub enum DaemonError {
     Document(#[from] serde_json::Error),
     #[error("a daemon already answers at {}", .0.display())]
     SocketInUse(PathBuf),
+    #[error("cannot lock {}: {source}", path.display())]
+    Lock { path: PathBuf, source: io::Error },
     #[error("cannot listen on {address}: {source}")]
     Bind { address: String, source: io::Error },
     #[error(transparent)]
@@ -82,14 +83,17 @@ async fn serve(app: Router, settings: &Settings) -> Result<(), DaemonError> {
             address: settings.listen.to_string(),
             source,
         })?;
-    let unix = bind_socket(&settings.socket)?;
+    // Held until this function returns, after the socket is removed.
+    let (unix, _lock) = bind_socket(&settings.socket)?;
     // Registered before READY=1, so a stop from then on is never missed.
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
-    info!(tcp = %tcp.local_addr()?, socket = %settings.socket.display(), "ready");
+    let address = tcp.local_addr()?;
+    info!(tcp = %address, socket = %settings.socket.display(), "ready");
     systemd::ready();
     tokio::spawn(systemd::watchdog());
 
+    let tcp_app = api::checking_host(app.clone(), address);
     let (stop, stopped) = watch::channel(false);
     let signals = async {
         let name = tokio::select! {
@@ -102,7 +106,7 @@ async fn serve(app: Router, settings: &Settings) -> Result<(), DaemonError> {
         Ok(())
     };
     tokio::try_join!(
-        axum::serve(tcp, app.clone()).with_graceful_shutdown(until_stopped(stopped.clone())),
+        axum::serve(tcp, tcp_app).with_graceful_shutdown(until_stopped(stopped.clone())),
         axum::serve(unix, app).with_graceful_shutdown(until_stopped(stopped)),
         signals,
     )?;
@@ -116,22 +120,35 @@ async fn until_stopped(mut stopped: watch::Receiver<bool>) {
     let _ = stopped.wait_for(|stop| *stop).await;
 }
 
-/// Binds the socket, first removing one a daemon left behind when it did
-/// not shut down cleanly. A socket that still answers belongs to a running
-/// daemon and stays.
-fn bind_socket(path: &Path) -> Result<UnixListener, DaemonError> {
+/// Binds the socket while holding an exclusive lock on `<socket>.lock`,
+/// which the returned file keeps until it is dropped after shutdown. A held
+/// lock means a daemon runs here; a free one means any socket left at the
+/// path is stale, from a daemon that did not shut down cleanly, and goes.
+/// The kernel drops the lock with its holder, however it ends, and two
+/// daemons starting at once cannot both take it.
+fn bind_socket(path: &Path) -> Result<(UnixListener, File), DaemonError> {
+    let lock_path = path.with_added_extension("lock");
+    let lock = File::create(&lock_path)
+        .and_then(|file| match file.try_lock() {
+            Ok(()) => Ok(Some(file)),
+            Err(TryLockError::WouldBlock) => Ok(None),
+            Err(TryLockError::Error(error)) => Err(error),
+        })
+        .map_err(|source| DaemonError::Lock {
+            path: lock_path,
+            source,
+        })?
+        .ok_or_else(|| DaemonError::SocketInUse(path.to_owned()))?;
     let is_socket = fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_socket());
     if is_socket {
-        if UnixStream::connect(path).is_ok() {
-            return Err(DaemonError::SocketInUse(path.to_owned()));
-        }
         fs::remove_file(path)?;
         info!(socket = %path.display(), "removed a stale socket");
     }
-    UnixListener::bind(path).map_err(|source| DaemonError::Bind {
+    let listener = UnixListener::bind(path).map_err(|source| DaemonError::Bind {
         address: path.display().to_string(),
         source,
-    })
+    })?;
+    Ok((listener, lock))
 }
 
 fn remove_socket(path: &Path) {
