@@ -31,7 +31,6 @@ packages/backend/              Convex deployment source
   test/                          functions run in-process with convex-test
 packages/domain/               pure rules and registries shared by backend and web
 test/conformance/              policy entries for these workspaces and their test
-bunfig.toml                    hoisted linker (one root node_modules)
 ```
 
 ## Commands
@@ -182,9 +181,8 @@ Remove `i18n` and `convex-selfhost` first if present; both require this
 layer.
 
 1. Delete `apps/web/`, `apps/e2e/`, `packages/backend/`, `packages/domain/`,
-   `bunfig.toml`, `test/conformance/convex-conformance.test.ts` and
-   `docs/layers/convex.md`.
-2. Undo the merges: in `package.json` the scripts `setup`, `build:vercel`,
+   `test/conformance/convex-conformance.test.ts` and `docs/layers/convex.md`.
+2. Undo the merges: in `package.json` the scripts `build:vercel` and
    `test:e2e`; in `biome.json` the `files.includes` entries
    `!!**/convex/_generated` and `!!**/routeTree.gen.ts` and the
    `packages/backend/**` override; in `turbo.json` the `build` task's

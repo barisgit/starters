@@ -15,7 +15,7 @@ imports its components). Needs Bun and rustup.
    to its members and the clippy lints from the layer's.
 2. Apply the merges (objects merge by key, arrays append, other values are
    replaced):
-   - `package.merge.json` into `package.json`: scripts `setup`, `dev`, `fake`,
+   - `package.merge.json` into `package.json`: scripts `dev`, `fake`,
      `native`, `check` (replaces the root's; it adds `headers`, clippy,
      `fmt-check` and `cargo-test` to the gate), `fix`, `headers`, `clippy`,
      `fmt-check`, `cargo-test`; devDependencies `@opentelemetry/api`
@@ -23,6 +23,7 @@ imports its components). Needs Bun and rustup.
      `bun-plugin-tailwind`.
    - `turbo.merge.json` into `turbo.json`: `globalPassThroughEnv`, the
      `test` dependency on `^build`, `@__PROJECT__/native#build`,
+     `@__PROJECT__/native#setup` (so `bun run setup` builds the addon),
      `@__PROJECT__/native#test`, and the `//#clippy`, `//#fmt-check`, `//#cargo-test` tasks.
    - `biome.merge.json` into `biome.json`: exclude the generated
      `packages/native/index.js` and `index.d.ts` from `files.includes`.
@@ -44,5 +45,6 @@ imports its components). Needs Bun and rustup.
    `@napi-rs/cli`; keep versions the project already pins. The page needs
    the workspace UI kit package as `@<name>/ui`; add it with the web layer.
 5. `bun install && bun run setup` (builds the addon; commit the generated
-   `packages/native/index.js` and `index.d.ts`), then `bun run check`.
+   `packages/native/index.js` and `index.d.ts`), `bun run fix` (formats and sorts imports in what you copied or merged), then
+   `bun run check`.
    `bun run fake` serves http://127.0.0.1:8089/ with three simulated devices.

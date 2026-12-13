@@ -8,7 +8,7 @@ scripts everything else calls.
 
 ```text
 package.json    workspaces ["apps/*", "packages/*"]; scripts setup, dev, build, check, typecheck, test; devDependency turbo
-turbo.json      task graph: transit, typecheck, test, build, dev; globalDependencies tsconfig.base.json
+turbo.json      task graph: transit, typecheck, test, build, setup, dev; globalDependencies tsconfig.base.json
 .gitignore      gains `.turbo/` (cache)
 ```
 
@@ -20,6 +20,7 @@ turbo.json      task graph: transit, typecheck, test, build, dev; globalDependen
 | `bun run typecheck` | `turbo run typecheck` (errors only), then root `tsc`. |
 | `bun run test` | `turbo run test` (errors only), then `bun test ./test` (conformance). |
 | `bun run build` / `dev` | `turbo run build` / `dev`. |
+| `bun run setup` | `bun install`, then `turbo run setup`: each workspace's one-time preparation (a local deployment, a browser), uncached. Safe to rerun. |
 
 Other layers replace or add scripts by merging into `package.json`: a layer's
 `check` replaces this one and must still end with the root `tsc` and

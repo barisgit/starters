@@ -34,7 +34,6 @@ layer requires `web` (packages/ui).
      `- [storybook](docs/layers/storybook.md): ` followed by GUIDE.md's
      title.
 5. Add `storybook` to `starters.layers` in `package.json`.
-6. Run `bun install`, then `bun run check` (builds Storybook and checks a
-   story per component). Install Chromium if no setup step does
-   (`bunx playwright-core install chromium` in `apps/storybook`), then run
-   `bun run test:stories`.
+6. Run `bun install`, `bun run fix` (formats and sorts imports in what you copied or merged), then `bun run check` (builds Storybook and
+   checks a story per component). Run `bun run setup` (installs Chromium),
+   then `bun run test:stories`.

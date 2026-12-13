@@ -1,8 +1,7 @@
 // Renders every story of the built Storybook (dist/) in the light and dark
 // colour schemes and fails on any WCAG 2.2 A or AA violation axe finds, or on
-// any console error or uncaught exception while the story renders. Needs a
-// Chromium (`bunx playwright-core install chromium`);
-// it reaches no network.
+// any console error or uncaught exception while the story renders. Needs the
+// Chromium `bun run setup` installs; it reaches no network.
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";

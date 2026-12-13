@@ -12,7 +12,7 @@ project later. Bun, strict TypeScript 7, Biome. Words are defined in
 src/cli.ts        `bun run new` and `bun run add`: arguments and output
 src/commands.ts   createProject and addLayer: plan, apply, record, format, lockfile
 src/layers.ts     the registry (layer.json) and planning: requirements, conflicts, order
-src/apply.ts      applying one layer: copy, merge, guide, inserts; gaps for `add`
+src/apply.ts      applying one layer: copy, replace, merge, guide, inserts; gaps for `add`
 src/anchors.ts    the anchor grammar and inserting above an anchor
 src/variants.ts   the combinations the check generates
 scripts/          check-templates (every combination and recipe), lock (the union bun.lock)
@@ -57,24 +57,30 @@ packages (`devices`, `native`) carry no project token: one would reorder
 
 - `layer.json`: `name` (the directory), `tier` (`supported` or `recipe`),
   `provides` and `requires` (capabilities), `anchors` (the anchor names its
-  files declare) and `inserts` (`file`, `at`, `text` as a string or a list
-  of lines). A layer requires the capabilities its files build on
+  files declare), `replaces` (project paths a required layer writes that
+  this layer's version replaces) and `inserts` (`file`, `at`, `text` as a
+  string or a list of lines). A layer requires the capabilities its files build on
   (`root` for anything in the workspace); the root requires `baseline`.
 - Put a file in the lowest layer that is true for every project using it;
   baseline only for what holds in every stack.
 - A layer extends another layer's file without replacing it: JSON through a
   merge file, other text through an insert above an anchor. Two layers in
-  one combination writing the same path fail `new`.
-- A difference between combinations goes into a file one layer owns (and a
-  future alternative replaces), never a condition inside a shared file.
+  one combination writing the same path fail `new` unless the later one
+  lists it in `replaces`.
+- A difference between combinations goes into a file one layer owns and
+  another replaces, never a condition inside a shared file. `new` writes the
+  replacing version; `add` overwrites the project's file only while it is
+  byte-identical to what `new` would produce from the project's layers, and
+  reports it otherwise. Keep a replaced file small: split the part that
+  differs into its own module.
 - An insert names an anchor some layer of its requirements declares; tests
   hold each declared anchor present in the layer's files and absent from
   JSON. Insert text goes above the anchor with its indentation; it brings its
   own blank lines and the generator adds or removes none.
 - Every combination `new` can produce must pass its project's `bun run
   check` with no network services and no accounts. A recipe must pass after
-  `add` on its minimal base (with the files `add` reported as existing
-  replaced by the layer's versions, as an agent merging by hand would).
+  `add` on its minimal base with nothing reported, and so must every recipe
+  added in turn to one base.
 - GUIDE.md: title line, then rules with reasons, the example explained,
   mistakes to avoid and a Remove section. APPLY.md: the steps to wire the
   layer into an existing project by hand.

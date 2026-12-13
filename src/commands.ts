@@ -1,10 +1,13 @@
 // The two commands as functions: `createProject` (`bun run new`) and
 // `addLayer` (`bun run add`). Both resolve layers (src/layers.ts), apply them
 // in order (src/apply.ts), record them in package.json and format what the
-// generator rewrote. A new project also gets Git and its root layer's
-// lockfile, pruned to the layers it uses.
+// generator wrote. A new project also gets Git and its root layer's
+// lockfile, pruned to the layers it uses. `add` regenerates the project's
+// layers into a temporary directory when a layer replaces a file, to tell
+// the generator's own file from one the project changed.
 
-import { readdir } from "node:fs/promises";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   applyLayer,
@@ -36,9 +39,12 @@ async function run(command: string[], cwd: string): Promise<void> {
     );
 }
 
-/** JSON merges and the substituted name change line lengths and import order. */
+/**
+ * Formats and sorts imports in what the generator wrote: JSON merges,
+ * inserts and the substituted name change line lengths and import order.
+ */
 async function format(project: Project): Promise<void> {
-  if (project.reformat.size === 0) return;
+  if (project.written.size === 0) return;
   await run(
     [
       join(repoRoot, "node_modules/.bin/biome"),
@@ -47,7 +53,7 @@ async function format(project: Project): Promise<void> {
       "--linter-enabled=false",
       "--files-ignore-unknown=true",
       "--no-errors-on-unmatched",
-      ...project.reformat,
+      ...project.written,
     ],
     project.root,
   );
@@ -99,7 +105,7 @@ export async function createProject(options: CreateOptions): Promise<Plan> {
     name: options.name,
     // The union lockfile's project keeps the first of two clashing files.
     clash: options.union === true ? "report" : "throw",
-    reformat: new Set(),
+    written: new Set(),
     gaps: [],
   };
   for (const layer of resolved.layers) await applyLayer(project, layer);
@@ -144,15 +150,58 @@ export async function addLayer(options: {
     requested: [options.layer],
     recipes: true,
   });
+  const name = manifest.name;
+  const generated = lazyGeneration(
+    name,
+    resolved.layers.filter((layer) => present.includes(layer.name)),
+  );
   const project: Project = {
     root: options.root,
-    name: manifest.name,
+    name,
     clash: "report",
-    reformat: new Set(),
+    written: new Set(),
     gaps: [],
+    generated: generated.read,
   };
-  for (const layer of resolved.apply) await applyLayer(project, layer);
+  try {
+    for (const layer of resolved.apply) await applyLayer(project, layer);
+  } finally {
+    await generated.remove();
+  }
   await recordLayers(project, resolved.layers);
   await format(project);
   return { plan: resolved, gaps: project.gaps };
+}
+
+/**
+ * What `new` would produce from `layers` under `name`, generated into a
+ * temporary directory on the first read.
+ */
+function lazyGeneration(name: string, layers: readonly Layer[]) {
+  let root: Promise<string> | undefined;
+  const generate = async () => {
+    const target = await mkdtemp(join(tmpdir(), "starters-generated-"));
+    const copy: Project = {
+      root: target,
+      name,
+      clash: "throw",
+      written: new Set(),
+      gaps: [],
+    };
+    for (const layer of layers) await applyLayer(copy, layer);
+    await run(["git", "init", "--quiet"], target);
+    await format(copy);
+    return target;
+  };
+  return {
+    async read(path: string): Promise<string | undefined> {
+      root ??= generate();
+      const file = Bun.file(join(await root, path));
+      return (await file.exists()) ? file.text() : undefined;
+    },
+    async remove(): Promise<void> {
+      if (root !== undefined)
+        await rm(await root, { recursive: true, force: true });
+    },
+  };
 }

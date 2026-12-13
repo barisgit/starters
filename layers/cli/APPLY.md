@@ -22,5 +22,5 @@ and imports only `@<name>/contract` and `@<name>/runtime`.
    addon build) before the CLI's tests. If the project's actions differ from `probe`, edit `src/run.ts`: one
    `buildCommand` per contract action, flags checked by the contract's
    schemas.
-5. `bun install`, `bun run cli --help` (lists commands and exit codes),
+5. `bun install`, `bun run fix` (formats and sorts imports in what you copied or merged), `bun run cli --help` (lists commands and exit codes),
    `bun run cli devices list --fake`, then `bun run check`.

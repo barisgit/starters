@@ -11,8 +11,8 @@ export type BoundaryPolicy = {
   /** Every workspace directory and the workspaces it may import. */
   readonly imports: Readonly<Record<string, readonly string[]>>;
   /**
-   * Path prefixes inside a workspace that other workspaces may import; a
-   * workspace not listed exposes everything.
+   * Paths inside a workspace that other workspaces may import, with
+   * everything under them; a workspace not listed exposes everything.
    */
   readonly surfaces: Readonly<Record<string, readonly string[]>>;
 };
@@ -68,14 +68,17 @@ function resolveImport(
   return null;
 }
 
+/** Whether `path` is `folder` or inside it, segment by segment. */
+function within(path: string, folder: string): boolean {
+  const prefix = folder.replace(/\/$/, "");
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
 function owner(
   path: string,
   workspaces: readonly Workspace[],
 ): Workspace | undefined {
-  return workspaces.find(
-    (workspace) =>
-      path === workspace.dir || path.startsWith(`${workspace.dir}/`),
-  );
+  return workspaces.find((workspace) => within(path, workspace.dir));
 }
 
 function specifiersIn(source: string): string[] {
@@ -99,7 +102,7 @@ function checkImport(
   if (!policy.imports[from.dir]?.includes(to.dir)) return "workspace_import";
   const surface = policy.surfaces[to.dir];
   const inside = relative(to.dir, targetPath);
-  if (surface !== undefined && !surface.some((path) => inside.startsWith(path)))
+  if (surface !== undefined && !surface.some((path) => within(inside, path)))
     return "private_path";
   return null;
 }

@@ -8,6 +8,11 @@
     "convex"
   ],
   "anchors": [],
+  "replaces": [
+    "apps/web/src/env.ts",
+    "apps/web/src/vite-env.d.ts",
+    "packages/backend/scripts/deployment.ts"
+  ],
   "inserts": [
     {
       "file": "README.md",

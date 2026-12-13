@@ -28,6 +28,11 @@ export type Layer = {
   /** Anchor names this layer's files declare. */
   readonly anchors: readonly string[];
   readonly inserts: readonly Insert[];
+  /**
+   * Project paths whose file this layer's version replaces: a layer it
+   * requires writes them, and this layer's differs for its combination.
+   */
+  readonly replaces: readonly string[];
   /** The layer's directory: files/, GUIDE.md, APPLY.md, layer.json. */
   readonly dir: string;
   /** The guide's title, its first line without the `# `. */
@@ -81,6 +86,7 @@ type LayerJson = {
   requires?: unknown;
   anchors?: unknown;
   inserts?: unknown;
+  replaces?: unknown;
 };
 
 /** Validates a parsed layer.json; `name` must match the directory. */
@@ -105,6 +111,7 @@ export function parseLayer(
     requires: stringList(json.requires, path, "requires"),
     anchors: stringList(json.anchors ?? [], path, "anchors"),
     inserts: inserts.map((insert) => parseInsert(insert, path)),
+    replaces: stringList(json.replaces ?? [], path, "replaces"),
     dir,
     title,
   };

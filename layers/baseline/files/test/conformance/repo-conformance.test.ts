@@ -41,6 +41,11 @@ describe("the scan", () => {
       'const x = await import("../../../packages/api/server");',
       "private_path",
     ],
+    [
+      "apps/site/src/a.ts",
+      'import { x } from "@app/api/clientx";',
+      "private_path",
+    ],
   ])("rejects %s: %s", (file, source, rule) => {
     expect(scanFixture(sample, { [file]: source })).toEqual([
       expect.objectContaining({ file, rule }),

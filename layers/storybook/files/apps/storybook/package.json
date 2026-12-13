@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "playwright-core install --only-shell chromium",
     "storybook": "storybook dev --port 6006 --no-open",
     "build": "storybook build --quiet --output-dir dist",
     "test": "bun test ./test",

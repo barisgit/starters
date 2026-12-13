@@ -10,6 +10,8 @@ local backend, isolated per checkout, with the dashboard on a local port.
 convex-selfhost/compose.yml    backend and dashboard images, pinned by digest; ports on 127.0.0.1
 scripts/selfhost-compose.ts    the one Compose entry point: per-checkout project name and ports
 scripts/selfhost-up.ts         starts the stack, writes its URLs and admin key to packages/backend/.env.local
+apps/web/src/env.ts, vite-env.d.ts       replace the convex layer's: the host's HTTP-actions URL
+packages/backend/scripts/deployment.ts   replaces the convex layer's: setup knows a self-hosted deployment
 ```
 
 ## Commands
@@ -54,8 +56,9 @@ for a second checkout running at the same time.
    `/version` health check passes.
 2. `selfhost-up.ts` runs `generate_admin_key.sh` in the backend container and
    writes the URLs and key to `packages/backend/.env.local`.
-3. `bun run setup`: `packages/backend/scripts/setup.ts` sees
-   `CONVEX_SELF_HOSTED_URL`, skips creating a local deployment, sets
+3. `bun run setup`: `packages/backend/scripts/setup.ts`, through this
+   layer's `deployment.ts`, sees `CONVEX_SELF_HOSTED_URL`, skips creating a
+   local deployment, sets
    `SITE_URL` and `BETTER_AUTH_SECRET` and pushes the functions (a
    self-hosted backend takes a push at any time).
 4. `bun run dev`: Convex dev pushes to the container; Vite reads the same
@@ -84,9 +87,8 @@ for a second checkout running at the same time.
    then `bun run setup` to create the CLI's local deployment.
 4. Undo the merge: scripts `selfhost:up`, `selfhost:down`, `selfhost:logs` in
    `package.json`.
-5. Undo the inserts: the "Self-hosted Convex" section in `README.md` and this
+5. Restore `apps/web/src/env.ts`, `apps/web/src/vite-env.d.ts` and
+   `packages/backend/scripts/deployment.ts` from the convex layer.
+6. Undo the inserts: the "Self-hosted Convex" section in `README.md` and this
    layer's line in `AGENTS.md`. Remove `convex-selfhost` from
    `starters.layers` in `package.json`, then `bun run check`.
-
-The convex layer's handling of self-hosted variables (`env.ts`, `setup.ts`)
-stays; it is inert without them.

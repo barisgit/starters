@@ -95,24 +95,37 @@ describe("new", () => {
     expect(
       (await stat(join(project.root, "bin/hook.sh"))).mode & 0o111,
     ).not.toBe(0);
-    expect([...project.reformat].sort()).toEqual(
-      [
-        "README.md",
-        "docs/layers/feature.md",
-        "package.json",
-        "packages/demo-app-f/env.ts",
-      ].filter((path) => path !== "docs/layers/feature.md"),
-    );
+    expect([...project.written].sort()).toEqual([
+      "AGENTS.md",
+      "README.md",
+      "bin/hook.sh",
+      "docs/layers/base.md",
+      "docs/layers/feature.md",
+      "package.json",
+      "packages/demo-app-f/env.ts",
+    ]);
   });
 
-  test("two layers writing one file is a defect", async () => {
-    const root = await layersAt({
-      base,
-      feature: { ...feature, "files/README.md": "clash\n" },
-    });
+  test("two layers writing one file is a defect, unless the later one replaces it", async () => {
+    const clashing = { ...feature, "files/README.md": "# __PROJECT__ too\n" };
+    const root = await layersAt({ base, feature: clashing });
     await expect(build(["feature"], { layersRoot: root })).rejects.toThrow(
       "Layer feature: exists at README.md",
     );
+    const layerJson = JSON.parse(feature["layer.json"]);
+    const replacing = await layersAt({
+      base,
+      feature: {
+        ...clashing,
+        "layer.json": JSON.stringify({
+          ...layerJson,
+          inserts: [],
+          replaces: ["README.md"],
+        }),
+      },
+    });
+    const { read } = await build(["feature"], { layersRoot: replacing });
+    expect(await read("README.md")).toBe("# demo-app too\n");
   });
 });
 

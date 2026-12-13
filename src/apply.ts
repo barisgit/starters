@@ -5,7 +5,11 @@
 // reported, with the layer's APPLY.md, for the agent to finish by hand.
 //
 // For each layer, in order:
-// - Each file under files/ is copied unless the project has it.
+// - Each file under files/ is copied unless the project has it. A path the
+//   layer `replaces` is overwritten in a new project, and in an existing one
+//   only while it is the generator's own: byte-identical to what `new` would
+//   produce from the project's layers (`Project.generated`) or written by
+//   this run.
 //   `<name>.merge.json` deep-merges into the project's `<name>.json`
 //   instead: objects merge by key, arrays append the values they lack,
 //   any other differing value is the later layer's in a new project and
@@ -70,9 +74,14 @@ export type Project = {
   readonly name: string;
   /** A new project throws on a clash; adding to an existing one reports it. */
   readonly clash: "throw" | "report";
-  /** Project paths the generator rewrote, which want the formatter. */
-  readonly reformat: Set<string>;
+  /** Project paths the generator wrote, which the formatter then fixes. */
+  readonly written: Set<string>;
   readonly gaps: Gap[];
+  /**
+   * For `add`: the file `new` would produce at a path from the layers the
+   * project already has, if any.
+   */
+  readonly generated?: (path: string) => Promise<string | undefined>;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -146,6 +155,7 @@ async function writeFile(
   const target = join(project.root, path);
   await mkdir(dirname(target), { recursive: true });
   await Bun.write(target, text);
+  project.written.add(path);
 }
 
 async function mergeFile(
@@ -189,7 +199,19 @@ async function mergeFile(
         value,
       });
   await writeFile(project, targetPath, `${JSON.stringify(merged, null, 2)}\n`);
-  project.reformat.add(targetPath);
+}
+
+/** Whether `layer` may overwrite the project's differing file at `path`. */
+async function mayReplace(
+  project: Project,
+  layer: Layer,
+  path: string,
+  current: string,
+): Promise<boolean> {
+  if (!layer.replaces.some((entry) => substitute(entry, project.name) === path))
+    return false;
+  if (project.clash === "throw" || project.written.has(path)) return true;
+  return current === (await project.generated?.(path));
 }
 
 async function copyFile(
@@ -198,19 +220,20 @@ async function copyFile(
   source: string,
   path: string,
 ): Promise<void> {
-  const raw = await Bun.file(source).text();
-  const text = substitute(raw, project.name);
+  const text = substitute(await Bun.file(source).text(), project.name);
   const existing = Bun.file(join(project.root, path));
   if (await existing.exists()) {
+    const current = await existing.text();
     // The same file again (an add run twice) is no clash.
-    if ((await existing.text()) !== text)
+    if (current === text) return;
+    if (!(await mayReplace(project, layer, path, current))) {
       gap(project, { layer: layer.name, path, problem: "exists", source });
-    return;
+      return;
+    }
   }
   await writeFile(project, path, text);
   if (((await stat(source)).mode & 0o111) !== 0)
     await chmod(join(project.root, path), 0o755);
-  if (text !== raw) project.reformat.add(path);
 }
 
 async function copyFiles(project: Project, layer: Layer): Promise<void> {
@@ -303,7 +326,7 @@ export async function recordLayers(
     starters: { ...starters, layers: layerNames },
   };
   await Bun.write(path, `${JSON.stringify(recorded, null, 2)}\n`);
-  project.reformat.add("package.json");
+  project.written.add("package.json");
 }
 
 /** The layers recorded in the project's package.json. */

@@ -26,9 +26,8 @@ test/conformance/storybook-conformance.test.ts  import boundaries of Storybook a
 | `bun run test:stories` | Builds Storybook, renders every story in light and dark in Chromium, fails on WCAG 2.2 A/AA violations or console errors. CI runs it as the `stories` job. |
 
 `bun run check` builds Storybook (the `test` task depends on `build`), so a
-story that does not compile fails it. `test:stories` needs Chromium:
-`bun run setup` installs it when the project has the convex layer; otherwise
-run `bunx playwright-core install chromium` in `apps/storybook`.
+story that does not compile fails it. `test:stories` needs Chromium, which
+`bun run setup` installs (`apps/storybook`'s `setup` script).
 
 ## Rules
 

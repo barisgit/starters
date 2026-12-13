@@ -1,18 +1,15 @@
 // `bun run check:templates [layer...]`: generates every combination of
 // supported layers `bun run new` can produce (src/variants.ts) and runs that
 // project's locked install and `bun run check`; then adds each recipe to its
-// minimal base and checks the result. With layer names, only the
-// combinations containing all named supported layers and the named recipes.
-// A failing project's directory is kept for inspection. The results go to
-// .scratch/check-templates.json.
-//
-// A recipe's files that the base already has are reported by `add` and left
-// for the agent to merge by hand. On a fresh base the layer's version is that
-// merge, so the check copies it over before checking.
+// minimal base, and every recipe in turn to the base they share, and checks
+// the result. On a fresh base `add` must report nothing left to do. With
+// layer names, only the combinations containing all named supported layers
+// and the named recipes. A failing project's directory is kept for
+// inspection. The results go to .scratch/check-templates.json.
 
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { projectToken, substitute } from "../src/apply";
+import { type Gap, projectToken } from "../src/apply";
 import { addLayer, defaultLayersRoot } from "../src/commands";
 import { type Layer, loadRegistry, plan, rootCapability } from "../src/layers";
 import { variantsOf } from "../src/variants";
@@ -21,7 +18,7 @@ import { generateScratch, probeName, repoRoot, step } from "./scratch";
 type Result = {
   /** The layers asked for: a combination, or a recipe on its base. */
   layers: string[];
-  kind: "combination" | "recipe";
+  kind: "combination" | "recipe" | "recipes";
   passed: boolean;
   seconds: number;
   /** Where a failed project was kept. */
@@ -29,7 +26,6 @@ type Result = {
 };
 
 const registry = await loadRegistry(defaultLayersRoot);
-const biome = join(repoRoot, "node_modules/.bin/biome");
 const requested = Bun.argv.slice(2);
 for (const name of requested)
   if (!registry.has(name)) {
@@ -119,43 +115,41 @@ async function checkCombination(layers: string[]): Promise<Result> {
   return finish({ layers, kind: "combination", passed }, started, project);
 }
 
-async function checkRecipe(recipe: Layer): Promise<Result> {
-  const base = plan(registry, { requested: [recipe.name], recipes: true })
-    .layers.filter((layer) => layer !== recipe)
-    .map((layer) => layer.name);
-  console.log(`\n=== new --layers ${base.join(",")}, then add ${recipe.name}`);
+/** Adds `recipes` in turn to a new project of `base` and checks it. */
+async function checkRecipes(
+  base: string[],
+  recipes: string[],
+  kind: "recipe" | "recipes",
+): Promise<Result> {
+  console.log(
+    `\n=== new --layers ${base.join(",")}, then add ${recipes.join(", ")}`,
+  );
   const started = performance.now();
   const project = await generateScratch(base);
-  let passed = false;
+  let passed = project !== null;
   if (project !== null) {
-    const added = await addLayer({ root: project, layer: recipe.name });
-    const merged: string[] = [];
-    for (const gap of added.gaps) {
-      console.log(`add reported ${gap.problem}: ${gap.path}`);
-      if (gap.problem === "exists" && gap.source !== undefined) {
-        await Bun.write(
-          join(project, gap.path),
-          substitute(await Bun.file(gap.source).text(), probeName),
-        );
-        merged.push(gap.path);
-      }
-    }
+    const gaps: Gap[] = [];
+    for (const recipe of recipes)
+      gaps.push(...(await addLayer({ root: project, layer: recipe })).gaps);
+    for (const gap of gaps)
+      console.log(`add reported ${gap.problem}: ${gap.layer} ${gap.path}`);
     passed =
-      added.gaps.every((gap) => gap.problem === "exists") &&
-      // The name changes import order, as `new` and `add` format for.
-      (merged.length === 0 ||
-        (await step(
-          [biome, "check", "--write", "--linter-enabled=false", ...merged],
-          project,
-        ))) &&
+      gaps.length === 0 &&
       (await step(["bun", "install"], project)) &&
       (await step(["bun", "run", "check"], project));
   }
   return finish(
-    { layers: [...base, recipe.name], kind: "recipe", passed },
+    { layers: [...base, ...recipes], kind, passed },
     started,
     project,
   );
+}
+
+/** The supported layers `recipes` need, directly or through their requirements. */
+function baseOf(recipes: readonly string[]): string[] {
+  return plan(registry, { requested: recipes, recipes: true })
+    .layers.filter((layer) => layer.tier === "supported")
+    .map((layer) => layer.name);
 }
 
 const results: Result[] = [];
@@ -170,12 +164,14 @@ for (const layers of variants)
       supportedNamed.every((name) => layers.includes(name)))
   )
     results.push(await checkCombination(layers));
-for (const layer of registry.values())
-  if (
-    layer.tier === "recipe" &&
-    (checkAll || recipesNamed.includes(layer.name))
-  )
-    results.push(await checkRecipe(layer));
+const allRecipes = [...registry.values()]
+  .filter((layer) => layer.tier === "recipe")
+  .map((layer) => layer.name);
+for (const recipe of allRecipes)
+  if (checkAll || recipesNamed.includes(recipe))
+    results.push(await checkRecipes(baseOf([recipe]), [recipe], "recipe"));
+if (checkAll && allRecipes.length > 1)
+  results.push(await checkRecipes(baseOf(allRecipes), allRecipes, "recipes"));
 
 const summary = join(repoRoot, ".scratch/check-templates.json");
 await mkdir(dirname(summary), { recursive: true });
