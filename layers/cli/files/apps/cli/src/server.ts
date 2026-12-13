@@ -4,13 +4,7 @@
 // in server.out.1) and waits for its file. The CLI only talks HTTP to it: the
 // server is the one process that touches devices.
 import { spawn } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  renameSync,
-} from "node:fs";
+import { mkdirSync, openSync, readFileSync, renameSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
@@ -132,9 +126,14 @@ function tail(path: string): string {
 async function startServer(env: Env, fake: boolean): Promise<ServerInfo> {
   const cache = env.__PROJECT_ENV___CACHE;
   mkdirSync(cache, { recursive: true });
-  // The previous start's output survives one more start: it may say why that server crashed.
-  if (existsSync(serverOut(cache)))
+  // The previous start's output survives one more start: it may say why that
+  // server crashed. A CLI starting at the same time may have moved it already.
+  try {
     renameSync(serverOut(cache), `${serverOut(cache)}.1`);
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT"))
+      throw error;
+  }
   const out = openSync(serverOut(cache), "w");
   const child = spawn(
     process.execPath,

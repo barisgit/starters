@@ -1,0 +1,1 @@
+{"scripts":{"setup":"bun --env-file=../../.env.local run migrate"}}

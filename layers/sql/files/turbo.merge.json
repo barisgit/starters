@@ -1,0 +1,16 @@
+{
+  "tasks": {
+    "build": {
+      "env": ["NITRO_PRESET"],
+      "outputs": [".output/**"]
+    },
+    "//#postgres:up": {
+      "cache": false,
+      "passThroughEnv": ["__PROJECT_ENV___POSTGRES_PORT", "DOCKER_*"]
+    },
+    "@__PROJECT__/db#setup": {
+      "dependsOn": ["//#postgres:up"],
+      "cache": false
+    }
+  }
+}

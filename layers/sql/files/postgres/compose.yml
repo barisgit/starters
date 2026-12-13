@@ -1,0 +1,28 @@
+# Local Postgres for development and the browser journeys. The image is
+# pinned by digest; raise it deliberately (a new major needs a dump and
+# restore of the volume). The port binds to 127.0.0.1 only and comes from
+# POSTGRES_PORT, which scripts/postgres-compose.ts sets for every command.
+
+services:
+  postgres:
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:?Run Compose through scripts/postgres-compose.ts}:5432"
+    environment:
+      # Development credentials: the port is reachable from this machine only.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: __PROJECT__
+    volumes:
+      # Postgres 18 keeps its data under a versioned directory below this one.
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --quiet --username postgres --dbname __PROJECT__"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  data:

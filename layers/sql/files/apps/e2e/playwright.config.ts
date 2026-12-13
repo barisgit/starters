@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// Browser journeys start this checkout's stack (after `bun run setup`).
+// Never reuse :3000: it may belong to a different checkout.
+export default defineConfig({
+  testDir: "journeys",
+  // Every journey signs up its own throwaway account, so they run side by side.
+  fullyParallel: true,
+  forbidOnly: true,
+  reporter: "list",
+  timeout: 60_000,
+  // The dev server compiles modules on first request.
+  expect: { timeout: 10_000 },
+  use: {
+    ...devices["Desktop Chrome"],
+    // SITE_URL's origin: the session cookie belongs to it.
+    baseURL: "http://localhost:3000",
+    trace: "retain-on-failure",
+  },
+  webServer: {
+    command: "bun run dev",
+    cwd: "../..",
+    url: "http://localhost:3000/sign-in",
+    reuseExistingServer: false,
+    timeout: 120_000,
+    // Turbo forwards an interrupt to Vite; the default SIGKILL would leave
+    // it running.
+    gracefulShutdown: { signal: "SIGINT", timeout: 10_000 },
+  },
+});

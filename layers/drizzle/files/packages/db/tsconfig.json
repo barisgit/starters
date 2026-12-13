@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    // drizzle-orm's declarations for its other dialects do not compile under
+    // this TypeScript; the project's own code stays fully checked.
+    "skipLibCheck": true
+  },
+  "include": ["src", "scripts", "test", "drizzle.config.ts"]
+}

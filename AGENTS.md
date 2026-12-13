@@ -15,7 +15,7 @@ src/layers.ts     the registry (layer.json) and planning: requirements, conflict
 src/apply.ts      applying one layer: copy, replace, merge, guide, inserts; gaps for `add`
 src/anchors.ts    the anchor grammar and inserting above an anchor
 src/variants.ts   the combinations the check generates
-scripts/          check-templates (every combination and recipe), lock (the union bun.lock)
+scripts/          check-templates (the combinations and recipes), lock (the union bun.lock)
 test/             generator unit tests; anchors.test.ts holds the byte-exact insert cases
 layers/<name>/    files/, GUIDE.md, APPLY.md, layer.json
 layers/turbo/bun.lock  the lockfile for every supported layer
@@ -24,7 +24,7 @@ layers/turbo/bun.lock  the lockfile for every supported layer
 ## Commands
 
 `bun run check` is the full gate and what CI runs; it takes several minutes
-because it installs and checks every combination and recipe, and needs rustup
+because it installs and checks the combinations and recipes, and needs rustup
 for the local-server layer. `bun run check:templates <layer>...` checks only
 the combinations containing every named supported layer and the named
 recipes.
@@ -46,7 +46,9 @@ combination with `--frozen-lockfile` and fails if it resolved a package the
 lockfile lacks. Recipes are not in the lockfile: `add` leaves the install to
 the project. Generated sources that need a running Convex deployment
 (`convex/_generated`, `routeTree.gen.ts`) are refreshed by running `bun run
-setup` and a build in the generated copy and copying them back. The local
+setup` and a build in the generated copy and copying them back; the sql
+layer's `routeTree.gen.ts` needs only the build, and drizzle's
+`packages/db/drizzle/` comes from `bun run generate` there. The local
 server's `packages/native/index.js`, `index.d.ts` and `Cargo.lock` come from
 `bun run setup` in a generated copy the same way (map the project name back
 to `__PROJECT__`); `bun run lock` does not refresh `Cargo.lock`. Its Cargo
@@ -89,6 +91,9 @@ packages (`devices`, `native`) carry no project token: one would reorder
   `test/conformance/<layer>-conformance.test.ts`.
 - Pin exact versions. Upgrade shared versions across layers together, then
   relock.
+- Files convex and sql both carry stay byte-identical
+  (`test/shared-files.test.ts`); change both, or drop a file that must differ
+  from that list.
 
 ## Repository rules
 

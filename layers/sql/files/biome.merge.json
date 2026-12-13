@@ -1,0 +1,17 @@
+{
+  "files": {
+    "includes": ["!!**/routeTree.gen.ts"]
+  },
+  "overrides": [
+    {
+      "includes": ["packages/api/src/log.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
+}

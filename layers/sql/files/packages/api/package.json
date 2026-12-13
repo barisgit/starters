@@ -1,0 +1,27 @@
+{
+  "name": "@__PROJECT__/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@__PROJECT__/contract": "workspace:*",
+    "@__PROJECT__/db": "workspace:*",
+    "@__PROJECT__/domain": "workspace:*",
+    "@orpc/server": "1.17.2",
+    "@tanstack/react-start": "1.168.60",
+    "better-auth": "1.6.33",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@orpc/client": "1.17.2",
+    "@types/bun": "1.4.4",
+    "@types/node": "26.6.4"
+  }
+}

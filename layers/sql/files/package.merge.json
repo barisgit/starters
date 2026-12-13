@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "setup": "bun install && turbo run setup",
+    "postgres:up": "bun scripts/postgres-up.ts",
+    "postgres:down": "bun scripts/postgres-compose.ts down",
+    "postgres:logs": "bun scripts/postgres-compose.ts logs -f postgres",
+    "test:e2e": "bun run --cwd apps/e2e test:e2e"
+  },
+  "devDependencies": {
+    "@opentelemetry/api": "1.10.0"
+  }
+}

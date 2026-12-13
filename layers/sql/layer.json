@@ -1,0 +1,111 @@
+{
+  "name": "sql",
+  "tier": "supported",
+  "provides": [
+    "backend",
+    "sql",
+    "auth"
+  ],
+  "requires": [
+    "root",
+    "web",
+    "orm"
+  ],
+  "anchors": [],
+  "inserts": [
+    {
+      "file": "README.md",
+      "at": "readme",
+      "text": [
+        "## Run the web app",
+        "",
+        "A web app on TanStack Start with an oRPC API on Postgres, and email and",
+        "password sign-in through Better Auth.",
+        "",
+        "Needs Bun (the version in package.json `packageManager`) and Docker for the",
+        "local Postgres.",
+        "",
+        "```sh",
+        "bun run setup   # once per checkout; safe to rerun",
+        "bun run dev     # http://localhost:3000",
+        "```",
+        "",
+        "`bun run setup` starts this checkout's Postgres container, writes",
+        "`.env.local` (the database URL and a generated `BETTER_AUTH_SECRET`) and",
+        "applies the migrations. Worktrees get their own container, volume and port;",
+        "`__PROJECT_ENV___POSTGRES_PORT` overrides the port. The container restarts",
+        "with Docker; `bun run postgres:up` starts it again, `bun run postgres:down`",
+        "stops it and keeps the data (`--volumes` deletes it).",
+        "",
+        "Create an account on the sign-in page, then add items. The browser journey",
+        "(`bun run test:e2e`) does the same with axe accessibility checks, including a",
+        "failed row action and retry. It starts its own web server: stop any app on",
+        ":3000 first, even this checkout's `bun run dev`, so it cannot test another",
+        "checkout.",
+        "",
+        "### Deploy",
+        "",
+        "`bun run build` packages the web app and its API as a Node server in",
+        "`apps/web/.output` (`node apps/web/.output/server/index.mjs`); set",
+        "`NITRO_PRESET` for another host. The server needs `DATABASE_URL`,",
+        "`SITE_URL` (its public origin) and `BETTER_AUTH_SECRET`",
+        "(`openssl rand -base64 32`). Run it behind a proxy that sets",
+        "`X-Forwarded-For`: Better Auth rate-limits by client IP, and without it",
+        "all users share one bucket. Apply the migrations before each release with",
+        "`DATABASE_URL=... bun run --cwd packages/db migrate`. Email verification is",
+        "off because no mail sender is configured; add one and turn on",
+        "`requireEmailVerification` in `packages/api/src/auth.ts` before real users",
+        "sign up.",
+        ""
+      ]
+    },
+    {
+      "file": "CONTEXT.md",
+      "at": "context",
+      "text": [
+        "- **User**: a person with a Better Auth account; the API knows them by the",
+        "  session's user id (`userId`).",
+        "- **Item**: the sample record of the canonical path: a title and a status,",
+        "  owned by one User. Replace it with the product's first real record.",
+        "- **Item status**: `open` or `done`, from the registry in",
+        "  `packages/domain/src/items.ts`."
+      ]
+    },
+    {
+      "file": ".gitignore",
+      "at": "gitignore",
+      "text": [
+        ".output/",
+        ".vinxi/",
+        ".tanstack/",
+        "playwright-report/",
+        "test-results/"
+      ]
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "at": "ci-jobs",
+      "text": [
+        "# The canonical journey against a real local Postgres in Docker. The web",
+        "# build regenerates the route tree, which is committed, so a diff fails.",
+        "e2e:",
+        "  runs-on: ubuntu-24.04",
+        "  timeout-minutes: 20",
+        "  steps:",
+        "    - uses: actions/checkout@v4",
+        "    - uses: oven-sh/setup-bun@v2",
+        "      with:",
+        "        bun-version-file: package.json",
+        "    - run: bun install --frozen-lockfile",
+        "    - run: bun run postgres:up",
+        "    - run: bun run --cwd packages/db setup",
+        "    - run: bunx playwright install --with-deps chromium",
+        "      working-directory: apps/e2e",
+        "    - run: bun run build",
+        "    - run: git diff --exit-code -- apps/web/src/routeTree.gen.ts",
+        "    - run: bun run test:e2e",
+        ""
+      ]
+    }
+  ]
+}

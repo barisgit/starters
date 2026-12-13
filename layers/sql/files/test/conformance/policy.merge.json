@@ -1,0 +1,17 @@
+{
+  "imports": {
+    "apps/web": [
+      "packages/api",
+      "packages/contract",
+      "packages/domain",
+      "packages/ui"
+    ],
+    "apps/e2e": [],
+    "packages/api": ["packages/contract", "packages/db", "packages/domain"],
+    "packages/contract": ["packages/domain"],
+    "packages/domain": []
+  },
+  "surfaces": {
+    "packages/api": ["server"]
+  }
+}
