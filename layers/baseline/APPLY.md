@@ -32,6 +32,6 @@ project lacks and prints the rest; do these steps for what it reports.
    `unlisted_workspace` violation.
 4. The root layer must define `check`, `typecheck` and `test` (the hook and CI
    call them). Apply `turbo`, or add them by hand.
-5. `bun install` (sets the git hook), then `bun run check`; fix the lint and
+5. `bun install` (sets the git hook), `bun run fix` (formats and sorts imports in what you copied or merged), then `bun run check`; fix the lint and
    type findings in the existing code or, for rules the project cannot meet
    yet, report them instead of loosening `biome.json`.

@@ -20,7 +20,7 @@ apps/web/src/shell/
   locale-cookie.ts                   readLocale, saveLocale server functions
   locale.tsx                         LocaleProvider, useLocale
   LocaleMenu.tsx                     the header's language menu
-apps/web/src/...                   the base screens, translated (see APPLY.md)
+apps/web/src/...                   the base screens, translated; they replace the convex layer's
 apps/e2e/journeys/locale.spec.ts   switches to Slovenian and keeps it
 ```
 

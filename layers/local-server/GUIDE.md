@@ -152,10 +152,10 @@ Delete `apps/server`, `packages/{contract,core,runtime,native}`, `crates/`,
 `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`,
 `clippy.toml`, `bunfig.toml`, `scripts/headers.ts` and
 `test/conformance/local-server-conformance.test.ts`. The `cli` layer needs this
-one: remove it first. Undo the merges: the layer's scripts (`setup`, `dev`,
+one: remove it first. Undo the merges: the layer's scripts (`dev`,
 `fake`, `native`, `headers`, `clippy`, `fmt-check`, `cargo-test`, and `check`
 back to root's), `@opentelemetry/api` and `bun-plugin-tailwind` devDependencies,
-the `turbo.json` Rust tasks and `globalPassThroughEnv`, the `biome.json`
+the `turbo.json` Rust tasks, `@__PROJECT__/native#setup` and `globalPassThroughEnv`, the `biome.json`
 `files.includes` exclusions, the policy entries for the removed workspaces.
 Remove the inserts: README sections "Run the local server" and "Devices",
 CONTEXT.md terms (Server, Device, Action, Run, Holder, Run log, Server log,

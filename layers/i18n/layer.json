@@ -9,6 +9,16 @@
     "web"
   ],
   "anchors": [],
+  "replaces": [
+    "apps/web/src/auth/SignInPage.tsx",
+    "apps/web/src/items/ItemsPage.tsx",
+    "apps/web/src/routes/__root.tsx",
+    "apps/web/src/shell/Account.tsx",
+    "apps/web/src/shell/AppShell.tsx",
+    "apps/web/src/shell/ErrorPage.tsx",
+    "apps/web/src/shell/NotFoundPage.tsx",
+    "apps/web/src/shell/errors.ts"
+  ],
   "inserts": [
     {
       "file": "README.md",

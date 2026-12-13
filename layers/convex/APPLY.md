@@ -10,18 +10,17 @@ cannot join a project with another `backend` layer such as `local-server`.
 
 1. Copy the files the project lacks: `apps/web/`, `apps/e2e/`,
    `packages/backend/` (including `convex/_generated/` and `.gitignore`),
-   `packages/domain/`, `bunfig.toml` and
+   `packages/domain/` and
    `test/conformance/convex-conformance.test.ts`. For a file the project
    already has, keep the project's and carry over what the layer's version
-   adds: `bunfig.toml` needs `[install] linker = "hoisted"`; an existing
-   `apps/web` needs the auth wiring in `src/routes/__root.tsx`,
+   adds: an existing `apps/web` needs the auth wiring in `src/routes/__root.tsx`,
    `src/router.tsx` and `src/routes/api/auth/$.ts`.
 2. Copy `GUIDE.md` to `docs/layers/convex.md`.
 3. Apply the JSON merges (objects merge by key, arrays gain the values they
    lack, other values are replaced):
-   - `package.merge.json` into `package.json`: scripts `setup`,
-     `build:vercel`, `test:e2e`. If `setup` exists, chain the backend and e2e
-     setup into it instead of replacing it.
+   - `package.merge.json` into `package.json`: scripts `setup`
+     (`bun install && turbo run setup`, which runs the backend's and e2e's
+     `setup` scripts), `build:vercel`, `test:e2e`.
    - `biome.merge.json` into `biome.json`: ignore the generated files, allow
      console in `packages/backend`.
    - `turbo.merge.json` into `turbo.json`: the `build` task's `transit`
@@ -44,5 +43,5 @@ cannot join a project with another `backend` layer such as `local-server`.
    workspaces; if `apps/web/package.json` already existed, add the layer's
    dependencies to it at the same exact versions.
 7. Run `bun install`, then `bun run setup` (creates the local deployment and
-   regenerates `convex/_generated/`), then `bun run check`. Run `bun run
+   regenerates `convex/_generated/`), `bun run fix` (formats and sorts imports in what you copied or merged), then `bun run check`. Run `bun run
    test:e2e` with nothing on :3000 to check the journey.

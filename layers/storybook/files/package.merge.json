@@ -1,5 +1,6 @@
 {
   "scripts": {
+    "setup": "bun install && turbo run setup",
     "storybook": "bun run --cwd apps/storybook storybook",
     "test:stories": "turbo run test:stories"
   }

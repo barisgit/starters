@@ -1,18 +1,16 @@
 import { expect, test } from "bun:test";
 import { chmod, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { applyLayer } from "../src/apply";
-import { build, newProject, tempDir } from "./helpers";
+import { addLayer, createProject } from "../src/commands";
+import { tempDir } from "./helpers";
 
 /** A convex project with the convex-selfhost recipe added. */
 async function selfhostProject(): Promise<string> {
-  const { project, registry } = await build(["convex"]);
-  const recipe = registry.get("convex-selfhost");
-  if (recipe === undefined) throw new Error("no convex-selfhost layer");
-  const adding = newProject(project.root, "report");
-  await applyLayer(adding, recipe);
-  expect(adding.gaps).toEqual([]);
-  return project.root;
+  const target = join(await tempDir(), "app");
+  await createProject({ target, name: "demo-app", layers: ["convex"] });
+  const { gaps } = await addLayer({ root: target, layer: "convex-selfhost" });
+  expect(gaps).toEqual([]);
+  return target;
 }
 
 // Exercise the emitted commands, not a second implementation of their identity.
@@ -71,4 +69,4 @@ test("selfhost commands isolate checkouts and refresh the admin key after reset"
     }
     expect(new Set(identities).size).toBe(2);
   }
-});
+}, 30_000);

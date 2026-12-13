@@ -143,6 +143,23 @@ describe("the layers in this repository", async () => {
       expect(await Bun.file(join(entry.dir, "APPLY.md")).exists()).toBe(true);
     },
   );
+
+  test.each(layers.map((entry) => [entry.name, entry] as const))(
+    "%s replaces only files it has and a layer it requires writes",
+    async (_name, entry) => {
+      const required = plan(registry, {
+        requested: [entry.name],
+        recipes: true,
+      }).layers.filter((other) => other !== entry);
+      for (const path of entry.replaces) {
+        const has = (owner: Layer) =>
+          Bun.file(join(owner.dir, "files", path)).exists();
+        expect(await has(entry)).toBe(true);
+        const writers = await Promise.all(required.map(has));
+        expect(writers.includes(true), path).toBe(true);
+      }
+    },
+  );
 });
 
 /** Each `name@version` a manifest pins, workspace links left out. */

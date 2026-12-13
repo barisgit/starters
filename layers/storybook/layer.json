@@ -17,8 +17,7 @@
         "",
         "`bun run storybook` serves the UI kit's stories on http://localhost:6006.",
         "`bun run check` builds them; `bun run test:stories` renders each one in",
-        "light and dark with axe; it needs Chromium (`bunx playwright-core install",
-        "chromium` in `apps/storybook`).",
+        "light and dark with axe, in the Chromium `bun run setup` installs.",
         ""
       ]
     },

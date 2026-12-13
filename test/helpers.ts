@@ -48,7 +48,7 @@ export function newProject(
     root,
     name: "demo-app",
     clash,
-    reformat: new Set(),
+    written: new Set(),
     gaps: [],
   };
 }

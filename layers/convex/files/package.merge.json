@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "setup": "bun install && bun run --cwd packages/backend setup && bun run --cwd apps/e2e setup",
+    "setup": "bun install && turbo run setup",
     "build:vercel": "cd packages/backend && bunx convex deploy --cmd 'bun run --cwd ../../apps/web build' --cmd-url-env-var-name CONVEX_URL",
     "test:e2e": "bun run --cwd apps/e2e test:e2e"
   }

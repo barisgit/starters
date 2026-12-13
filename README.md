@@ -37,14 +37,18 @@ projects with the local server, need rustup; its toolchain is pinned by
 gives baseline, turbo, web, local-server and cli. Two layers providing one
 capability (convex and local-server both provide `backend`) are refused.
 Recipes are added to a generated project: `add` copies the files the project
-lacks, merges JSON, fills `starters:` anchors, and reports what it could not
-do with the layer's APPLY.md steps; it never overwrites a file or a JSON value, and reports where the layer differs.
+lacks, merges JSON, fills `starters:` anchors, runs `biome check --write` on
+what it wrote, and reports what it could not do with the layer's APPLY.md
+steps. It never overwrites a JSON value. It overwrites a file only when the
+layer `replaces` it (i18n's translated screens, convex-selfhost's env reader)
+and the project's copy is still what `new` generated; a changed file is
+reported. After merging by hand, run `bun run fix` in the project.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers and every recipe on its minimal base, each generated into a temp dir with its own install and `bun run check`. CI runs this. |
+| `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers, every recipe on its minimal base and all recipes added to one base, each generated into a temp dir with its own install and `bun run check`; `add` must report nothing. CI runs this. |
 | `bun run check:templates [layer...]` | Only the generated part, optionally for some layers. Writes `.scratch/check-templates.json`; a failing project's directory is kept and printed. |
 | `bun run lock` | Refreshes `layers/turbo/bun.lock`, which covers every supported layer, after a layer's manifests change. |
 | `bun run fix` | Formats and applies safe lint fixes. |

@@ -6,6 +6,7 @@
 // set their variables with `bunx convex env set`.
 
 import { fileURLToPath } from "node:url";
+import { deploymentConfigured, pushedByDev } from "./deployment";
 
 const backendDir = fileURLToPath(new URL("../", import.meta.url));
 const envLocalPath = `${backendDir}.env.local`;
@@ -51,20 +52,12 @@ function randomSecret(): string {
   );
 }
 
-/** Whether .env.local names a deployment: the CLI's local one or a self-hosted one. */
-async function deploymentConfigured(): Promise<boolean> {
-  return (
-    (await envLocalValue("CONVEX_DEPLOYMENT")) !== undefined ||
-    (await envLocalValue("CONVEX_SELF_HOSTED_URL")) !== undefined
-  );
-}
-
 // 1. The deployment. The first `convex dev --once` writes .env.local; its push
 // is expected to fail because the variables below are not set yet.
-if (!(await deploymentConfigured())) {
+if (!(await deploymentConfigured(envLocalValue))) {
   console.log("Creating the local Convex deployment...");
   const created = await convex(["dev", "--once"]);
-  if (!(await deploymentConfigured()))
+  if (!(await deploymentConfigured(envLocalValue)))
     fail(
       "create the local Convex deployment",
       created.stderr || created.stdout,
@@ -88,20 +81,10 @@ for (const [name, value] of Object.entries(defaults)) {
   console.log(`Set ${name} on the deployment.`);
 }
 
-// 3. One push, which also regenerates convex/_generated. A running
-// `bun run dev` holds the CLI's local deployment (it answers only while that
-// runs) and pushes every change itself; a self-hosted backend always answers
-// and takes a push at any time.
+// 3. One push, which also regenerates convex/_generated, unless a running
+// `bun run dev` pushes every change itself.
 const url = await envLocalValue("CONVEX_URL");
-const selfHosted =
-  (await envLocalValue("CONVEX_SELF_HOSTED_URL")) !== undefined;
-const devRunning =
-  !selfHosted &&
-  url !== undefined &&
-  (await fetch(`${url}/version`, { signal: AbortSignal.timeout(2000) })
-    .then((response) => response.ok)
-    .catch(() => false));
-if (devRunning)
+if (await pushedByDev(envLocalValue))
   console.log("Convex dev is running and pushes functions itself.");
 else {
   const pushed = await convex(["dev", "--once"], "inherit");
