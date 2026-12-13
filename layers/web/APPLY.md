@@ -1,5 +1,9 @@
 # Apply the Base UI kit by hand
 
+On a moon project, apply `layers/moon-bun/APPLY.md` first: it makes
+`apps/*` and `packages/*` moon projects with Bun tasks. Turbo projects have
+that already.
+
 1. Copy `layers/web/files/packages/ui` to `packages/ui` (replace `__PROJECT__`
    with the project name). If the project already has a `packages/ui`, keep it
    and move its screens onto the kit's components one at a time instead.

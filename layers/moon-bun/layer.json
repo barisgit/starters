@@ -55,6 +55,15 @@
       ]
     },
     {
+      "file": "AGENTS.md",
+      "at": "check",
+      "text": [
+        "- Under moon the TypeScript is checked too: `:check` runs each Bun",
+        "  workspace's lint, typecheck, conformance, test and build scripts, and the",
+        "  hook adds the root's `:lint` and `:typecheck`."
+      ]
+    },
+    {
       "file": "README.md",
       "at": "checks",
       "text": [

@@ -267,3 +267,18 @@ test("every package has one version across the layers", async () => {
     split.map(([name, versions]) => `${name}: ${[...versions].join(", ")}`),
   ).toEqual([]);
 });
+
+test("a recipe built on turbo is refused on a moon project", async () => {
+  const registry = await loadRegistry(defaultLayersRoot);
+  const moonWeb = plan(registry, {
+    requested: ["moon", "web"],
+    recipes: false,
+  }).layers;
+  expect(() =>
+    plan(registry, {
+      present: names(moonWeb),
+      requested: ["storybook"],
+      recipes: true,
+    }),
+  ).toThrow('moon and turbo both provide "root"');
+});

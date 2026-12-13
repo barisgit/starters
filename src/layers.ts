@@ -167,32 +167,33 @@ function clashes(layer: Layer, chosen: ReadonlyMap<string, Layer>): boolean {
   );
 }
 
+/** The supported layers and parts providing `capability`. */
+function providers(registry: Registry, capability: string): Layer[] {
+  return [...registry.values()].filter(
+    (candidate) =>
+      candidate.tier !== "recipe" && candidate.provides.includes(capability),
+  );
+}
+
 /**
  * The supported layer or part providing `capability`, which `needer`
- * requires. Of several, the one that clashes with no chosen layer, so the
- * root decides (turbo and the moon-bun part both provide Bun workspaces);
- * undefined while that is undecided and the root is not chosen yet.
+ * requires. Of several, the one that clashes with no chosen layer (turbo
+ * and the moon-bun part both provide Bun workspaces; the root decides).
  */
 function provider(
   registry: Registry,
   needer: string,
   capability: string,
-  chosen?: ReadonlyMap<string, Layer>,
-): Layer | undefined {
-  const candidates = [...registry.values()].filter(
-    (candidate) =>
-      candidate.tier !== "recipe" && candidate.provides.includes(capability),
-  );
-  const fitting = candidates.filter(
-    (candidate) => chosen === undefined || !clashes(candidate, chosen),
-  );
+  chosen: ReadonlyMap<string, Layer> = new Map(),
+): Layer {
+  const candidates = providers(registry, capability);
+  const fitting = candidates.filter((candidate) => !clashes(candidate, chosen));
   const [only, ...others] = fitting.length > 0 ? fitting : candidates;
   if (only === undefined)
     throw new Error(
       `${needer} requires "${capability}", which no supported layer or part provides.`,
     );
   if (others.length === 0) return only;
-  if (chosen !== undefined && !hasRoot(chosen)) return undefined;
   throw new Error(
     `${needer} requires "${capability}": choose one of ${[only, ...others].map((candidate) => candidate.name).join(", ")}.`,
   );
@@ -206,8 +207,8 @@ function hasRoot(chosen: ReadonlyMap<string, Layer>): boolean {
 
 /**
  * Adds the providers of every missing requirement, transitively, except the
- * root, which `plan` picks once every other requirement is known, and a
- * requirement the root decides, filled once it is chosen.
+ * root, which `plan` picks once every other requirement is known, and,
+ * until the root is chosen, a requirement several layers provide.
  */
 function fill(registry: Registry, chosen: Map<string, Layer>): void {
   const pending = [...chosen.values()];
@@ -218,8 +219,9 @@ function fill(registry: Registry, chosen: Map<string, Layer>): void {
         candidate.provides.includes(capability),
       );
       if (provided) continue;
+      if (!hasRoot(chosen) && providers(registry, capability).length > 1)
+        continue;
       const added = provider(registry, layer.name, capability, chosen);
-      if (added === undefined) continue;
       chosen.set(added.name, added);
       pending.push(added);
     }
@@ -229,9 +231,7 @@ function fill(registry: Registry, chosen: Map<string, Layer>): void {
 function rootOf(registry: Registry): Layer {
   const fallback = registry.get(defaultRoot);
   if (fallback?.provides.includes(rootCapability)) return fallback;
-  const root = provider(registry, "every project", rootCapability);
-  if (root === undefined) throw new Error("every project requires a root.");
-  return root;
+  return provider(registry, "every project", rootCapability);
 }
 
 /** A part is asked for only with a layer that requires it, never alone. */

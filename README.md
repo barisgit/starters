@@ -46,7 +46,7 @@ need Docker for their local Postgres; `bun run check` does not.
 | `rust-cli` | supported | cli | moon, library | clap CLI over the library: JSON envelope with typed diagnostics, fixed exit codes, layered config, integration tests. |
 | `rust-service` | supported | cli, backend | moon, library, web | One binary: `run` is the daemon (axum API with OpenAPI, SQLite, systemd notify), the other commands its clients over a unix socket; a page on the UI kit with a client generated from `openapi.json`. |
 | `i18n` | recipe | i18n | convex, web | English and Slovenian copy (i18next), typed keys, language menu. |
-| `storybook` | recipe | storybook | web | Storybook with a story per kit component, rendered with axe. |
+| `storybook` | recipe | storybook | turbo, web | Storybook with a story per kit component, rendered with axe. |
 | `convex-selfhost` | recipe | convex-selfhost | convex | Docker Compose self-hosted Convex backend and dashboard. |
 
 `new` takes supported layers and fills what they require, so `--layers cli`

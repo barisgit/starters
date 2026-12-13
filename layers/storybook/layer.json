@@ -5,6 +5,7 @@
     "storybook"
   ],
   "requires": [
+    "turbo",
     "web"
   ],
   "anchors": [],
