@@ -1,8 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The dev server, or with E2E_SERVER=built the server `bun run build` wrote,
-// which is what deploys, with the same .env.local. Bun runs it, as it runs
-// every script here (`bunx --bun` makes `node` Bun too); deployed, Node does.
+// The dev server, or with E2E_SERVER=built the Bun server `bun run build`
+// wrote, which is what deploys, with the same .env.local.
 const commands = {
   dev: "bun run dev",
   built: "bun --env-file=.env.local apps/web/.output/server/index.mjs",

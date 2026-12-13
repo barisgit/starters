@@ -18,11 +18,11 @@ export default defineConfig(({ command }) => ({
   plugins: [
     tailwindcss(),
     tanstackStart(),
-    // Nitro packages the server for its host: a Node server in .output by
-    // default, or the preset NITRO_PRESET names. The compatibility date is
-    // pinned to keep builds reproducible; raise it deliberately when
-    // upgrading Nitro.
-    nitro({ compatibilityDate: "2026-10-11" }),
+    // Nitro packages the server for its host: a Bun server in .output
+    // (`bun .output/server/index.mjs`), or the preset NITRO_PRESET names or
+    // Nitro detects on a hosting provider. The compatibility date is pinned
+    // to keep builds reproducible; raise it deliberately when upgrading Nitro.
+    nitro({ compatibilityDate: "2026-10-11", defaultPreset: "bun" }),
     viteReact(),
   ],
 }));

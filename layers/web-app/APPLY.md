@@ -5,7 +5,8 @@ first; it is never added alone. Paths are relative to `layers/web-app/files`
 and the project root; replace `__PROJECT__` with the project's package name.
 
 1. Copy the files the project lacks: `apps/web/` (the shell, sign-in, routes,
-   `styles.css`, `tsconfig.json`), `apps/e2e/`, `packages/domain/` and
+   `server.ts`, which needs `h3` in `apps/web/package.json`, `styles.css`,
+   `tsconfig.json`), `apps/e2e/`, `packages/domain/` and
    `test/conformance/web-app-conformance.test.ts`. For a file the project
    already has, keep the project's and carry over what the layer's version
    adds.

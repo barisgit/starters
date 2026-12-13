@@ -53,10 +53,10 @@ export default defineConfig(({ command }) => ({
     tailwindcss(),
     tanstackStart(),
     // Nitro packages the server for its host: the Vercel preset when Vercel
-    // builds (VERCEL=1) or NITRO_PRESET=vercel, else a Node server in
-    // .output. The compatibility date is pinned to keep builds reproducible;
-    // raise it deliberately when upgrading Nitro.
-    nitro({ compatibilityDate: "2026-10-11" }),
+    // builds (VERCEL=1) or NITRO_PRESET=vercel, else a Bun server in .output
+    // (`bun .output/server/index.mjs`). The compatibility date is pinned to
+    // keep builds reproducible; raise it deliberately when upgrading Nitro.
+    nitro({ compatibilityDate: "2026-10-11", defaultPreset: "bun" }),
     viteReact(),
   ],
 }));

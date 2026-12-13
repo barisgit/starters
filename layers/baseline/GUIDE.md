@@ -67,7 +67,9 @@ hook and CI call them by name.
 - The hook is installed by `bun install` (`prepare` sets `core.hooksPath`);
   `--no-verify` skips what CI will fail anyway. It runs `typecheck` and `test`
   through the task runner's cache, so unchanged workspaces cost nothing.
-- CI has one `check` job that runs the same `bun run check` as a developer.
+- CI has one `check` job that runs the same `bun run check` as a developer,
+  once per change: on pull requests and on pushes to `main`. A push to a
+  branch with an open pull request would otherwise run it twice.
   Other layers add toolchain steps at `ci-setup` and extra jobs at `ci-jobs`;
   do not fork the job into a second pipeline that drifts from `check`.
 

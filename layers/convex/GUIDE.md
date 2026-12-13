@@ -118,6 +118,10 @@ generated files.
   does not list (Base UI's `use-sync-external-store`) loads a second React
   and every signed-in render fails with "Invalid hook call". The e2e job
   runs the journeys on the built server to catch that.
+- `bun run build` writes a Bun server (Nitro's `bun` preset, run with
+  `bun apps/web/.output/server/index.mjs`), which the e2e job runs. A Vercel
+  build uses Nitro's Vercel preset on Node: Vercel's Bun runtime is still
+  Beta, which Vercel does not recommend for production.
 
 ## Playwright
 
