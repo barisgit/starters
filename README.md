@@ -48,12 +48,12 @@ need Docker for their local Postgres; `bun run check` does not.
 
 `new` takes supported layers and fills what they require, so `--layers cli`
 gives baseline, turbo, web, local-server and cli (with the typescript and
-rust parts), `--layers rust-cli` gives baseline, moon, rust-lib and rust-cli,
-and `--layers sql` brings the `web-app` part. A part is never asked for by
-name. The root is turbo unless a layer requires moon. Two layers providing
-one capability are refused: convex, local-server and sql all provide
-`backend`; `cli` and `rust-cli` both provide `cli`; a turbo layer and a moon
-layer both bring a `root`.
+rust parts), `--layers rust-cli` gives baseline, moon, rust-lib and
+rust-cli (with the rust part), and `--layers sql` brings the `web-app`
+part. A part is never asked for by name. The root is turbo unless a layer
+requires moon. Two layers providing one capability are refused: convex,
+local-server and sql all provide `backend`; `cli` and `rust-cli` both
+provide `cli`; a turbo layer and a moon layer both bring a `root`.
 Recipes are added to a generated project: `add` copies the files the project
 lacks, merges JSON, fills `starters:` anchors, runs `biome check --write` on
 what it wrote, and reports what it could not do with the layer's APPLY.md

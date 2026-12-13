@@ -15,7 +15,7 @@ moon.yml                    the root project's tasks: fmt, clippy, test, quality
 Cargo.toml                  workspace: members crates/*, pinned dependencies, lints
 Cargo.lock                  committed; every cargo task runs with --locked
 clippy.toml                 limits beside the pedantic group
-.cargo/config.toml          the `cargo xtask` alias
+.cargo/config.toml          the `cargo xtask` alias, also `--locked`
 crates/xtask/               repository checks written in Rust: `cargo xtask quality`
 quality-baseline.tsv        accepted limit debt, which may only shrink
 .github/workflows/ci.yml    job `check`: proto and moon, the toolchain, `moon run :check`
@@ -32,7 +32,7 @@ crates), `ci-setup` and `ci-jobs` in `ci.yml`.
 | `moon run :check` | Every project's `check`: here fmt, clippy, tests and quality. The gate CI runs. |
 | `moon run root:test` | One task; moon runs it only when its inputs changed since the last pass. |
 | `moon run :fix` | `cargo fmt --all`. |
-| `cargo xtask quality` | File lengths and limit debt against `quality-baseline.tsv`. |
+| `cargo xtask quality` | File lengths and limit debt against `quality-baseline.tsv`; every crate takes the workspace lints. |
 
 ## Rules
 
@@ -48,7 +48,8 @@ crates), `ci-setup` and `ci-jobs` in `ci.yml`.
   `too_many_arguments`, `excessive_nesting`, thresholds in `clippy.toml`),
   `unsafe_code` forbidden, print macros, `dbg!`, `unwrap()` and
   `process::exit` flagged. They are warnings while you work; the gate denies
-  them (`-D warnings`). Every crate opts in with `[lints] workspace = true`.
+  them (`-D warnings`). Every crate opts in with `[lints] workspace = true`;
+  `cargo xtask quality` fails a `crates/*/Cargo.toml` without it.
 - Silence a lint only where it is wrong, with `#[expect(clippy::<lint>,
   reason = "...")]`: `allow_attributes` flags `#[allow]`, and an `expect` that
   stops firing fails, so stale exceptions do not pile up. A limit lint's
@@ -67,12 +68,14 @@ crates), `ci-setup` and `ci-jobs` in `ci.yml`.
 
 `cargo xtask quality` holds what clippy cannot: no `.rs` file Git tracks or
 would add (untracked, not ignored) over 600 lines (1000 for tests), and no
-more limit-lint `expect`s than recorded.
+more limit-lint `expect`s than recorded, and no crate in `crates/*` whose
+`Cargo.toml` lacks `[lints] workspace = true`.
 `quality-baseline.tsv` starts empty of debt. To accept a long file or an
 `expect(clippy::too_many_lines)` for now, add its line there; when the code
 shrinks, the check fails until the line is lowered or removed, so the debt
-only goes down. Each module of `crates/xtask/src/` (git listing, source
-measuring, baseline parsing) has its unit tests beside it.
+only goes down. The modules of `crates/xtask/src/` that decide (source
+measuring, manifest reading, baseline parsing, the assessment) have their
+unit tests beside them.
 
 ## Mistakes to avoid
 

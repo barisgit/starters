@@ -1,5 +1,5 @@
-//! The Rust files git knows: tracked, staged or new, never ignored, so
-//! `target/` and anything else in `.gitignore` stays out.
+//! The files git knows: tracked, staged or new, never ignored, so `target/`
+//! and anything else in `.gitignore` stays out.
 
 use std::fmt;
 use std::io;
@@ -23,8 +23,9 @@ impl fmt::Display for GitError {
 
 impl std::error::Error for GitError {}
 
-/// Paths relative to `root`, sorted.
-pub fn rust_files(root: &Path) -> Result<Vec<String>, GitError> {
+/// Paths relative to `root` matching `pattern`, sorted. A `*` in the pattern
+/// also matches `/`, as in any git pathspec.
+pub fn files(root: &Path, pattern: &str) -> Result<Vec<String>, GitError> {
     let output = Command::new("git")
         .args([
             "ls-files",
@@ -33,7 +34,7 @@ pub fn rust_files(root: &Path) -> Result<Vec<String>, GitError> {
             "--others",
             "--exclude-standard",
             "--",
-            "*.rs",
+            pattern,
         ])
         .current_dir(root)
         .output()

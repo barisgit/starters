@@ -16,8 +16,9 @@ pub enum Status {
 }
 
 impl Status {
-    /// Every status, in display order. A new variant goes here and in
-    /// [`Status::as_str`]; the tests check both against serde.
+    /// Every status, in display order. A new variant does not compile until
+    /// [`Status::as_str`] and the tests' chain name it; the chain then fails
+    /// until it is here too, and the tests check the names against serde.
     pub const ALL: [Self; 2] = [Self::Open, Self::Done];
 
     /// The status's name in text, JSON and on the command line.
@@ -79,6 +80,22 @@ impl FromStr for Status {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The status after `status` in [`Status::ALL`]. No `_ =>`: a new variant
+    /// does not compile here until it joins this chain, which must match ALL.
+    fn after(status: Status) -> Option<Status> {
+        match status {
+            Status::Open => Some(Status::Done),
+            Status::Done => None,
+        }
+    }
+
+    #[test]
+    fn all_lists_every_status() {
+        let chain: Vec<Status> =
+            core::iter::successors(Some(Status::ALL[0]), |&status| after(status)).collect();
+        assert_eq!(chain, Status::ALL);
+    }
 
     #[test]
     fn names_parse_back_and_match_serde() {

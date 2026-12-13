@@ -40,9 +40,10 @@ crates/core/tests/snapshots/           committed snapshots
   one constructor that checks them, also on deserialization
   (`#[serde(try_from = "String")]`). Code holding a `Title` never rechecks.
 - A closed set is an enum with `ALL` and `as_str`; parsing, help text and
-  error messages come from those, so a new variant is added in one place.
-  Match it exhaustively (see `Items::summary`): a new variant then fails to
-  compile wherever it matters.
+  error messages come from those, never from another list. Match it
+  exhaustively (see `Items::summary`): a new variant then fails to compile
+  wherever it matters, including the test beside `ALL` (an exhaustive
+  chain of every variant), which then fails until `ALL` lists it.
 - `Items` is the only code that changes items; its fields are private, so
   its invariants (ids unique, issued in order, never reused) hold for every
   caller. Stored data is checked when loaded (`InvalidItems`).

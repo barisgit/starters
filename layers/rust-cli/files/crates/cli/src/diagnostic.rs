@@ -20,7 +20,9 @@ pub enum Code {
 }
 
 impl Code {
-    /// Every code, in the order `--help` lists them.
+    /// Every code, in the order `--help` lists them. A new code does not
+    /// compile until the tests' chain names it, which then fails until it is
+    /// here too.
     pub const ALL: [Self; 6] = [
         Self::Unchanged,
         Self::Internal,
@@ -143,6 +145,26 @@ pub fn exit_code_help() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The code after `code` in [`Code::ALL`]. No `_ =>`: a new code does not
+    /// compile here until it joins this chain, which must match ALL.
+    fn after(code: Code) -> Option<Code> {
+        match code {
+            Code::Unchanged => Some(Code::Internal),
+            Code::Internal => Some(Code::Usage),
+            Code::Usage => Some(Code::Config),
+            Code::Config => Some(Code::Store),
+            Code::Store => Some(Code::NotFound),
+            Code::NotFound => None,
+        }
+    }
+
+    #[test]
+    fn all_lists_every_code() {
+        let chain: Vec<Code> =
+            std::iter::successors(Some(Code::ALL[0]), |&code| after(code)).collect();
+        assert_eq!(chain, Code::ALL);
+    }
 
     #[test]
     fn the_exit_codes_are_fixed() {

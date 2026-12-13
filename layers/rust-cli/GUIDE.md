@@ -75,7 +75,10 @@ code and `diagnostics[].code`, never on `message`.
   process. Arguments are read only in `main.rs`.
 - IO lives here, never in core. Saves are atomic: a temp file in the same
   directory, synced, renamed over the old file. A missing items file is an
-  empty list; nothing is written until something changes.
+  empty list; nothing is written until something changes. There is no
+  lock, so one writer at a time: two commands changing the same file at
+  once both load it, and the last save wins (two `items add` can issue one
+  id). Something that writes concurrently needs a lock or a database first.
 - All output goes through `output.rs`: the workspace lints flag `print!`,
   `eprintln!`, `dbg!` and `process::exit`; `main` returns `ExitCode`.
 - Error types stay typed until the edge: each module's error converts to a

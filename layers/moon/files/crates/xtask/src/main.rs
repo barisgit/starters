@@ -2,10 +2,12 @@
 //!
 //! `quality` holds every Rust file git knows (tracked or new, not ignored) to
 //! its line limit and caps the `#[expect]` attributes that silence clippy's
-//! limit lints, against the debt recorded in `quality-baseline.tsv`.
+//! limit lints, against the debt recorded in `quality-baseline.tsv`. It also
+//! fails a crate whose `Cargo.toml` lacks `[lints] workspace = true`.
 
 mod baseline;
 mod git;
+mod manifest;
 mod quality;
 mod source;
 
@@ -14,8 +16,9 @@ use std::path::Path;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: cargo xtask quality\n\n\
-quality  .rs files within 600 lines (1000 for tests), limit-lint expects within quality-baseline.tsv\n\n\
-exit codes: 0 passed, 1 a limit or cap failed, 2 usage, 3 could not run (git, a file, the baseline)";
+quality  .rs files within 600 lines (1000 for tests), limit-lint expects within quality-baseline.tsv,\n\
+\x20        every crates/*/Cargo.toml with [lints] workspace = true\n\n\
+exit codes: 0 passed, 1 a check failed, 2 usage, 3 could not run (git, a file, the baseline)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

@@ -44,7 +44,8 @@ pub struct StatusChange<'a> {
 #[error("no item with id {0}")]
 pub struct ItemNotFound(pub ItemId);
 
-/// Every id up to `u64::MAX` has been issued.
+/// Every id below `u64::MAX` has been issued: `u64::MAX` is never issued,
+/// since the id after it would not fit.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("no item ids left")]
 pub struct IdsExhausted;
@@ -213,7 +214,7 @@ mod tests {
     }
 
     #[test]
-    fn the_last_id_is_issued_once() {
+    fn u64_max_is_never_issued() {
         let mut items = Items {
             next_id: ItemId::new(u64::MAX),
             items: Vec::new(),

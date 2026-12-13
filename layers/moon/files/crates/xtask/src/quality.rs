@@ -1,7 +1,7 @@
 //! The quality check: measure every Rust file, compare with the limits and
 //! the baseline, and report each excess and each stale cap. The baseline only
 //! shrinks: a cap above what a file needs fails until it is lowered, so paid
-//! debt cannot come back.
+//! debt cannot come back. Every crate must also take the workspace lints.
 
 use std::cmp::Ordering;
 use std::fmt;
@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use crate::baseline::{self, Baseline, BaselineError};
 use crate::git::{self, GitError};
+use crate::manifest;
 use crate::source::{self, LIMIT_LINTS};
 
 const BASELINE_FILE: &str = "quality-baseline.tsv";
@@ -56,6 +57,9 @@ pub enum Finding {
         count: usize,
         cap: usize,
     },
+    LintsNotInherited {
+        path: String,
+    },
 }
 
 impl fmt::Display for Finding {
@@ -94,6 +98,10 @@ impl fmt::Display for Finding {
                 f,
                 "{BASELINE_FILE}: limit-lint expects capped at {cap} but {count} remain; lower the cap to {count}"
             ),
+            Self::LintsNotInherited { path } => write!(
+                f,
+                "{path}: no `[lints] workspace = true`, so the workspace lints skip this crate; add it"
+            ),
         }
     }
 }
@@ -129,7 +137,7 @@ pub fn check(root: &Path) -> Result<Outcome, CheckError> {
         None => Baseline::default(),
     };
     let mut measured = Vec::new();
-    for path in git::rust_files(root).map_err(CheckError::Git)? {
+    for path in git::files(root, "*.rs").map_err(CheckError::Git)? {
         // Deleted from the working tree but not yet from the index.
         if let Some(text) = read(&root.join(&path))? {
             measured.push(Measured {
@@ -139,9 +147,20 @@ pub fn check(root: &Path) -> Result<Outcome, CheckError> {
             });
         }
     }
+    let mut findings = assess(&measured, &baseline);
+    for path in git::files(root, manifest::MEMBERS).map_err(CheckError::Git)? {
+        if !manifest::is_member(&path) {
+            continue;
+        }
+        let inherits =
+            read(&root.join(&path))?.is_none_or(|text| manifest::inherits_workspace_lints(&text));
+        if !inherits {
+            findings.push(Finding::LintsNotInherited { path });
+        }
+    }
     Ok(Outcome {
         files: measured.len(),
-        findings: assess(&measured, &baseline),
+        findings,
     })
 }
 
@@ -326,6 +345,13 @@ mod tests {
         assert_eq!(
             finding.to_string(),
             "src/a.rs: 601 lines, over the 600-line limit; split it by responsibility"
+        );
+        let lints = Finding::LintsNotInherited {
+            path: "crates/new/Cargo.toml".to_owned(),
+        };
+        assert_eq!(
+            lints.to_string(),
+            "crates/new/Cargo.toml: no `[lints] workspace = true`, so the workspace lints skip this crate; add it"
         );
         let stale = Finding::StaleExpectsCap { count: 1, cap: 2 };
         assert_eq!(

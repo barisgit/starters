@@ -336,7 +336,9 @@ export async function readRecord(root: string): Promise<ProjectRecord> {
   const file = Bun.file(join(root, recordPath));
   if (!(await file.exists()))
     throw new Error(
-      `${root} has no ${recordPath}; \`bun run add\` works on projects \`bun run new\` generated.`,
+      `${root} has no ${recordPath}; \`bun run add\` works on projects \`bun run new\` generated. ` +
+        `An older project lists its layers in package.json "starters.layers": move them to ${recordPath} ` +
+        `as {"name", "layers"}, adding "typescript" after "baseline" and, with local-server, "rust".`,
     );
   const record = parseJson(await file.text());
   const fields: { name?: unknown; layers?: unknown } = isRecord(record)

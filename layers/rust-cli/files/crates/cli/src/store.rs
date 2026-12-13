@@ -1,6 +1,10 @@
 //! The items file: JSON, loaded whole and saved whole. A save writes a
 //! temporary file beside the store and renames it over the old one, so a
 //! crash leaves the old or the new file, never half of one.
+//!
+//! There is no lock: one writer at a time. Two commands that change the same
+//! file at once each load, change and save their own copy, so the last save
+//! wins and both `items add` can issue the same id.
 
 use std::fs;
 use std::io::{self, Write};
