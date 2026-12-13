@@ -259,13 +259,35 @@ test("every package has one version across the layers", async () => {
       const name = pin.slice(0, at);
       pins.set(name, (pins.get(name) ?? new Set()).add(pin.slice(at + 1)));
     }
-  // rust-service's packages/openapi pins TypeScript 5 for openapi-typescript,
-  // which needs its compiler API; every other workspace is on 7.
-  pins.get("typescript")?.delete("5.9.3");
   const split = [...pins].filter(([, versions]) => versions.size > 1);
   expect(
     split.map(([name, versions]) => `${name}: ${[...versions].join(", ")}`),
   ).toEqual([]);
+});
+
+// TypeScript 7 only: a package that needs an older compiler, pinned or
+// pulled in by a dependency, does not ship. Bun's lockfile names each
+// resolved package `typescript@<version>`.
+test("no layer pins or locks a TypeScript older than 7", async () => {
+  const older = /^\D*[0-6]\./;
+  const found: string[] = [];
+  const manifests = new Bun.Glob("*/files/**/package{,.merge}.json");
+  for await (const path of manifests.scan({
+    cwd: defaultLayersRoot,
+    dot: true,
+  }))
+    for (const pin of pinsOf(
+      await Bun.file(join(defaultLayersRoot, path)).json(),
+    ))
+      if (pin.startsWith("typescript@") && older.test(pin.slice(11)))
+        found.push(`${path}: ${pin}`);
+  const locks = new Bun.Glob("**/bun.lock");
+  for await (const path of locks.scan({ cwd: defaultLayersRoot, dot: true }))
+    for (const [pin] of (
+      await Bun.file(join(defaultLayersRoot, path)).text()
+    ).matchAll(/"typescript@[^"]*"/g))
+      if (older.test(pin.slice(12))) found.push(`${path}: ${pin}`);
+  expect(found).toEqual([]);
 });
 
 test("a recipe built on turbo is refused on a moon project", async () => {

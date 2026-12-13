@@ -5,10 +5,11 @@ The root of a new Rust project; generate one with `bun run new <dir>
 to the same shape, from its root:
 
 1. Copy from `layers/moon/files` what the project lacks: `.prototools`,
-   `.moon/`, `moon.yml`, `clippy.toml`, `.cargo/config.toml`,
+   `.moon/`, `moon.yml`, `.cargo/config.toml`,
    `crates/xtask/`, `quality-baseline.tsv`, `.github/workflows/ci.yml`, and
-   `rust-toolchain.toml`, `rustfmt.toml` from `layers/rust/files`.
-2. Merge into the project's `Cargo.toml`: `members` covering `crates/*`, the
+   `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml` from `layers/rust/files`.
+2. Merge into the project's `Cargo.toml` the rust part's (`layers/rust/files`)
+   and this layer's `Cargo.toml` inserts: `members` covering `crates/*`, the
    `[workspace.package]` fields, `[workspace.lints]` and `[profile.release]`;
    move every crate's dependency versions into `[workspace.dependencies]`
    with exact pins and give every crate `[lints] workspace = true`.

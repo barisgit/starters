@@ -14,6 +14,7 @@ use tempfile::TempDir;
 
 const BIN: &str = env!("CARGO_BIN_EXE___PROJECT__");
 const DB_VAR: &str = "__PROJECT_ENV___DB";
+const ALLOWED_HOSTS_VAR: &str = "__PROJECT_ENV___ALLOWED_HOSTS";
 
 /// A temp directory whose database the daemon and the clients share
 /// through `__PROJECT_ENV___DB`, so both derive the socket beside it.
@@ -62,8 +63,14 @@ impl Sandbox {
 
     /// Starts `run` on a free TCP port and returns once it logged `ready`.
     fn start(&self) -> Daemon {
+        self.start_with(&[])
+    }
+
+    /// `start` with these variables set too.
+    fn start_with(&self, vars: &[(&str, &str)]) -> Daemon {
         let mut child = self
             .command(&["run", "--listen", "127.0.0.1:0"])
+            .envs(vars.iter().copied())
             .stderr(Stdio::piped())
             .spawn()
             .expect("the daemon starts");
@@ -213,13 +220,16 @@ fn items_go_through_the_daemon_on_its_socket() {
 }
 
 #[test]
-fn the_daemon_also_serves_local_hosts_on_tcp_and_stops_cleanly_on_sigterm() {
+fn the_daemon_also_serves_local_and_allowed_hosts_on_tcp_and_stops_cleanly_on_sigterm() {
     let sandbox = Sandbox::new();
-    let daemon = sandbox.start();
+    let daemon = sandbox.start_with(&[(ALLOWED_HOSTS_VAR, "nas.local")]);
     sandbox.items(&["add", "Tea"]);
     let response = http_get(&daemon.tcp, &daemon.tcp, "/api/items");
     assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
     assert!(response.contains(r#""title":"Tea""#), "{response}");
+    let port = daemon.tcp.rsplit(':').next().expect("a port");
+    let allowed = http_get(&daemon.tcp, &format!("nas.local:{port}"), "/api/items");
+    assert!(allowed.starts_with("HTTP/1.1 200 OK"), "{allowed}");
     let rebound = http_get(&daemon.tcp, "attacker.example", "/api/items");
     assert!(rebound.starts_with("HTTP/1.1 403 Forbidden"), "{rebound}");
 
@@ -301,9 +311,37 @@ fn openapi_prints_the_committed_document() {
 }
 
 #[test]
+fn a_closed_pipe_keeps_the_exit_code_and_says_nothing() {
+    let sandbox = Sandbox::new();
+    let _daemon = sandbox.start();
+    sandbox.items(&["add", "Tea"]);
+    let cases: [(&[&str], i32); 5] = [
+        (&["items", "list"], 0),
+        (&["items", "list", "--json"], 0),
+        (&["items", "remove", "9", "--json"], 4),
+        (&["openapi"], 0),
+        (&["--help"], 0),
+    ];
+    for (args, code) in cases {
+        let (reader, writer) = std::io::pipe().expect("a pipe");
+        // As `| head -0` does: the reader is gone before anything is written.
+        drop(reader);
+        let output = sandbox
+            .command(args)
+            .stdout(writer)
+            .output()
+            .expect("the binary runs");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(code), "{args:?}: {stderr}");
+        assert_eq!(stderr, "", "{args:?}");
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
 fn a_failed_write_to_stdout_fails_the_command() {
     let sandbox = Sandbox::new();
-    for args in [&["openapi"][..], &["items", "list", "--json"]] {
+    for args in [&["openapi"][..], &["items", "list", "--json"], &["--help"]] {
         let full = std::fs::File::create("/dev/full").expect("/dev/full");
         let output = sandbox
             .command(args)

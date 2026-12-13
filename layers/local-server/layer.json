@@ -13,6 +13,16 @@
   "anchors": [],
   "inserts": [
     {
+      "file": "Cargo.toml",
+      "at": "cargo-members",
+      "text": "members = [\"crates/devices\", \"packages/native\"]"
+    },
+    {
+      "file": "Cargo.toml",
+      "at": "cargo-profile",
+      "text": "lto = true"
+    },
+    {
       "file": "README.md",
       "at": "readme",
       "text": [

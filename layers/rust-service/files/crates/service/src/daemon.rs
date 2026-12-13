@@ -26,6 +26,8 @@ pub struct Settings {
     pub db: PathBuf,
     /// The UI's built files; `None` serves the API alone.
     pub web: Option<PathBuf>,
+    /// Names TCP answers to besides the local ones, without the port.
+    pub allowed_hosts: Vec<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -93,7 +95,7 @@ async fn serve(app: Router, settings: &Settings) -> Result<(), DaemonError> {
     systemd::ready();
     tokio::spawn(systemd::watchdog());
 
-    let tcp_app = api::checking_host(app.clone(), address);
+    let tcp_app = api::checking_host(app.clone(), address, &settings.allowed_hosts);
     let (stop, stopped) = watch::channel(false);
     let signals = async {
         let name = tokio::select! {

@@ -74,14 +74,19 @@ impl Sandbox {
         fs::create_dir_all(&self.cwd).expect("the working directory");
     }
 
-    pub fn run(&self, args: &[&str]) -> Run {
-        let output = Command::new(BIN)
+    /// The binary with these arguments, in the sandbox, not yet run.
+    pub fn command(&self, args: &[&str]) -> Command {
+        let mut command = Command::new(BIN);
+        command
             .args(args)
             .current_dir(&self.cwd)
             .env_clear()
-            .envs(self.vars.iter().map(|(name, value)| (name, value)))
-            .output()
-            .expect("the binary runs");
+            .envs(self.vars.iter().map(|(name, value)| (name, value)));
+        command
+    }
+
+    pub fn run(&self, args: &[&str]) -> Run {
+        let output = self.command(args).output().expect("the binary runs");
         Run {
             code: output.status.code().expect("an exit code"),
             stdout: String::from_utf8(output.stdout).expect("UTF-8 stdout"),

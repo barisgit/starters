@@ -1,21 +1,22 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+# starters:cargo-members
 
 [workspace.package]
 edition = "2024"
-version = "0.1.0"
 publish = false
+# starters:cargo-package
 
-# Every external crate is pinned here once, exactly; crates take it with
-# `name.workspace = true`.
 [workspace.dependencies]
 # starters:cargo-dependencies
 
+# The one Rust lint policy, for every crate (`[lints] workspace = true`).
+# Unsafe code needs `#[expect(unsafe_code, reason = "...")]`; code a binding
+# macro generates (napi) carries its own allowance.
 [workspace.lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "deny"
 
-# Warnings, which `moon run :check` denies. Silence one only with
+# Warnings, which the gate denies (`-D warnings`). Silence one only with
 # `#[expect(clippy::lint, reason = "...")]`: it fails once the lint stops
 # firing, and the reason is required.
 [workspace.lints.clippy]
@@ -35,4 +36,4 @@ unwrap_used = "warn"
 missing_errors_doc = "allow"
 
 [profile.release]
-lto = "thin"
+# starters:cargo-profile

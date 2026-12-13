@@ -3,11 +3,11 @@
 //! the server's event loop never waits on a device. `index.js` and `index.d.ts`
 //! are generated from this file by `bun run native`; never edit them by hand.
 
-#![allow(
+#![expect(
     clippy::must_use_candidate,
     reason = "the exports are called from JavaScript, where `#[must_use]` has no effect"
 )]
-#![allow(
+#![expect(
     clippy::needless_pass_by_value,
     reason = "napi-rs hands exported functions owned arguments"
 )]

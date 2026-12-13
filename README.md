@@ -31,9 +31,9 @@ need Docker for their local Postgres; `bun run check` does not.
 |---|---|---|---|---|
 | `baseline` | supported | baseline | | AGENTS.md, OpenSpec, CONTEXT.md, README, worktree script. Always present. |
 | `typescript` | part | typescript | baseline | Biome, strict TypeScript, Bun, boundary conformance scan; holds the Bun lockfile. |
-| `rust` | part | rust | | The pinned Rust toolchain and rustfmt edition. |
+| `rust` | part | rust | | The pinned Rust toolchain, rustfmt edition, and the workspace `Cargo.toml` with the one lint policy and `clippy.toml` limits. |
 | `turbo` | supported | root, turbo, bun-workspaces | baseline, typescript | Turborepo root with Bun workspaces in `apps/` and `packages/`, hook and CI. The default root. |
-| `moon` | supported | root, moon | baseline, rust | moon root over a Cargo workspace in `crates/`: workspace lints, limits, `cargo xtask quality`, `moon run :check`, hook and CI. |
+| `moon` | supported | root, moon | baseline, rust | moon root over a Cargo workspace in `crates/`: `cargo xtask quality` for file length and limit debt, `moon run :check`, hook and CI. |
 | `web` | supported | web | root, typescript, bun-workspaces | Base UI kit in `packages/ui`: light and dark themes, brand tokens. |
 | `moon-bun` | part | bun-workspaces | moon, typescript | Bun workspaces under moon: `apps/*` and `packages/*` as moon projects, their scripts as tasks of `moon run :check`. |
 | `web-app` | part | web-app | turbo, web | The web app's shell, sign-in, `packages/domain` and journey harness, shared by convex and sql. |

@@ -10,7 +10,6 @@
     "rust"
   ],
   "anchors": [
-    "cargo-dependencies",
     "ci-setup",
     "ci-jobs",
     "prototools",
@@ -30,6 +29,21 @@
   ],
   "inserts": [
     {
+      "file": "Cargo.toml",
+      "at": "cargo-members",
+      "text": "members = [\"crates/*\"]"
+    },
+    {
+      "file": "Cargo.toml",
+      "at": "cargo-package",
+      "text": "version = \"0.1.0\""
+    },
+    {
+      "file": "Cargo.toml",
+      "at": "cargo-profile",
+      "text": "lto = \"thin\""
+    },
+    {
       "file": "AGENTS.md",
       "at": "check",
       "text": [
@@ -44,8 +58,8 @@
       "at": "rules",
       "text": [
         "- Rust lints are set once in the root `Cargo.toml` (`[workspace.lints]`:",
-        "  clippy pedantic, `unsafe` forbidden); every crate has `[lints] workspace =",
-        "  true`. Silence a lint only with `#[expect(clippy::<lint>, reason = \"...\")]`,",
+        "  clippy pedantic, `unsafe` denied); every crate has `[lints] workspace =",
+        "  true`. Silence a lint only with `#[expect(<lint>, reason = \"...\")]`,",
         "  never `#[allow]`.",
         "- Rust limits: 600 lines per file (1000 for tests), 80 lines per function,",
         "  cognitive complexity 15, 4 arguments, nesting depth 4. Accepted debt is a",
@@ -61,7 +75,8 @@
         "Needs [proto](https://moonrepo.dev/proto) and rustup. `proto install` installs",
         "moon as `.prototools` pins it; rustup installs the Rust toolchain",
         "`rust-toolchain.toml` pins on first use. The first `moon run` installs the",
-        "pre-commit hook.",
+        "pre-commit hook; after moving a checkout, `moon sync hooks --force` points",
+        "the hook at its new place.",
         "",
         "```sh",
         "proto install",

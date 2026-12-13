@@ -12,8 +12,6 @@
     "generate": "bun src/codegen.ts"
   },
   "devDependencies": {
-    "@types/bun": "1.4.4",
-    "openapi-typescript": "7.13.0",
-    "typescript": "5.9.3"
+    "@types/bun": "1.4.4"
   }
 }

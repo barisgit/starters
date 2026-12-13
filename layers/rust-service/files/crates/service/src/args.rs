@@ -10,7 +10,7 @@ use app_service::NAME;
 use clap::builder::{PossibleValuesParser, TypedValueParser};
 use clap::{Args, Parser, Subcommand};
 
-use crate::config::{DB_VAR, LISTEN_VAR, SOCKET_VAR, WEB_VAR};
+use crate::config::{self, ALLOWED_HOSTS_VAR, DB_VAR, LISTEN_VAR, SOCKET_VAR, WEB_VAR};
 use crate::diagnostic::{self, Code, Diagnostic};
 
 #[derive(Debug, Parser)]
@@ -48,6 +48,10 @@ pub struct Run {
     /// Serve this directory at /, with index.html for paths that are no file.
     #[arg(long, value_name = "DIR")]
     pub web: Option<PathBuf>,
+    /// Answer on TCP to this host name too, as a LAN name under
+    /// `--listen 0.0.0.0:8090`; repeat for more.
+    #[arg(long, value_name = "NAME", value_parser = config::allowed_host)]
+    pub allowed_host: Vec<String>,
 }
 
 #[derive(Debug, Args)]
@@ -94,7 +98,9 @@ fn run_help() -> String {
          --listen  {LISTEN_VAR}  127.0.0.1:8090\n  \
          --db      {DB_VAR}      $XDG_DATA_HOME/{NAME}/items.db, else ~/.local/share/{NAME}/items.db\n  \
          --socket  {SOCKET_VAR}  $XDG_RUNTIME_DIR/{NAME}.sock, else beside {DB_VAR}'s or the default database (not --db's)\n  \
-         --web     {WEB_VAR}     none: the API alone\n\n\
+         --web     {WEB_VAR}     none: the API alone\n  \
+         --allowed-host  {ALLOWED_HOSTS_VAR}  none (comma-separated): TCP answers only localhost, \
+         127.0.0.1, [::1] and the listen address\n\n\
          The items commands find the socket the same way. Logs go to stderr, filtered by RUST_LOG \
          (default info). SIGTERM or SIGINT stops it after in-flight requests. Under systemd \
          (Type=notify) it reports readiness and stopping and pings the watchdog."

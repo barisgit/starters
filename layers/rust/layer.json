@@ -5,6 +5,11 @@
     "rust"
   ],
   "requires": [],
-  "anchors": [],
+  "anchors": [
+    "cargo-members",
+    "cargo-package",
+    "cargo-dependencies",
+    "cargo-profile"
+  ],
   "inserts": []
 }

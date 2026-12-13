@@ -86,20 +86,21 @@ pub fn app(store: Arc<Store>, web: Option<&Path>) -> Result<Router, serde_json::
     })
 }
 
-/// `app` answering only requests whose `Host` is `listen` itself or
-/// `localhost`, `127.0.0.1` or `[::1]` with its port; any other, or none,
-/// gets `FORBIDDEN_HOST`. A page whose domain an attacker rebinds to this
-/// address still sends that domain as its `Host`, so it cannot read the API
-/// or the UI. The unix socket goes without: no browser reaches it.
-pub fn checking_host(app: Router, listen: SocketAddr) -> Router {
+/// `app` answering only requests whose `Host` is `listen` itself, or
+/// `localhost`, `127.0.0.1`, `[::1]` or one of `allowed` (names configured
+/// for the LAN) with its port; any other, or none, gets `FORBIDDEN_HOST`.
+/// A page whose domain an attacker rebinds to this address still sends
+/// that domain as its `Host`, so it cannot read the API or the UI. The unix
+/// socket goes without: no browser reaches it.
+pub fn checking_host(app: Router, listen: SocketAddr, allowed: &[String]) -> Router {
     let port = listen.port();
-    let hosts: Arc<[String]> = [
-        format!("localhost:{port}"),
-        format!("127.0.0.1:{port}"),
-        format!("[::1]:{port}"),
-        listen.to_string(),
-    ]
-    .into();
+    let hosts: Arc<[String]> = ["localhost", "127.0.0.1", "[::1]"]
+        .iter()
+        .copied()
+        .chain(allowed.iter().map(String::as_str))
+        .map(|name| format!("{name}:{port}"))
+        .chain([listen.to_string()])
+        .collect();
     app.layer(middleware::from_fn_with_state(hosts, check_host))
 }
 

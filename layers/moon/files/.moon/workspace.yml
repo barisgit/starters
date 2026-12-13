@@ -6,8 +6,9 @@ projects:
 vcs:
   defaultBranch: 'main'
   # moon writes the hook to .moon/hooks and points core.hooksPath at it on
-  # its first run, so a fresh checkout needs no setup step. It checks only
-  # when staged files touch a task's inputs, from moon's cache otherwise.
+  # its first run, so a fresh checkout needs no setup step. The path is
+  # absolute: after moving a checkout, `moon sync hooks --force`. It checks
+  # only when staged files touch a task's inputs, from moon's cache otherwise.
   hooks:
     pre-commit:
       - 'moon run :fmt :clippy :quality --affected --status staged'
