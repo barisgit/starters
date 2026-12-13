@@ -11,6 +11,11 @@ import { migrationsFolder } from "./migrations";
 export async function createTestDatabase(): Promise<Database> {
   const client = new PGlite();
   const db = drizzle(client);
-  await migrate(db, { migrationsFolder });
+  try {
+    await migrate(db, { migrationsFolder });
+  } catch (error) {
+    await client.close();
+    throw error;
+  }
   return databaseOf(db, () => client.close());
 }

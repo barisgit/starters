@@ -13,8 +13,11 @@ const envPath = fileURLToPath(new URL("../.env.local", import.meta.url));
 await compose(["up", "-d", "--wait"]);
 
 const file = Bun.file(envPath);
-const lines = (await file.exists()) ? (await file.text()).split("\n") : [];
-const nameOf = (line: string) => line.split("=")[0] ?? "";
+const text = (await file.exists()) ? await file.text() : "";
+const lines = text === "" ? [] : text.replace(/\n+$/, "").split("\n");
+/** The variable a line assigns, as Bun reads it: `export` and spaces allowed. */
+const nameOf = (line: string) =>
+  (line.split("=")[0] ?? "").replace(/^\s*export\s+/, "").trim();
 const secret = () =>
   Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64");
 
@@ -25,11 +28,9 @@ const defaults: Record<string, () => string> = {
   SITE_URL: () => "http://localhost:3000",
   BETTER_AUTH_SECRET: secret,
 };
-const kept = lines
-  .filter((line) => line.trim() !== "")
-  .map((line) =>
-    nameOf(line) === "DATABASE_URL" ? `DATABASE_URL=${databaseUrl}` : line,
-  );
+const kept = lines.map((line) =>
+  nameOf(line) === "DATABASE_URL" ? `DATABASE_URL=${databaseUrl}` : line,
+);
 const added = Object.entries(defaults)
   .filter(([name]) => !kept.some((line) => nameOf(line) === name))
   .map(([name, value]) => `${name}=${value()}`);

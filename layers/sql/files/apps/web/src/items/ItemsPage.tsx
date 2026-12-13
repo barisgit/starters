@@ -32,7 +32,12 @@ function NewItemForm() {
     event.preventDefault();
     const form = event.currentTarget;
     const title = String(new FormData(form).get("title"));
-    create.mutate({ title }, { onSuccess: () => form.reset() });
+    // Text typed while the call ran is the next item, so it stays.
+    const keepsTitle = () => new FormData(form).get("title") === title;
+    create.mutate(
+      { title },
+      { onSuccess: () => keepsTitle() && form.reset() },
+    );
   }
 
   return (
