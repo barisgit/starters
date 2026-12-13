@@ -13,9 +13,11 @@ test("every combination of this repository's supported layers is checked", async
   const { coverage, variants } = variantsOf(registry);
   expect(coverage).toBe("all");
   expect(variants).toEqual(combinationsOf(registry));
-  expect(variants.map((variant) => variant.join(","))).toContain(
-    "baseline,turbo,web,local-server,cli",
+  const joined = variants.map((variant) => variant.join(","));
+  expect(joined).toContain(
+    "baseline,rust,typescript,turbo,web,local-server,cli",
   );
+  expect(joined).toContain("baseline,rust,moon,rust-lib,rust-cli");
 });
 
 function layer(name: string, provides: string[], requires: string[]): Layer {

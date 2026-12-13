@@ -34,7 +34,7 @@ layer requires `web` (packages/ui).
    - `AGENTS.md` above `<!-- starters:layers -->`:
      `- [storybook](docs/layers/storybook.md): ` followed by GUIDE.md's
      title.
-5. Add `storybook` to `starters.layers` in `package.json`.
+5. Add `storybook` to `layers` in `.starters.json`.
 6. Run `bun install`, `bun run fix` (formats and sorts imports in what you copied or merged), then `bun run check` (builds Storybook and
    checks a story per component). Run `bun run setup` (installs Chromium),
    then `bun run test:stories`.

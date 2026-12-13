@@ -21,7 +21,7 @@
 //   `__PROJECT_ENV__` its environment-variable prefix.
 
 import { chmod, mkdir, stat } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { insertAbove } from "./anchors";
 import type { Insert, Layer } from "./layers";
 
@@ -310,43 +310,47 @@ export async function applyLayer(
   for (const entry of layer.inserts) await insert(project, layer, entry);
 }
 
-/** Records the project's layers in its package.json, for `add`. */
+/** Where a project records its name and layers, for `add`. */
+export const recordPath = ".starters.json";
+
+/** What `new` recorded about a project. */
+export type ProjectRecord = {
+  readonly name: string;
+  readonly layers: readonly string[];
+};
+
+/** Records the project's name and layers in `.starters.json`, for `add`. */
 export async function recordLayers(
   project: Project,
   layers: readonly Layer[],
 ): Promise<void> {
-  const path = join(project.root, "package.json");
-  const manifest = parseJson(await Bun.file(path).text());
-  if (!isRecord(manifest)) throw new Error(`${path} is not a JSON object.`);
-  const fields: { starters?: unknown } = manifest;
-  const starters = isRecord(fields.starters) ? fields.starters : {};
-  const layerNames = layers.map((layer) => layer.name);
-  const recorded = {
-    ...manifest,
-    starters: { ...starters, layers: layerNames },
+  const record: ProjectRecord = {
+    name: project.name,
+    layers: layers.map((layer) => layer.name),
   };
-  await Bun.write(path, `${JSON.stringify(recorded, null, 2)}\n`);
-  project.written.add("package.json");
+  await writeFile(project, recordPath, `${JSON.stringify(record, null, 2)}\n`);
 }
 
-/** The layers recorded in the project's package.json. */
-export async function recordedLayers(root: string): Promise<string[]> {
-  const path = join(root, "package.json");
-  const file = Bun.file(path);
+/** The project's record; `add` works on projects `new` generated. */
+export async function readRecord(root: string): Promise<ProjectRecord> {
+  const file = Bun.file(join(root, recordPath));
   if (!(await file.exists()))
-    throw new Error(`${root} has no package.json; is it a generated project?`);
-  const manifest = parseJson(await file.text());
-  const fields: { starters?: unknown } = isRecord(manifest) ? manifest : {};
-  const starters: { layers?: unknown } = isRecord(fields.starters)
-    ? fields.starters
+    throw new Error(
+      `${root} has no ${recordPath}; \`bun run add\` works on projects \`bun run new\` generated.`,
+    );
+  const record = parseJson(await file.text());
+  const fields: { name?: unknown; layers?: unknown } = isRecord(record)
+    ? record
     : {};
-  const layers = starters.layers;
+  const { name, layers } = fields;
   if (
+    typeof name !== "string" ||
+    !isProjectName(name) ||
     !Array.isArray(layers) ||
     !layers.every((layer) => typeof layer === "string")
   )
     throw new Error(
-      `${relative(process.cwd(), path) || path} has no "starters.layers"; \`bun run add\` works on projects \`bun run new\` generated.`,
+      `${join(root, recordPath)} needs a project "name" and a list of "layers".`,
     );
-  return layers;
+  return { name, layers };
 }

@@ -1,6 +1,7 @@
 // `bun run check:templates [layer...]`: generates every combination of
-// supported layers `bun run new` can produce (src/variants.ts) and runs that
-// project's locked install and `bun run check`; then adds each recipe to its
+// supported layers `bun run new` can produce (src/variants.ts) and runs its
+// root's `check` commands (layer.json): a locked install and the project's
+// full gate, `bun run check` or `moon run :check`; then adds each recipe to its
 // minimal base, and every recipe in turn to the base they share, and checks
 // the result. On a fresh base `add` must report nothing left to do. With
 // layer names, only the combinations containing all named supported layers
@@ -10,7 +11,12 @@
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { type Gap, projectToken } from "../src/apply";
-import { addLayer, defaultLayersRoot } from "../src/commands";
+import {
+  addLayer,
+  defaultLayersRoot,
+  lockfile,
+  lockLayerOf,
+} from "../src/commands";
 import { type Layer, loadRegistry, plan, rootCapability } from "../src/layers";
 import { variantsOf } from "../src/variants";
 import { generateScratch, probeName, repoRoot, step } from "./scratch";
@@ -54,16 +60,18 @@ function resolution(line: string): string {
 }
 
 /**
- * Whether the project's pruned lockfile resolved every package from the root
- * layer's lockfile; false (with the strays printed) when Bun resolved
- * something new, meaning the layers need `bun run lock`.
+ * Whether the project's pruned lockfile resolved every package from the
+ * layers' lockfile; false (with the strays printed) when Bun resolved
+ * something new, meaning the layers need `bun run lock`. True for a project
+ * without Bun.
  */
-async function resolvedFromRootLock(
-  root: Layer,
+async function resolvedFromLayersLock(
+  layers: readonly Layer[],
   project: string,
 ): Promise<boolean> {
-  const rootLock = Bun.file(join(root.dir, "bun.lock"));
-  if (!(await rootLock.exists())) return true;
+  const holder = await lockLayerOf(layers);
+  if (holder === undefined) return true;
+  const rootLock = Bun.file(join(holder.dir, lockfile));
   const known = new Set(
     packageLines(
       (await rootLock.text()).replaceAll(projectToken, probeName),
@@ -75,7 +83,7 @@ async function resolvedFromRootLock(
     return false;
   }
   const strays = packageLines(
-    await Bun.file(join(project, "bun.lock")).text(),
+    await Bun.file(join(project, lockfile)).text(),
   ).filter((line) => !known.has(resolution(line)));
   if (strays.length > 0)
     console.error(
@@ -101,20 +109,36 @@ async function finish(
   return done;
 }
 
+/** Runs `commands` in order until one fails; true when all pass. */
+async function steps(
+  commands: readonly (readonly string[])[],
+  cwd: string,
+): Promise<boolean> {
+  for (const command of commands)
+    if (!(await step([...command], cwd))) return false;
+  return true;
+}
+
+/** The root's install-and-gate commands for a project of `layers`. */
+function checkOf(layers: readonly string[]): readonly (readonly string[])[] {
+  const root = plan(registry, {
+    requested: layers,
+    recipes: true,
+  }).layers.find((layer) => layer.provides.includes(rootCapability));
+  if (root === undefined || root.check.length === 0)
+    throw new Error(`No root with \`check\` commands for ${layers.join(",")}.`);
+  return root.check;
+}
+
 async function checkCombination(layers: string[]): Promise<Result> {
   console.log(`\n=== new --layers ${layers.join(",")}`);
   const started = performance.now();
   const project = await generateScratch(layers);
-  const root = plan(registry, {
-    requested: layers,
-    recipes: false,
-  }).layers.find((layer) => layer.provides.includes(rootCapability));
+  const resolved = plan(registry, { requested: layers, recipes: false });
   const passed =
     project !== null &&
-    root !== undefined &&
-    (await resolvedFromRootLock(root, project)) &&
-    (await step(["bun", "install", "--frozen-lockfile"], project)) &&
-    (await step(["bun", "run", "check"], project));
+    (await resolvedFromLayersLock(resolved.layers, project)) &&
+    (await steps(checkOf(layers), project));
   return finish({ layers, kind: "combination", passed }, started, project);
 }
 
@@ -136,10 +160,11 @@ async function checkRecipes(
       gaps.push(...(await addLayer({ root: project, layer: recipe })).gaps);
     for (const gap of gaps)
       console.log(`add reported ${gap.problem}: ${gap.layer} ${gap.path}`);
+    // Recipes are not in the lockfile: install what they added first.
     passed =
       gaps.length === 0 &&
       (await step(["bun", "install"], project)) &&
-      (await step(["bun", "run", "check"], project));
+      (await steps(checkOf(base), project));
   }
   return finish(
     { layers: [...base, ...recipes], kind, passed },

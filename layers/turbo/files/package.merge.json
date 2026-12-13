@@ -4,12 +4,14 @@
     "packages/*"
   ],
   "scripts": {
+    "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "setup": "bun install && turbo run setup",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "check": "bun run lint && bun run typecheck && bun run test",
     "typecheck": "turbo run typecheck --output-logs=errors-only && tsc",
-    "test": "turbo run test --output-logs=errors-only && bun test ./test"
+    "test": "turbo run test --output-logs=errors-only && bun test ./test",
+    "worktree": "scripts/worktree-new.sh"
   },
   "devDependencies": {
     "turbo": "2.11.7"

@@ -5,7 +5,7 @@
     "web-app"
   ],
   "requires": [
-    "root",
+    "turbo",
     "web"
   ],
   "anchors": [],

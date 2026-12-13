@@ -1,0 +1,5 @@
+# Debt `cargo xtask quality` tolerates, one tab-separated row each:
+#   lines	<path>	<cap>   a file allowed past its line limit, up to <cap>
+#   expects	*	<cap>       #[expect]s of clippy's limit lints allowed in total
+# Shrink-only: a cap above what the code needs fails until lowered.
+# rule	path	cap

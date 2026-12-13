@@ -230,5 +230,5 @@ section).
    Item and Item status entries in `CONTEXT.md`, the five `.gitignore` lines
    from `.output/` to `test-results/`, the `e2e` job in
    `.github/workflows/ci.yml`, and this layer's line in `AGENTS.md`.
-4. Remove `sql` from `starters.layers` in `package.json`, delete
+4. Remove `sql` from `layers` in `.starters.json`, delete
    `.env.local`, then `bun install` and `bun run check`.

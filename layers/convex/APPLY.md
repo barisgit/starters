@@ -38,7 +38,7 @@ cannot join a project with another `backend` layer such as `local-server`.
      indentation: the `e2e` job.
    - `AGENTS.md` above `<!-- starters:layers -->`:
      `- [convex](docs/layers/convex.md): ` followed by GUIDE.md's title.
-5. Add `convex` to `starters.layers` in `package.json`.
+5. Add `convex` to `layers` in `.starters.json`.
 6. Dependencies come with the copied `package.json` files of the four
    workspaces; if `apps/web/package.json` already existed, add the layer's
    dependencies to it at the same exact versions.

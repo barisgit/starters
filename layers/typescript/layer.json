@@ -1,0 +1,45 @@
+{
+  "name": "typescript",
+  "tier": "part",
+  "provides": [
+    "typescript"
+  ],
+  "requires": [
+    "baseline"
+  ],
+  "anchors": [],
+  "inserts": [
+    {
+      "file": "AGENTS.md",
+      "at": "rules",
+      "text": [
+        "- TypeScript is configured once in `tsconfig.base.json`; packages add only",
+        "  targets, libs and types.",
+        "- No `any`, non-null assertions, `@ts-ignore` or unchecked casts. Validate",
+        "  every boundary (env, requests, files) with a schema.",
+        "- Biome limits: 600 lines per file (1000 for tests), 80 lines per function,",
+        "  cognitive complexity 15, 4 parameters (pass an object beyond that)."
+      ]
+    },
+    {
+      "file": "AGENTS.md",
+      "at": "structure",
+      "text": [
+        "- Workspace boundaries are checked by `test/conformance/`; a new workspace",
+        "  declares its allowed imports in `test/conformance/policy.ts` (or the",
+        "  `policy.json` it reads)."
+      ]
+    },
+    {
+      "file": ".gitignore",
+      "at": "gitignore",
+      "text": [
+        "# No trailing slash: a worktree may link node_modules to the main checkout's.",
+        "node_modules",
+        "dist/",
+        "coverage/",
+        "*.tsbuildinfo"
+      ]
+    }
+  ]
+}

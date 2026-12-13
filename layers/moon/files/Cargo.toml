@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+publish = false
+
+# Every external crate is pinned here once, exactly; crates take it with
+# `name.workspace = true`.
+[workspace.dependencies]
+# starters:cargo-dependencies
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Warnings, which `moon run :check` denies. Silence one only with
+# `#[expect(clippy::lint, reason = "...")]`: it fails once the lint stops
+# firing, and the reason is required.
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+cognitive_complexity = "warn"
+excessive_nesting = "warn"
+# Output goes through one module per binary, not print macros; the process
+# exits by returning ExitCode from main.
+print_stdout = "warn"
+print_stderr = "warn"
+dbg_macro = "warn"
+exit = "warn"
+unwrap_used = "warn"
+# Errors are typed enums whose variants say when they occur.
+missing_errors_doc = "allow"
+
+[profile.release]
+lto = "thin"

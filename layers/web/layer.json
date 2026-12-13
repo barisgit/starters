@@ -5,7 +5,7 @@
     "web"
   ],
   "requires": [
-    "root"
+    "turbo"
   ],
   "anchors": [],
   "inserts": []

@@ -103,5 +103,5 @@ Remove the `sql` layer first if present; it requires this one.
    `!!packages/db/drizzle` exclusion and the `packages/db/scripts/**`
    override.
 3. Remove this layer's line from `AGENTS.md` and `drizzle` from
-   `starters.layers` in `package.json`, then `bun install` and
+   `layers` in `.starters.json`, then `bun install` and
    `bun run check`.

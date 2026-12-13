@@ -46,3 +46,11 @@ test("a layer's check setup runs before the install, inside the baseline check j
   ]);
   expect(runsOf(workflow, "native-drift")).toContain("bun run native");
 });
+
+test("a moon project's check job sets up proto and Rust, then runs the moon gate", async () => {
+  const workflow = await workflowOf(["rust-cli"]);
+  expect(runsOf(workflow, "check")).toEqual([
+    "rustup toolchain install",
+    "moon run :check",
+  ]);
+});

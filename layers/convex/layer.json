@@ -7,7 +7,7 @@
     "auth"
   ],
   "requires": [
-    "root",
+    "turbo",
     "web",
     "web-app"
   ],

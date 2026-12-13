@@ -36,6 +36,11 @@ export type Layer = {
    * requires writes them, and this layer's differs for its combination.
    */
   readonly replaces: readonly string[];
+  /**
+   * For a root: the commands, in order, that install a new project's
+   * dependencies and run its full gate (`bun run check:templates`).
+   */
+  readonly check: readonly (readonly string[])[];
   /** The layer's directory: files/, GUIDE.md, APPLY.md, layer.json. */
   readonly dir: string;
   /** The guide's title, its first line without the `# `. */
@@ -46,6 +51,12 @@ export type Registry = ReadonlyMap<string, Layer>;
 
 /** The capability every project needs exactly one provider of. */
 export const rootCapability = "root";
+
+/**
+ * The root a project gets when none of its layers needs a particular one:
+ * layers needing a root's own capability (`turbo`, `moon`) bring that root.
+ */
+export const defaultRoot = "turbo";
 
 function fail(path: string, message: string): never {
   throw new Error(`${path}: ${message}`);
@@ -90,6 +101,7 @@ type LayerJson = {
   anchors?: unknown;
   inserts?: unknown;
   replaces?: unknown;
+  check?: unknown;
 };
 
 /** Validates a parsed layer.json; `name` must match the directory. */
@@ -107,6 +119,8 @@ export function parseLayer(
   if (tier === undefined) fail(path, `"tier" must be ${tiers.join(" or ")}.`);
   const inserts = json.inserts ?? [];
   if (!Array.isArray(inserts)) fail(path, `"inserts" must be a list.`);
+  const check = json.check ?? [];
+  if (!Array.isArray(check)) fail(path, `"check" must be a list of commands.`);
   return {
     name,
     tier,
@@ -115,6 +129,7 @@ export function parseLayer(
     anchors: stringList(json.anchors ?? [], path, "anchors"),
     inserts: inserts.map((insert) => parseInsert(insert, path)),
     replaces: stringList(json.replaces ?? [], path, "replaces"),
+    check: check.map((command) => stringList(command, path, "check[]")),
     dir,
     title,
   };
@@ -166,11 +181,15 @@ function provider(
   return only;
 }
 
-/** Adds the providers of every missing requirement, transitively. */
+/**
+ * Adds the providers of every missing requirement, transitively, except the
+ * root, which `plan` picks once every other requirement is known.
+ */
 function fill(registry: Registry, chosen: Map<string, Layer>): void {
   const pending = [...chosen.values()];
   for (let layer = pending.pop(); layer; layer = pending.pop())
     for (const capability of layer.requires) {
+      if (capability === rootCapability) continue;
       const provided = [...chosen.values()].some((candidate) =>
         candidate.provides.includes(capability),
       );
@@ -179,6 +198,13 @@ function fill(registry: Registry, chosen: Map<string, Layer>): void {
       chosen.set(added.name, added);
       pending.push(added);
     }
+}
+
+/** The root for a project whose layers need none in particular. */
+function rootOf(registry: Registry): Layer {
+  const fallback = registry.get(defaultRoot);
+  if (fallback?.provides.includes(rootCapability)) return fallback;
+  return provider(registry, "every project", rootCapability);
 }
 
 /** A part is asked for only with a layer that requires it, never alone. */
@@ -283,14 +309,15 @@ export function plan(registry: Registry, options: PlanOptions): Plan {
       );
     chosen.set(name, layer);
   }
+  fill(registry, chosen);
   const hasRoot = [...chosen.values()].some((layer) =>
     layer.provides.includes(rootCapability),
   );
   if (!hasRoot) {
-    const root = provider(registry, "every project", rootCapability);
+    const root = rootOf(registry);
     chosen.set(root.name, root);
+    fill(registry, chosen);
   }
-  fill(registry, chosen);
   const layers = [...chosen.values()];
   refuseLoneParts(registry, layers, options.requested);
   if (options.allowConflicts !== true) refuseConflicts(layers);

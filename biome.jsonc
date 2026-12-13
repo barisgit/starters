@@ -3,7 +3,7 @@
   // The generator holds itself to the rule set it ships. Layers are not
   // linted in place: `bun run check:templates` generates each combination
   // and runs that project's own gates.
-  "extends": ["./layers/baseline/files/biome.json"],
+  "extends": ["./layers/typescript/files/biome.json"],
   "files": {
     "includes": ["!!layers"]
   },

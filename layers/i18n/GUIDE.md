@@ -107,5 +107,5 @@ apps/e2e/journeys/locale.spec.ts   switches to Slovenian and keeps it
    `apps/web/package.json`; the `packages/i18n` entry and `apps/web`'s
    `packages/i18n` import in `test/conformance/policy.json`.
 4. Undo the inserts: the "Languages" section in `README.md` and this layer's
-   line in `AGENTS.md`. Remove `i18n` from `starters.layers` in
-   `package.json`, then `bun install` and `bun run check`.
+   line in `AGENTS.md`. Remove `i18n` from `layers` in
+   `.starters.json`, then `bun install` and `bun run check`.

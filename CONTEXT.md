@@ -4,8 +4,8 @@ The words this repository uses in code, docs and commit messages.
 
 - **Layer**: a directory under `layers/` holding `files/` (copied into projects), `GUIDE.md`, `APPLY.md` and `layer.json`. Everything a project gets comes from layers.
 - **Capability**: a name a layer `provides` or `requires`, such as `root`, `web` or `server`. Two layers providing one capability conflict; a missing required capability is filled by the supported layer or part providing it.
-- **Root layer**: the layer providing `root` (`turbo`): the repository shape. It holds the lockfile for every supported layer.
-- **Tier**: `supported` layers make up new projects and their combinations are checked; a `part` is what several supported layers share, brought in only as their requirement and never asked for by name (`web-app`); `recipe` layers are only added to a generated project with `bun run add`, each checked once on its minimal base.
+- **Root layer**: the layer providing `root`: the repository shape, its gate, hook and CI. `turbo` (Bun workspaces, Turborepo) or `moon` (a Cargo workspace run by moon). A project has one; it is `turbo` unless a layer requires `moon`.
+- **Tier**: `supported` layers make up new projects and their combinations are checked; a `part` is what several supported layers share, brought in only as their requirement and never asked for by name (`web-app`, `typescript`, `rust`); `recipe` layers are only added to a generated project with `bun run add`, each checked once on its minimal base.
 - **Combination**: the layers of one project `bun run new` can produce, after requirements are filled. `bun run check:templates` checks every one (or a pairwise cover once there are many).
 - **Minimal base**: the root and the supported layers a recipe requires, directly or through their own requirements, and nothing else.
 - **Anchor**: a comment line `starters:<name>` (after `//`, `#` or `<!--`) in a layer's file, declared in its `layer.json` `anchors`; another layer's insert goes directly above it.
@@ -16,3 +16,4 @@ The words this repository uses in code, docs and commit messages.
 - **Gap**: something `bun run add` could not do in an existing project (a file it has and may not replace, a missing anchor); it is reported with the layer's `APPLY.md`.
 - **Project placeholder**: `__PROJECT__`, replaced by the project name in paths and contents.
 - **Env placeholder**: `__PROJECT_ENV__`, replaced by the project's environment-variable prefix: the name upper-cased with `-` as `_` (`my-rig` gives `MY_RIG`).
+- **Record**: `.starters.json` in a generated project: its name and layers, which `add` reads.

@@ -1,8 +1,8 @@
 // The two commands as functions: `createProject` (`bun run new`) and
 // `addLayer` (`bun run add`). Both resolve layers (src/layers.ts), apply them
-// in order (src/apply.ts), record them in package.json and format what the
-// generator wrote. A new project also gets Git and its root layer's
-// lockfile, pruned to the layers it uses. `add` regenerates the project's
+// in order (src/apply.ts), record them in .starters.json and format what the
+// generator wrote. A new project also gets Git and, when it uses Bun, the
+// Bun lockfile pruned to the layers it uses. `add` regenerates the project's
 // layers into a temporary directory when a layer replaces a file, to tell
 // the generator's own file from one the project changed.
 
@@ -14,7 +14,7 @@ import {
   type Gap,
   isProjectName,
   type Project,
-  recordedLayers,
+  readRecord,
   recordLayers,
   substitute,
 } from "./apply";
@@ -23,12 +23,13 @@ import {
   loadRegistry,
   type Plan,
   plan,
-  rootCapability,
   undeclaredInserts,
 } from "./layers";
 
 const repoRoot = resolve(import.meta.dir, "..");
 export const defaultLayersRoot = join(repoRoot, "layers");
+/** The Bun lockfile's name, in a layer's directory and in a project. */
+export const lockfile = "bun.lock";
 
 /**
  * The environment without git's repository variables. A git hook exports
@@ -58,9 +59,12 @@ async function run(command: string[], cwd: string): Promise<void> {
 /**
  * Formats and sorts imports in what the generator wrote: JSON merges,
  * inserts and the substituted name change line lengths and import order.
+ * Only with the project's own Biome config: a project without one (a Rust
+ * root alone) is left as its layers wrote it.
  */
 async function format(project: Project): Promise<void> {
   if (project.written.size === 0) return;
+  if (!(await Bun.file(join(project.root, "biome.json")).exists())) return;
   await run(
     [
       join(repoRoot, "node_modules/.bin/biome"),
@@ -85,8 +89,13 @@ async function requireEmpty(target: string): Promise<void> {
     throw new Error(`Target ${target} is not empty; choose a new directory.`);
 }
 
-function rootLayerOf(layers: readonly Layer[]): Layer | undefined {
-  return layers.find((layer) => layer.provides.includes(rootCapability));
+/** The layer holding the Bun lockfile for every supported layer, if the project has it. */
+export async function lockLayerOf(
+  layers: readonly Layer[],
+): Promise<Layer | undefined> {
+  for (const layer of layers)
+    if (await Bun.file(join(layer.dir, lockfile)).exists()) return layer;
+  return undefined;
 }
 
 export type CreateOptions = {
@@ -128,14 +137,14 @@ export async function createProject(options: CreateOptions): Promise<Plan> {
   await recordLayers(project, resolved.layers);
   await run(["git", "init", "--quiet", "-b", "main"], project.root);
   await format(project);
-  // The root layer's bun.lock covers every supported layer. Bun drops what
-  // this project does not use, resolving the rest from the lockfile, so the
-  // project passes `bun install --frozen-lockfile`.
-  const root = rootLayerOf(resolved.layers);
-  const lock = root === undefined ? null : Bun.file(join(root.dir, "bun.lock"));
-  if (options.union !== true && lock !== null && (await lock.exists())) {
+  // One bun.lock covers every supported layer. Bun drops what this project
+  // does not use, resolving the rest from the lockfile, so the project
+  // passes `bun install --frozen-lockfile`.
+  const holder = await lockLayerOf(resolved.layers);
+  if (options.union !== true && holder !== undefined) {
+    const lock = Bun.file(join(holder.dir, lockfile));
     await Bun.write(
-      join(project.root, "bun.lock"),
+      join(project.root, lockfile),
       substitute(await lock.text(), project.name),
     );
     await run([process.execPath, "install", "--lockfile-only"], project.root);
@@ -154,19 +163,13 @@ export async function addLayer(options: {
   readonly layer: string;
   readonly layersRoot?: string;
 }): Promise<AddResult> {
-  const present = await recordedLayers(options.root);
-  const manifest: { name?: unknown } = await Bun.file(
-    join(options.root, "package.json"),
-  ).json();
-  if (typeof manifest.name !== "string" || !isProjectName(manifest.name))
-    throw new Error(`${options.root}/package.json has no usable "name".`);
+  const { name, layers: present } = await readRecord(options.root);
   const registry = await loadRegistry(options.layersRoot ?? defaultLayersRoot);
   const resolved = plan(registry, {
     present,
     requested: [options.layer],
     recipes: true,
   });
-  const name = manifest.name;
   const generated = lazyGeneration(
     name,
     resolved.layers.filter((layer) => present.includes(layer.name)),

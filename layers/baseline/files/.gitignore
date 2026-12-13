@@ -1,11 +1,6 @@
-# No trailing slash: a worktree may link node_modules to the main checkout's.
-node_modules
-dist/
-coverage/
 .env
 .env.*
 !.env.example
-*.tsbuildinfo
 .DS_Store
 .worktrees/
 .reference/

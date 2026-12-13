@@ -36,6 +36,6 @@ requires `convex` and `web`.
    - `README.md` above `<!-- starters:readme -->`: the "Languages" section.
    - `AGENTS.md` above `<!-- starters:layers -->`:
      `- [i18n](docs/layers/i18n.md): ` followed by GUIDE.md's title.
-5. Add `i18n` to `starters.layers` in `package.json`.
+5. Add `i18n` to `layers` in `.starters.json`.
 6. Run `bun install`, `bun run fix` (formats and sorts imports in what you copied or merged), then `bun run check`, then `bun run test:e2e` with
    nothing on :3000.

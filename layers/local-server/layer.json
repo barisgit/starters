@@ -6,8 +6,9 @@
     "server"
   ],
   "requires": [
-    "root",
-    "web"
+    "turbo",
+    "web",
+    "rust"
   ],
   "anchors": [],
   "inserts": [
