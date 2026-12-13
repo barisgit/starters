@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "apps/web": ["packages/backend", "packages/domain", "packages/ui"],
+    "apps/e2e": [],
+    "packages/backend": ["packages/domain"],
+    "packages/domain": []
+  },
+  "surfaces": {
+    "packages/backend": ["convex/_generated/"]
+  }
+}

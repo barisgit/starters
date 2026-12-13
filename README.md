@@ -3,35 +3,50 @@
 Generates new projects with the primitives they otherwise get months later:
 strict TypeScript, Biome, a pre-commit hook, one `check` command that CI runs,
 env validation, a logger, a registry, a boundary conformance test and one
-end-to-end test of a real path.
+end-to-end path. A project is a stack of layers; each brings a finished
+example feature and a guide (`docs/layers/<name>.md`) so agents use its tools
+well from the start.
 
 ```sh
 bun install
-bun run new convex-web ../my-app          # name defaults to the directory name
-bun run new convex-web ../my-app --convex-selfhost --name my-app
-bun run new --help                        # templates and flags
+bun run new ../my-app --layers convex           # name defaults to the directory name
+bun run new ../my-rig --layers cli --name my-rig
+bun run add storybook ../my-app                 # add a layer to a generated project
+bun run new --help                              # layers, tiers and capabilities
 ```
 
-Then follow the generated project's README (`bun run setup`, `bun run dev`).
-`bun run check` here, and station projects, need rustup; the Rust toolchain
-is pinned by station's `rust-toolchain.toml` and installs on first use.
+Paths are relative to this checkout. From inside a project, run
+`bun <this checkout>/src/cli.ts add <layer>`. Then follow the generated
+project's README (`bun run setup`, `bun run dev`). `bun run check` here, and
+projects with the local server, need rustup; its toolchain is pinned by
+`rust-toolchain.toml` and installs on first use.
 
-| Template | What it is |
-|---|---|
-| `convex-web` | Turbo monorepo: TanStack Start web app, Convex backend with Better Auth, Radix + Tailwind 4 UI package, Playwright + axe journeys, Vercel config. Flags: `--convex-selfhost` adds a Docker Compose self-hosted Convex; `--i18n` adds English and Slovenian copy (i18next) with a language menu; `--storybook` adds Storybook with a story per UI component, built by `check` and rendered with axe in CI. |
-| `station` | Turbo + Bun monorepo for tools that own local devices: a server (Bun.serve page + oRPC) as the only process touching devices, an agent CLI (stricli, JSON output, fixed exit codes), a Base UI page, and a Rust crate behind a napi-rs addon. Needs rustup. |
+| Layer | Tier | Provides | Requires | What it is |
+|---|---|---|---|---|
+| `baseline` | supported | baseline | | Biome, strict TypeScript, pre-commit hook, CI, AGENTS.md, boundary conformance scan. Always present. |
+| `turbo` | supported | root | baseline | Turborepo root with Bun workspaces in `apps/` and `packages/`. Always present. |
+| `web` | supported | web | root | Base UI kit in `packages/ui`: light and dark themes, brand tokens. |
+| `convex` | supported | backend, convex, auth | root, web | TanStack Start app on Convex with Better Auth, Playwright + axe journeys, Vercel config. |
+| `local-server` | supported | backend, server | root, web | Local server owning devices: Bun.serve page + oRPC API, Rust crate behind a napi-rs addon. |
+| `cli` | supported | cli | server | Agent CLI (stricli) for the local server: JSON output, fixed exit codes. |
+| `i18n` | recipe | i18n | convex, web | English and Slovenian copy (i18next), typed keys, language menu. |
+| `storybook` | recipe | storybook | web | Storybook with a story per kit component, rendered with axe. |
+| `convex-selfhost` | recipe | convex-selfhost | convex | Docker Compose self-hosted Convex backend and dashboard. |
 
-convex-web always includes Better Auth and Playwright + axe. Planned: a
-`sql-web` template (Elysia, oRPC, Better Auth, Drizzle on Postgres) and
-convex-web flags for a PWA and job queues.
+`new` takes supported layers and fills what they require, so `--layers cli`
+gives baseline, turbo, web, local-server and cli. Two layers providing one
+capability (convex and local-server both provide `backend`) are refused.
+Recipes are added to a generated project: `add` copies the files the project
+lacks, merges JSON, fills `starters:` anchors, and reports what it could not
+do with the layer's APPLY.md steps; it never overwrites a file.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `bun run check` | Lint, typecheck and unit tests here, then every template variant generated into a temp dir with its own `bun install --frozen-lockfile` and `bun run check`. CI runs this. |
-| `bun run check:templates [template...]` | Only the template part, optionally for some templates. Writes `.scratch/check-templates.json`; a failing variant's directory is kept and printed. |
-| `bun run lock <template>` | Refreshes `templates/<template>/bun.lock`, which covers every flag, after its or a flag layer's manifests change. |
+| `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers and every recipe on its minimal base, each generated into a temp dir with its own install and `bun run check`. CI runs this. |
+| `bun run check:templates [layer...]` | Only the generated part, optionally for some layers. Writes `.scratch/check-templates.json`; a failing project's directory is kept and printed. |
+| `bun run lock` | Refreshes `layers/turbo/bun.lock`, which covers every supported layer, after a layer's manifests change. |
 | `bun run fix` | Formats and applies safe lint fixes. |
 
-See [AGENTS.md](AGENTS.md) for the layout and how to add a template or flag.
+See [AGENTS.md](AGENTS.md) for the layout and how to work on a layer.

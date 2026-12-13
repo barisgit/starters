@@ -1,0 +1,22 @@
+{
+  "files": {
+    "includes": [
+      "!!**/convex/_generated",
+      "!!**/routeTree.gen.ts"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": [
+        "packages/backend/**"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
+}

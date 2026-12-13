@@ -1,0 +1,19 @@
+{
+  "imports": {
+    "apps/server": [
+      "packages/contract",
+      "packages/core",
+      "packages/native",
+      "packages/runtime",
+      "packages/ui"
+    ],
+    "packages/contract": [],
+    "packages/core": ["packages/contract", "packages/native", "packages/runtime"],
+    "packages/native": [],
+    "packages/runtime": []
+  },
+  "surfaces": {
+    "packages/core": ["clock", "devices", "fake-devices", "native", "router"],
+    "packages/runtime": ["env", "server-file", "server-log", "temp-dirs"]
+  }
+}

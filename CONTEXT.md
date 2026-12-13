@@ -2,12 +2,16 @@
 
 The words this repository uses in code, docs and commit messages.
 
-- **Template**: a kind of project the generator emits, such as `convex-web`. Defined in `src/templates.ts` as an ordered list of layers and its flags.
-- **Layer**: a directory under `templates/` holding files of a generated project. Later layers overlay earlier ones.
-- **Baseline**: the first layer of every template; what every project gets regardless of stack.
-- **Flag**: an opt-in choice of a template (`--convex-selfhost`), implemented as one more layer.
-- **Variant**: a template with one combination of its flags. `bun run check` generates every variant.
-- **Merge file**: `<name>.merge.json` in a layer, deep-merged into `<name>.json` from an earlier layer.
-- **Partial**: `_partials/<file>` in a layer; fills an `include` line of an earlier layer's file and is not emitted itself.
+- **Layer**: a directory under `layers/` holding `files/` (copied into projects), `GUIDE.md`, `APPLY.md` and `layer.json`. Everything a project gets comes from layers.
+- **Capability**: a name a layer `provides` or `requires`, such as `root`, `web` or `server`. Two layers providing one capability conflict; a missing required capability is filled by the supported layer providing it.
+- **Root layer**: the layer providing `root` (`turbo`): the repository shape. It holds the lockfile for every supported layer.
+- **Tier**: `supported` layers make up new projects and every combination of them is checked; `recipe` layers are only added to a generated project with `bun run add`, each checked once on its minimal base.
+- **Combination**: the layers of one project `bun run new` can produce, after requirements are filled. `bun run check:templates` checks every one (or a pairwise cover once there are many).
+- **Minimal base**: the supported layers a recipe requires, and nothing else.
+- **Anchor**: a comment line `starters:<name>` (after `//`, `#` or `<!--`) in a layer's file, declared in its `layer.json` `anchors`; another layer's insert goes directly above it.
+- **Insert**: `{ file, at, text }` in `layer.json`: text a layer puts above an anchor. Skipped when the exact lines are already there.
+- **Merge file**: `<name>.merge.json` in a layer's files, deep-merged into the project's `<name>.json`. JSON files take no anchors.
+- **Guide**: a layer's `GUIDE.md`, copied to `docs/layers/<name>.md`; its title is the layer's line in the project's AGENTS.md.
+- **Gap**: something `bun run add` could not do in an existing project (a file it has, a missing anchor); it is reported with the layer's `APPLY.md`.
 - **Project placeholder**: `__PROJECT__`, replaced by the project name in paths and contents.
 - **Env placeholder**: `__PROJECT_ENV__`, replaced by the project's environment-variable prefix: the name upper-cased with `-` as `_` (`my-rig` gives `MY_RIG`).

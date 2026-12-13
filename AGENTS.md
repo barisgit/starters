@@ -1,98 +1,96 @@
 # AGENTS.md
 
-A generator for new projects: a shared baseline plus stack templates. Bun,
-strict TypeScript 7, Biome. Words are defined in [CONTEXT.md](CONTEXT.md).
+A generator for new projects, built from layers: each layer is one part of a
+stack with a finished example feature and a guide, so a project uses each
+tool well from its first commit. Layers can also be added to a generated
+project later. Bun, strict TypeScript 7, Biome. Words are defined in
+[CONTEXT.md](CONTEXT.md).
 
 ## Layout
 
 ```text
-src/cli.ts            `bun run new`: composition root (arguments, generate, git init, format)
-src/generate.ts       layering rules: replace, merge files, partials, placeholders
-src/templates.ts      the template registry: layers and flags per template
-scripts/              check-templates (generate the variants and check them), lock-template
-test/                 generator, emitted lifecycle and layer/registry tests
-templates/baseline/   files every project gets
-templates/convex-web/ the convex-web overlay, including its bun.lock
-templates/convex-web-selfhost/  the --convex-selfhost flag layer
-templates/convex-web-i18n/  the --i18n flag layer: packages/i18n, translated screens
-templates/convex-web-storybook/ the --storybook flag layer
-templates/station/    the station overlay: server, CLI, web UI, Rust crate + napi addon,
-                      its bun.lock and Cargo.lock
+src/cli.ts        `bun run new` and `bun run add`: arguments and output
+src/commands.ts   createProject and addLayer: plan, apply, record, format, lockfile
+src/layers.ts     the registry (layer.json) and planning: requirements, conflicts, order
+src/apply.ts      applying one layer: copy, merge, guide, inserts; gaps for `add`
+src/anchors.ts    the anchor grammar and inserting above an anchor
+src/variants.ts   the combinations the check generates
+scripts/          check-templates (every combination and recipe), lock (the union bun.lock)
+test/             generator unit tests; anchors.test.ts holds the byte-exact insert cases
+layers/<name>/    files/, GUIDE.md, APPLY.md, layer.json
+layers/turbo/bun.lock  the lockfile for every supported layer
 ```
 
 ## Commands
 
 `bun run check` is the full gate and what CI runs; it takes several minutes
-because it installs and checks every generated variant, and needs rustup for
-station. `bun run check:templates convex-web` checks one template.
+because it installs and checks every combination and recipe, and needs rustup
+for the local-server layer. `bun run check:templates <layer>...` checks only
+the combinations containing every named supported layer and the named
+recipes.
 
-## Working on a template
+## Working on a layer
 
-Template files are only valid once generated (they contain `__PROJECT__`), so
-the root gates skip `templates/`. Iterate in a generated copy, then carry the
+Layer files are only valid once generated (they contain `__PROJECT__`), so
+the root gates skip `layers/`. Iterate in a generated copy, then carry the
 change back into the layer that owns the file:
 
 ```sh
-bun run new convex-web .scratch/app && cd .scratch/app && bun install
+bun run new .scratch/app --layers convex && cd .scratch/app && bun install
 # edit, run `bun run check` / `bun run setup` / `bun run dev` there, then copy back
 ```
 
-`.scratch/` is ignored. When a template's or a flag layer's manifests change,
-run `bun run lock <template>` so its `bun.lock` matches; the check installs
-each variant with `--frozen-lockfile` and fails if a variant resolved a
-package the lockfile lacks. Generated sources that need a running Convex deployment
+`.scratch/` is ignored. When a supported layer's manifests change, run
+`bun run lock` so `layers/turbo/bun.lock` matches; the check installs each
+combination with `--frozen-lockfile` and fails if it resolved a package the
+lockfile lacks. Recipes are not in the lockfile: `add` leaves the install to
+the project. Generated sources that need a running Convex deployment
 (`convex/_generated`, `routeTree.gen.ts`) are refreshed by running `bun run
-setup` and a build in the generated copy and copying them back. Station's
-`packages/native/index.js`, `index.d.ts` and `Cargo.lock` come from `bun run
-setup` in a generated copy the same way (map the project name back to
-`__PROJECT__`); `bun run lock` does not refresh `Cargo.lock`. Station's Cargo
+setup` and a build in the generated copy and copying them back. The local
+server's `packages/native/index.js`, `index.d.ts` and `Cargo.lock` come from
+`bun run setup` in a generated copy the same way (map the project name back
+to `__PROJECT__`); `bun run lock` does not refresh `Cargo.lock`. Its Cargo
 packages (`devices`, `native`) carry no project token: one would reorder
 `Cargo.lock` per name and break `--locked`.
 
-Put a file in the lowest layer that is true for every template using it:
-baseline only for what holds in every stack. Baseline owns CI's `check` job;
-stack-specific jobs go in `_partials/ci-jobs.yml` and toolchain setup before
-the install in `_partials/ci-check-setup.yml`, not a replacement workflow.
-A template adds to a baseline file with a merge file (JSON) or a partial (a section of a text file) rather
-than replacing it, so baseline rules stay in one place.
+## Layer rules
 
-## Adding a template
+- `layer.json`: `name` (the directory), `tier` (`supported` or `recipe`),
+  `provides` and `requires` (capabilities), `anchors` (the anchor names its
+  files declare) and `inserts` (`file`, `at`, `text` as a string or a list
+  of lines). Every layer except the root requires `root`; the root requires
+  `baseline`.
+- Put a file in the lowest layer that is true for every project using it;
+  baseline only for what holds in every stack.
+- A layer extends another layer's file without replacing it: JSON through a
+  merge file, other text through an insert above an anchor. Two layers in
+  one combination writing the same path fail `new`.
+- A difference between combinations goes into a file one layer owns (and a
+  future alternative replaces), never a condition inside a shared file.
+- An insert names an anchor some layer of its requirements declares; tests
+  hold each declared anchor present in the layer's files and absent from
+  JSON. Insert text goes above the anchor with its indentation; it brings its
+  own blank lines and the generator adds or removes none.
+- Every combination `new` can produce must pass its project's `bun run
+  check` with no network services and no accounts. A recipe must pass after
+  `add` on its minimal base (with the files `add` reported as existing
+  replaced by the layer's versions, as an agent merging by hand would).
+- GUIDE.md: title line, then rules with reasons, the example explained,
+  mistakes to avoid and a Remove section. APPLY.md: the steps to wire the
+  layer into an existing project by hand.
+- A layer adding a workspace extends `test/conformance/policy.json` with a
+  `policy.merge.json` and tests its own boundaries in
+  `test/conformance/<layer>-conformance.test.ts`.
+- Pin exact versions. Upgrade shared versions across layers together, then
+  relock.
 
-1. Add `templates/<id>/` with the overlay files, including the partials the
-   baseline includes (`_partials/agents.md`, `_partials/readme.md`,
-   `_partials/context.md`, `_partials/gitignore`)
-   and a `package.merge.json` defining `setup`, `dev`, `check`, `typecheck`
-   and `test` (the hook, CI and worktree script call them).
-2. Register it in `src/templates.ts` with `layers: ["baseline", "<id>"]`.
-3. Run `bun run lock <id>`, then `bun run check:templates <id>`.
-4. Document it in README.md.
-
-## Adding a flag
-
-1. Add a layer directory, such as `templates/<id>-<flag>/`, with the files the
-   flag adds; use merge files and partials for changes to existing files. A
-   flag that adds a workspace extends `test/conformance/policy.json` with a
-   `policy.merge.json`.
-2. Register it under the template's `flags` in `src/templates.ts`.
-3. A flag may add dependencies: its layer carries a `package.merge.json` for
-   each package it changes (or the new workspace's `package.json`). Run
-   `bun run lock <id>`; the template's one `bun.lock` covers every flag, and
-   `bun run new` prunes it to the flags a project turns on. Changing a
-   version the template already pins breaks the variants without the flag.
-4. Keep flags independent. From four flags the check generates a pairwise
-   cover instead of every combination; `.scratch/check-templates.json` lists
-   the variants and results.
-
-## Rules
+## Repository rules
 
 - Copy deliberate choices from the owner's existing projects rather than
   generic templates.
 - The repository is public: no personal names or private repository names in
   any text (say "the owner's existing projects").
-- Every generated project must pass its own `bun run check` with no network
-  services and no accounts; `check:templates` enforces it.
-- Pin exact versions. Upgrade a template's versions together, then relock.
-- Baseline Biome owns the limits for every template; templates add no second
+- Baseline Biome owns the limits for every project; layers add no second
   linter. It omits max-depth (no stable Biome rule; cognitive complexity
   weighs nesting) and `useBlockStatements` (the owner's style is braceless).
-  Station's `scripts/headers.ts` stays station-only.
+  The local server's `scripts/headers.ts` stays with that layer.

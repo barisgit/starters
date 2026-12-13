@@ -1,0 +1,5 @@
+{
+  "scripts": {
+    "cli": "bun apps/cli/src/main.ts"
+  }
+}

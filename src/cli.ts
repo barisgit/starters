@@ -1,134 +1,130 @@
-// `bun run new <template> <target-dir> [--name <name>] [--<flag>...]`
-// The composition root of the generator: it resolves paths and arguments,
-// generates the project, initialises its Git repository, formats and sorts
-// the imports of the files the generator rewrote (JSON merges and the
-// substituted name change line lengths and import order), and prunes the
-// template's lockfile to the flags turned on.
+// `bun run new <dir> [--layers a,b] [--name <name>]` and
+// `bun run add <layer> [<project-dir>]`: argument parsing and output around
+// src/commands.ts.
 
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { generate } from "./generate";
-import {
-  isTemplateId,
-  layersOf,
-  type TemplateDefinition,
-  templates,
-} from "./templates";
+import type { Gap } from "./apply";
+import { addLayer, createProject, defaultLayersRoot } from "./commands";
+import { loadRegistry } from "./layers";
 
-const repoRoot = resolve(import.meta.dir, "..");
-const layersRoot = join(repoRoot, "templates");
-
-function usage(): string {
-  const lines = [
-    "Usage: bun run new <template> <target-dir> [--name <name>] [--<flag>...]",
+async function usage(): Promise<string> {
+  const registry = await loadRegistry(defaultLayersRoot);
+  const rows = [...registry.values()].map((layer) => {
+    const requires =
+      layer.requires.length > 0
+        ? `; requires ${layer.requires.join(", ")}`
+        : "";
+    return `  ${layer.name.padEnd(16)}${layer.tier.padEnd(11)}${layer.title} (provides ${layer.provides.join(", ")}${requires})`;
+  });
+  return [
+    "Usage:",
+    "  bun run new <dir> [--layers a,b,...] [--name <name>]",
+    "  bun run add <layer> [<project-dir>]",
     "",
-    "Generates a project into <target-dir>, which must not exist or be empty.",
-    "The name defaults to the target directory's name.",
+    "new generates a project from supported layers into <dir>, which must not",
+    "exist or be empty; the name defaults to the directory's name. A missing",
+    "required capability is filled by the supported layer providing it.",
+    "add applies a layer (a recipe or a supported one) to a generated project,",
+    "the current directory by default, without overwriting its files.",
     "",
-    "Templates:",
-  ];
-  for (const [id, template] of Object.entries(templates)) {
-    lines.push(`  ${id}  ${template.summary}`);
-    for (const [flag, definition] of Object.entries(template.flags))
-      lines.push(`    --${flag}  ${definition.summary}`);
-  }
-  return lines.join("\n");
+    "Layers:",
+    ...rows,
+  ].join("\n");
 }
 
-function fail(message: string): never {
-  console.error(`${message}\n\n${usage()}`);
+async function fail(message: string): Promise<never> {
+  console.error(`${message}\n\n${await usage()}`);
   process.exit(2);
 }
 
-function parse(argv: string[]): {
-  id: string;
-  template: TemplateDefinition;
-  target: string;
-  name: string;
-  flags: string[];
-} {
-  const id = argv[0];
-  if (id === undefined || id === "--help" || id === "-h") {
-    console.log(usage());
-    process.exit(0);
-  }
-  if (!isTemplateId(id)) fail(`Unknown template "${id}".`);
-  const template: TemplateDefinition = templates[id];
-  const flagOptions = Object.fromEntries(
-    Object.keys(template.flags).map((flag) => [
-      flag,
-      { type: "boolean" as const },
-    ]),
-  );
-  let parsed: ReturnType<typeof parseArgs>;
+function parse(argv: string[]) {
   try {
-    parsed = parseArgs({
-      args: argv.slice(1),
+    return parseArgs({
+      args: argv,
       allowPositionals: true,
-      options: { name: { type: "string" }, ...flagOptions },
+      options: {
+        layers: { type: "string" },
+        name: { type: "string" },
+        help: { type: "boolean", short: "h" },
+      },
     });
   } catch (error) {
-    fail(error instanceof Error ? error.message : String(error));
+    return error instanceof Error ? error.message : String(error);
   }
-  const [targetArg, ...extra] = parsed.positionals;
-  if (targetArg === undefined || extra.length > 0)
-    fail("Give exactly one target directory.");
-  const target = resolve(targetArg);
-  const { name: nameValue, ...flagValues } = parsed.values;
-  const name = typeof nameValue === "string" ? nameValue : basename(target);
-  const flags = Object.keys(flagValues).filter(
-    (flag) => flagValues[flag] === true,
-  );
-  return { id, template, target, name, flags };
 }
 
-async function run(command: string[], cwd: string): Promise<void> {
-  const child = Bun.spawn(command, { cwd, stdout: "ignore", stderr: "pipe" });
-  const code = await child.exited;
-  if (code !== 0)
-    throw new Error(
-      `${command.join(" ")} failed in ${cwd}:\n${await child.stderr.text()}`,
-    );
-}
-
-const { id, template, target, name, flags } = parse(Bun.argv.slice(2));
-try {
-  const result = await generate({
-    layersRoot,
-    layers: layersOf(template, flags),
-    name,
+async function runNew(positionals: string[], layers?: string, name?: string) {
+  const [dir, ...extra] = positionals;
+  if (dir === undefined || extra.length > 0)
+    await fail("Give exactly one target directory.");
+  const target = resolve(dir ?? "");
+  const requested = (layers ?? "")
+    .split(",")
+    .map((layer) => layer.trim())
+    .filter((layer) => layer !== "");
+  const resolved = await createProject({
     target,
+    name: name ?? basename(target),
+    layers: requested,
   });
-  await run(["git", "init", "--quiet", "-b", "main"], target);
-  if (result.reformat.length > 0)
-    await run(
-      [
-        join(repoRoot, "node_modules/.bin/biome"),
-        "check",
-        "--write",
-        "--linter-enabled=false",
-        "--files-ignore-unknown=true",
-        "--no-errors-on-unmatched",
-        ...result.reformat,
-      ],
-      target,
-    );
-  // A template's bun.lock covers every flag. With some flags off, Bun drops
-  // what the project does not use, resolving the rest from the lockfile, so
-  // the project passes `bun install --frozen-lockfile`.
-  const flagsOff = Object.keys(template.flags).filter(
-    (flag) => !flags.includes(flag),
-  );
-  if (
-    flagsOff.length > 0 &&
-    (await Bun.file(join(target, "bun.lock")).exists())
-  )
-    await run([process.execPath, "install", "--lockfile-only"], target);
-  const flagText = flags.length === 0 ? "" : ` (${flags.join(", ")})`;
   console.log(
-    `Generated ${id}${flagText} as "${name}" in ${target}: ${result.files.length} files.\nNext: cd ${target} && bun install, then follow README.md.`,
+    `Generated ${resolved.layers.map((layer) => layer.name).join(", ")} in ${target}.\nNext: cd ${target} && bun install, then follow README.md.`,
   );
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
 }
+
+function describeGap(gap: Gap): string {
+  const where = gap.anchor === undefined ? "" : ` (starters:${gap.anchor})`;
+  switch (gap.problem) {
+    case "exists":
+      return `${gap.path}: exists, not overwritten; the layer's version is ${gap.source ?? ""}`;
+    case "no-merge-target":
+      return `${gap.path}: missing, so its merge file was not applied`;
+    case "not-plain-json":
+      return `${gap.path}: not plain JSON, so its merge file was not applied`;
+    case "no-file":
+      return `${gap.path}: missing, so nothing was inserted${where}`;
+    case "no-anchor":
+      return `${gap.path}: no anchor${where}, so nothing was inserted`;
+  }
+}
+
+async function runAdd(positionals: string[]) {
+  const [layer, dir, ...extra] = positionals;
+  if (layer === undefined || extra.length > 0)
+    await fail("Give one layer and at most one project directory.");
+  const root = resolve(dir ?? ".");
+  const result = await addLayer({ root, layer: layer ?? "" });
+  const applied = result.plan.apply.map((entry) => entry.name);
+  console.log(`Applied ${applied.join(", ")} to ${root}.`);
+  for (const replaced of result.replaced) console.log(`  replaced ${replaced}`);
+  for (const entry of result.plan.apply) {
+    const gaps = result.gaps.filter((gap) => gap.layer === entry.name);
+    if (gaps.length === 0) continue;
+    const apply = await Bun.file(join(entry.dir, "APPLY.md")).text();
+    console.log(
+      `\n${entry.name} is not fully applied:\n${gaps.map((gap) => `  ${describeGap(gap)}`).join("\n")}\nFinish it by hand with ${join(entry.dir, "APPLY.md")}:\n\n${apply}`,
+    );
+  }
+  console.log("Next: bun install, then bun run check.");
+}
+
+const [command, ...rest] = Bun.argv.slice(2);
+const parsed = parse(rest);
+if (typeof parsed === "string") await fail(parsed);
+else if (command === undefined || parsed.values.help === true)
+  console.log(await usage());
+else
+  try {
+    if (command === "new")
+      await runNew(
+        parsed.positionals,
+        parsed.values.layers,
+        parsed.values.name,
+      );
+    else if (command === "add") await runAdd(parsed.positionals);
+    else await fail(`Unknown command "${command}".`);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }

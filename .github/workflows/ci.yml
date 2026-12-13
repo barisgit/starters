@@ -16,11 +16,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      # The station template builds Rust; install the toolchain its
+      # The local-server layer builds Rust; install the toolchain its
       # rust-toolchain.toml pins once, before its parallel cargo tasks.
       - run: rustup toolchain install
-        working-directory: templates/station
+        working-directory: layers/local-server/files
       - run: bun install --frozen-lockfile
-      # Lint, typecheck and unit tests here, then every template variant
-      # generated into a temp dir with its own install and check.
+      # Lint, typecheck and unit tests here, then every layer combination
+      # and recipe generated into a temp dir with its own install and check.
       - run: bun run check

@@ -1,0 +1,284 @@
+// The layer registry: every directory under layers/ with a layer.json, and
+// the rules that turn a request into an ordered set of layers. A layer
+// provides capabilities and requires others; two layers providing one
+// capability conflict, and a missing capability is filled by the one
+// supported layer that provides it.
+
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
+
+/** `supported` layers make up new projects; `recipe` layers are only added. */
+export const tiers = ["supported", "recipe"] as const;
+export type Tier = (typeof tiers)[number];
+
+/** Text a layer puts directly above an anchor line in a project file. */
+export type Insert = {
+  readonly file: string;
+  /** The anchor's name: the `x` of a `starters:x` comment. */
+  readonly at: string;
+  /** The lines to insert, each ending in a newline. */
+  readonly text: string;
+};
+
+export type Layer = {
+  readonly name: string;
+  readonly tier: Tier;
+  readonly provides: readonly string[];
+  readonly requires: readonly string[];
+  /** Anchor names this layer's files declare. */
+  readonly anchors: readonly string[];
+  readonly inserts: readonly Insert[];
+  /** The layer's directory: files/, GUIDE.md, APPLY.md, layer.json. */
+  readonly dir: string;
+  /** The guide's title, its first line without the `# `. */
+  readonly title: string;
+};
+
+export type Registry = ReadonlyMap<string, Layer>;
+
+/** The capability every project needs exactly one provider of. */
+export const rootCapability = "root";
+
+function fail(path: string, message: string): never {
+  throw new Error(`${path}: ${message}`);
+}
+
+function stringList(value: unknown, path: string, key: string): string[] {
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string"))
+    fail(path, `"${key}" must be a list of strings.`);
+  return value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * `text` is a string, whose last line may omit its newline, or a list of
+ * lines; an empty line in either is a blank line to insert.
+ */
+function insertText(value: unknown, path: string): string {
+  if (typeof value === "string")
+    return value.endsWith("\n") ? value : `${value}\n`;
+  return stringList(value, path, "inserts[].text")
+    .map((line) => `${line}\n`)
+    .join("");
+}
+
+type InsertJson = { file?: unknown; at?: unknown; text?: unknown };
+
+function parseInsert(value: unknown, path: string): Insert {
+  const json: InsertJson = isRecord(value) ? value : {};
+  if (typeof json.file !== "string" || typeof json.at !== "string")
+    fail(path, "each insert needs a string `file` and `at`.");
+  return { file: json.file, at: json.at, text: insertText(json.text, path) };
+}
+
+type LayerJson = {
+  name?: unknown;
+  tier?: unknown;
+  provides?: unknown;
+  requires?: unknown;
+  anchors?: unknown;
+  inserts?: unknown;
+};
+
+/** Validates a parsed layer.json; `name` must match the directory. */
+export function parseLayer(
+  value: unknown,
+  name: string,
+  dir: string,
+  title: string,
+): Layer {
+  const path = join(dir, "layer.json");
+  if (!isRecord(value)) fail(path, "must be a JSON object.");
+  const json: LayerJson = value;
+  if (json.name !== name) fail(path, `"name" must be "${name}".`);
+  const tier = tiers.find((candidate) => candidate === json.tier);
+  if (tier === undefined) fail(path, `"tier" must be ${tiers.join(" or ")}.`);
+  const inserts = json.inserts ?? [];
+  if (!Array.isArray(inserts)) fail(path, `"inserts" must be a list.`);
+  return {
+    name,
+    tier,
+    provides: stringList(json.provides, path, "provides"),
+    requires: stringList(json.requires, path, "requires"),
+    anchors: stringList(json.anchors ?? [], path, "anchors"),
+    inserts: inserts.map((insert) => parseInsert(insert, path)),
+    dir,
+    title,
+  };
+}
+
+/** Reads every layer under `root`. */
+export async function loadRegistry(root: string): Promise<Registry> {
+  const registry = new Map<string, Layer>();
+  const entries = await readdir(root, { withFileTypes: true });
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!entry.isDirectory()) continue;
+    const dir = join(root, entry.name);
+    const guide = await Bun.file(join(dir, "GUIDE.md")).text();
+    const title = guide.split("\n", 1)[0]?.replace(/^# /, "") ?? "";
+    const json: unknown = await Bun.file(join(dir, "layer.json")).json();
+    registry.set(entry.name, parseLayer(json, entry.name, dir, title));
+  }
+  return registry;
+}
+
+function layerNamed(registry: Registry, name: string): Layer {
+  const layer = registry.get(name);
+  if (layer === undefined)
+    throw new Error(
+      `Unknown layer "${name}". Layers: ${[...registry.keys()].join(", ")}.`,
+    );
+  return layer;
+}
+
+/** The supported layer that provides `capability`, which `needer` requires. */
+function provider(
+  registry: Registry,
+  needer: string,
+  capability: string,
+): Layer {
+  const candidates = [...registry.values()].filter(
+    (candidate) =>
+      candidate.tier === "supported" && candidate.provides.includes(capability),
+  );
+  const [only, ...others] = candidates;
+  if (only === undefined)
+    throw new Error(
+      `${needer} requires "${capability}", which no supported layer provides.`,
+    );
+  if (others.length > 0)
+    throw new Error(
+      `${needer} requires "${capability}": choose one of ${candidates.map((candidate) => candidate.name).join(", ")}.`,
+    );
+  return only;
+}
+
+/** Adds the providers of every missing requirement, transitively. */
+function fill(registry: Registry, chosen: Map<string, Layer>): void {
+  const pending = [...chosen.values()];
+  for (let layer = pending.pop(); layer; layer = pending.pop())
+    for (const capability of layer.requires) {
+      const provided = [...chosen.values()].some((candidate) =>
+        candidate.provides.includes(capability),
+      );
+      if (provided) continue;
+      const added = provider(registry, layer.name, capability);
+      chosen.set(added.name, added);
+      pending.push(added);
+    }
+}
+
+function refuseConflicts(layers: readonly Layer[]): void {
+  const byCapability = new Map<string, string[]>();
+  for (const layer of layers)
+    for (const capability of layer.provides)
+      byCapability.set(capability, [
+        ...(byCapability.get(capability) ?? []),
+        layer.name,
+      ]);
+  for (const [capability, names] of byCapability)
+    if (names.length > 1)
+      throw new Error(
+        `${names.join(" and ")} both provide "${capability}"; choose one.`,
+      );
+}
+
+/**
+ * Providers before the layers requiring them; among layers whose
+ * requirements are met, `present` ones keep their order first, then by name.
+ */
+function ordered(
+  layers: readonly Layer[],
+  present: readonly string[],
+): Layer[] {
+  const rank = (layer: Layer) => {
+    const index = present.indexOf(layer.name);
+    return index === -1 ? present.length : index;
+  };
+  const remaining = [...layers].sort(
+    (a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name),
+  );
+  const result: Layer[] = [];
+  while (remaining.length > 0) {
+    const index = remaining.findIndex((layer) =>
+      layer.requires.every(
+        (capability) =>
+          !remaining.some(
+            (other) => other !== layer && other.provides.includes(capability),
+          ),
+      ),
+    );
+    const [next] = remaining.splice(Math.max(index, 0), 1);
+    if (next !== undefined) result.push(next);
+  }
+  return result;
+}
+
+export type PlanOptions = {
+  /** Layers the project already has, in their applied order. */
+  readonly present?: readonly string[];
+  /** Layers asked for by name. */
+  readonly requested: readonly string[];
+  /** Whether recipes may be asked for (`add`) or not (`new`). */
+  readonly recipes: boolean;
+  /** For the union lockfile only: keep layers that provide the same capability. */
+  readonly allowConflicts?: boolean;
+};
+
+export type Plan = {
+  /** Every layer of the project, in applying order. */
+  readonly layers: readonly Layer[];
+  /** The layers to apply now: new ones and those asked for again. */
+  readonly apply: readonly Layer[];
+};
+
+/** Resolves a request against the registry and the project's layers. */
+export function plan(registry: Registry, options: PlanOptions): Plan {
+  const present = options.present ?? [];
+  const chosen = new Map<string, Layer>();
+  for (const name of present) chosen.set(name, layerNamed(registry, name));
+  for (const name of options.requested) {
+    const layer = layerNamed(registry, name);
+    if (layer.tier === "recipe" && !options.recipes)
+      throw new Error(
+        `${name} is a recipe: generate the project, then \`bun run add ${name} <dir>\`.`,
+      );
+    chosen.set(name, layer);
+  }
+  const hasRoot = [...chosen.values()].some((layer) =>
+    layer.provides.includes(rootCapability),
+  );
+  if (!hasRoot) {
+    const root = provider(registry, "every project", rootCapability);
+    chosen.set(root.name, root);
+  }
+  fill(registry, chosen);
+  const layers = [...chosen.values()];
+  if (options.allowConflicts !== true) refuseConflicts(layers);
+  const all = ordered(layers, present);
+  return {
+    layers: all,
+    apply: all.filter(
+      (layer) =>
+        !present.includes(layer.name) || options.requested.includes(layer.name),
+    ),
+  };
+}
+
+/**
+ * Every anchor an insert of `layers` names must be declared by one of
+ * `layers`; returns the inserts that break this.
+ */
+export function undeclaredInserts(
+  layers: readonly Layer[],
+): { layer: string; insert: Insert }[] {
+  const declared = new Set(layers.flatMap((layer) => layer.anchors));
+  return layers.flatMap((layer) =>
+    layer.inserts
+      .filter((insert) => !declared.has(insert.at))
+      .map((insert) => ({ layer: layer.name, insert })),
+  );
+}

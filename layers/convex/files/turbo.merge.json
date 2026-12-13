@@ -1,0 +1,10 @@
+{
+  "tasks": {
+    "build": {
+      "dependsOn": ["transit"],
+      "env": ["CONVEX_URL", "CONVEX_SITE_URL", "NITRO_PRESET"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/backend/.env.local"],
+      "outputs": ["dist/**", ".output/**", ".vercel/output/**"]
+    }
+  }
+}
