@@ -22,7 +22,9 @@ quality-baseline.tsv        accepted limit debt, which may only shrink
 ```
 
 Anchors: `cargo-dependencies` in `Cargo.toml` (layers add their pinned
-crates), `ci-setup` and `ci-jobs` in `ci.yml`.
+crates), `tasks` in `moon.yml` (root tasks), `toolchains` in
+`.moon/toolchains.yml`, `prototools` in `.prototools`, `ci-setup` and
+`ci-jobs` in `ci.yml`.
 
 ## Commands
 

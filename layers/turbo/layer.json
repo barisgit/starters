@@ -3,7 +3,8 @@
   "tier": "supported",
   "provides": [
     "root",
-    "turbo"
+    "turbo",
+    "bun-workspaces"
   ],
   "requires": [
     "baseline",

@@ -60,4 +60,4 @@ An app imports `@__PROJECT__/ui` for components and `@import "@__PROJECT__/ui/st
 
 ## Remove
 
-Delete a component by removing its file and its line in `src/index.ts`, then its story (when the project has Storybook) and every screen import; `bun run check` finds the rest. Removing the kit entirely means replacing every `@__PROJECT__/ui` import and the stylesheet import in each app.
+Delete a component by removing its file and its line in `src/index.ts`, then its story (when the project has Storybook) and every screen import; the project's gate finds the rest. Removing the kit entirely means replacing every `@__PROJECT__/ui` import and the stylesheet import in each app.

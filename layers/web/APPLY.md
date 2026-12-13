@@ -11,4 +11,4 @@
    its dependencies, allow `packages/ui` in its `policy.json` imports, and start
    its stylesheet with `@import "@__PROJECT__/ui/styles.css";` and
    `@source "./";`.
-4. `bun install`, `bun run fix` (formats and sorts imports in what you copied or merged), then `bun run check`.
+4. `bun install`, `bun run fix` (formats and sorts imports in what you copied or merged), then the project's gate (`bun run check`, or `moon run :check` on moon).

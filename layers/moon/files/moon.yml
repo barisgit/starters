@@ -27,6 +27,7 @@ tasks:
   quality:
     command: 'cargo xtask quality'
     inputs: ['@group(rust)']
+  # starters:tasks
   check:
     deps: ['fmt', 'clippy', 'test', 'quality']
   fix:

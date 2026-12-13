@@ -1,0 +1,17 @@
+# The moon workspace: the root project (moon.yml) holds the Cargo
+# workspace's tasks; each Bun workspace in apps/ and packages/ is a project
+# named after its directory, with its package.json scripts as tasks.
+projects:
+  globs: ['apps/*', 'packages/*']
+  sources:
+    root: '.'
+
+vcs:
+  defaultBranch: 'main'
+  # moon writes the hook to .moon/hooks and points core.hooksPath at it on
+  # its first run, so a fresh checkout needs no setup step. It checks only
+  # when staged files touch a task's inputs, from moon's cache otherwise.
+  hooks:
+    pre-commit:
+      - 'moon run :fmt :clippy :quality :lint :typecheck --affected --status staged'
+  sync: true

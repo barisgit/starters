@@ -129,6 +129,28 @@ describe("plan", () => {
   });
 });
 
+test("of two providers, the one that fits the root fills a requirement", () => {
+  const glue = registryOf(
+    layer("base", { provides: ["base"], requires: [] }),
+    layer("turbo", { provides: ["root", "turbo", "ws"], requires: ["base"] }),
+    layer("moon", { provides: ["root", "moon"], requires: ["base"] }),
+    layer("glue", { tier: "part", provides: ["ws"], requires: ["moon"] }),
+    layer("kit", { requires: ["root", "ws"] }),
+    layer("service", { requires: ["moon", "kit"] }),
+  );
+  const resolve = (requested: string[]) =>
+    names(plan(glue, { requested, recipes: false }).layers);
+  expect(resolve(["kit"])).toEqual(["base", "turbo", "kit"]);
+  expect(resolve(["moon", "kit"])).toEqual(["base", "moon", "glue", "kit"]);
+  expect(resolve(["service"])).toEqual([
+    "base",
+    "moon",
+    "glue",
+    "kit",
+    "service",
+  ]);
+});
+
 test("an insert into an anchor no layer of the set declares is found", () => {
   const writer = parseLayer(
     {

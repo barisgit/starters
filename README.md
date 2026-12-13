@@ -31,9 +31,10 @@ need Docker for their local Postgres; `bun run check` does not.
 | `baseline` | supported | baseline | | AGENTS.md, OpenSpec, CONTEXT.md, README, worktree script. Always present. |
 | `typescript` | part | typescript | baseline | Biome, strict TypeScript, Bun, boundary conformance scan; holds the Bun lockfile. |
 | `rust` | part | rust | | The pinned Rust toolchain and rustfmt edition. |
-| `turbo` | supported | root, turbo | baseline, typescript | Turborepo root with Bun workspaces in `apps/` and `packages/`, hook and CI. The default root. |
+| `turbo` | supported | root, turbo, bun-workspaces | baseline, typescript | Turborepo root with Bun workspaces in `apps/` and `packages/`, hook and CI. The default root. |
 | `moon` | supported | root, moon | baseline, rust | moon root over a Cargo workspace in `crates/`: workspace lints, limits, `cargo xtask quality`, `moon run :check`, hook and CI. |
-| `web` | supported | web | turbo | Base UI kit in `packages/ui`: light and dark themes, brand tokens. |
+| `web` | supported | web | root, typescript, bun-workspaces | Base UI kit in `packages/ui`: light and dark themes, brand tokens. |
+| `moon-bun` | part | bun-workspaces | moon, typescript | Bun workspaces under moon: `apps/*` and `packages/*` as moon projects, their scripts as tasks of `moon run :check`. |
 | `web-app` | part | web-app | turbo, web | The web app's shell, sign-in, `packages/domain` and journey harness, shared by convex and sql. |
 | `convex` | supported | backend, convex, auth | turbo, web, web-app | TanStack Start app on Convex with Better Auth, Playwright + axe journeys, Vercel config. |
 | `local-server` | supported | backend, server | turbo, web, rust | Local server owning devices: Bun.serve page + oRPC API, Rust crate behind a napi-rs addon. |
@@ -66,7 +67,7 @@ reported. After merging by hand, run `bun run fix` in the project.
 
 | Command | What it does |
 |---|---|
-| `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers (a pairwise cover beyond sixteen), every recipe on its minimal base and all recipes added to one base, each generated into a temp dir with its own install and gate (`bun run check`, or `moon run :check` on moon); `add` must report nothing. CI runs this. |
+| `bun run check` | Lint, typecheck and unit tests here, then every combination of supported layers (a pairwise cover beyond twenty), every recipe on its minimal base and all recipes added to one base, each generated into a temp dir with its own install and gate (`bun run check`, or `moon run :check` on moon); `add` must report nothing. CI runs this. |
 | `bun run check:templates [layer...]` | Only the generated part, optionally for some layers. Writes `.scratch/check-templates.json`; a failing project's directory is kept and printed. |
 | `bun run e2e <layer>` | Generates a project with the layer and runs its CI's e2e job steps: the browser journeys on the dev and the built server (Docker for sql). CI runs it for convex and sql. |
 | `bun run lock` | Refreshes `layers/typescript/bun.lock`, which covers every supported layer, after a layer's manifests change. |

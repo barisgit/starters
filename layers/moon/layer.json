@@ -12,7 +12,10 @@
   "anchors": [
     "cargo-dependencies",
     "ci-setup",
-    "ci-jobs"
+    "ci-jobs",
+    "prototools",
+    "toolchains",
+    "tasks"
   ],
   "check": [
     [

@@ -5,7 +5,9 @@
     "web"
   ],
   "requires": [
-    "turbo"
+    "root",
+    "typescript",
+    "bun-workspaces"
   ],
   "anchors": [],
   "inserts": []

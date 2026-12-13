@@ -1,0 +1,65 @@
+{
+  "name": "moon-bun",
+  "tier": "part",
+  "provides": [
+    "bun-workspaces"
+  ],
+  "requires": [
+    "moon",
+    "typescript"
+  ],
+  "anchors": [],
+  "replaces": [
+    ".moon/workspace.yml"
+  ],
+  "inserts": [
+    {
+      "file": ".prototools",
+      "at": "prototools",
+      "text": [
+        "# The Bun package.json `packageManager` names; moon runs `bun install`",
+        "# itself before a Bun task.",
+        "bun = \"1.4.4\""
+      ]
+    },
+    {
+      "file": ".moon/toolchains.yml",
+      "at": "toolchains",
+      "text": [
+        "# Bun workspaces: each package.json script is a moon task (`bun run`).",
+        "javascript:",
+        "  packageManager: 'bun'",
+        "  inferTasksFromScripts: true",
+        "bun: {}"
+      ]
+    },
+    {
+      "file": "moon.yml",
+      "at": "tasks",
+      "text": [
+        "# TypeScript at the root; `check` runs these through .moon/tasks/bun.yml.",
+        "# Declared, not inferred from package.json: moon takes the `-w` in",
+        "# `--error-on-warnings` for watch mode and would keep lint out of CI. Root",
+        "# tasks have no default inputs, so each lists what it reads.",
+        "lint:",
+        "  command: 'biome check --error-on-warnings .'",
+        "  inputs: &typescript",
+        "    - '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,html}'",
+        "    - '!crates/**'",
+        "typecheck:",
+        "  command: 'tsc'",
+        "  inputs: *typescript",
+        "conformance:",
+        "  command: 'bun test ./test'",
+        "  inputs: *typescript"
+      ]
+    },
+    {
+      "file": "README.md",
+      "at": "checks",
+      "text": [
+        "| `bun run fix` | Formats the TypeScript and applies safe lint fixes. |"
+      ]
+    }
+  ]
+}
