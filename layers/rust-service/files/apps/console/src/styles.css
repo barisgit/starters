@@ -1,0 +1,4 @@
+/* The page's stylesheet: the ui package's theme and base rules, and
+   Tailwind scanning this app's sources too. */
+@import "@__PROJECT__/ui/styles.css";
+@source "./";

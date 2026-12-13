@@ -1,0 +1,415 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "__PROJECT__",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/items": {
+      "get": {
+        "summary": "List items, optionally by status, with counts over all items",
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "description": "Only items with this status.",
+            "schema": {
+              "description": "Only items with this status.",
+              "$ref": "#/components/schemas/Status"
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items asked for, and counts over all items.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID: a value the API refuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: the server failed; its log has the cause",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add an open item",
+        "operationId": "addItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewItem"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "A titled thing to do.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID: a value the API refuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: the server failed; its log has the cause",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/items/{id}/status": {
+      "put": {
+        "summary": "Set an item's status; `changed` is false when it already had it",
+        "operationId": "setItemStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusChanged"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no item has the id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID: a value the API refuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: the server failed; its log has the cause",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/items/{id}": {
+      "delete": {
+        "summary": "Remove an item; its id is not used again",
+        "operationId": "removeItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A titled thing to do.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no item has the id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID: a value the API refuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: the server failed; its log has the cause",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "description": "Every error response.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "description": "For people; branch on `code`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "ErrorCode": {
+        "oneOf": [
+          {
+            "description": "A value the API refuses: a title, status, id or body (422).",
+            "type": "string",
+            "const": "INVALID"
+          },
+          {
+            "description": "No item has the id (404).",
+            "type": "string",
+            "const": "NOT_FOUND"
+          },
+          {
+            "description": "The server failed; its log has the cause (500).",
+            "type": "string",
+            "const": "INTERNAL"
+          }
+        ]
+      },
+      "Item": {
+        "description": "A titled thing to do.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique, and never reused after a removal.",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status"
+        ]
+      },
+      "ItemList": {
+        "description": "The items asked for, and counts over all items.",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          }
+        },
+        "required": [
+          "items",
+          "summary"
+        ]
+      },
+      "ItemPath": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "ListQuery": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Only items with this status.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Status"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "NewItem": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Trimmed, then 1 to 120 characters with no control characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "Status": {
+        "description": "Whether an item still needs doing. Mirrors `app_core::Status`.",
+        "type": "string",
+        "enum": [
+          "open",
+          "done"
+        ]
+      },
+      "StatusChanged": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "description": "False when the item already had the status.",
+            "type": "boolean"
+          },
+          "item": {
+            "$ref": "#/components/schemas/Item"
+          }
+        },
+        "required": [
+          "item",
+          "changed"
+        ]
+      },
+      "StatusUpdate": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Summary": {
+        "description": "How many items are in each status.",
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          },
+          "open": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "open",
+          "done"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# The drift test reads the service's document, outside this workspace, so
+# a regenerated openapi.json reruns it.
+tasks:
+  test:
+    command: 'bun test'
+    inputs: ['src/**/*', '/crates/service/openapi.json']

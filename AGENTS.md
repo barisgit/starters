@@ -59,10 +59,14 @@ server's `packages/native/index.js`, `index.d.ts` and `Cargo.lock` come from
 `bun run setup` in a generated copy the same way (map the project name back
 to `__PROJECT__`); `bun run lock` does not refresh `Cargo.lock`. Cargo
 package names carry no project token (local-server's `devices`, `native`;
-the moon layers' `xtask`, `app-core`, `app-cli`): one would reorder
+the moon layers' `xtask`, `app-core`, `app-cli`, `app-service`): one would reorder
 `Cargo.lock` per name and break `--locked`. A binary may carry it. Each moon
 layer with crates carries the `Cargo.lock` of its combination and
 `replaces` the one below; refresh it with a build in a generated copy.
+rust-service's `crates/service/openapi.json` comes from `cargo run -p
+app-service -- openapi` and `apps/console/src/api/schema.gen.ts` from `bun
+run generate` in `apps/console`, both in a generated copy; tests fail while
+either is stale.
 
 ## Layer rules
 

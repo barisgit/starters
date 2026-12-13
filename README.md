@@ -13,6 +13,7 @@ bun install
 bun run new ../my-app --layers convex           # name defaults to the directory name
 bun run new ../my-rig --layers cli --name my-rig
 bun run new ../my-tool --layers rust-cli         # moon root, Rust library and CLI
+bun run new ../my-svc --layers rust-service      # moon root, Rust daemon: API, socket clients, page
 bun run add storybook ../my-app                 # add a layer to a generated project
 bun run new --help                              # layers, tiers and capabilities
 ```
@@ -43,6 +44,7 @@ need Docker for their local Postgres; `bun run check` does not.
 | `cli` | supported | cli | server | Agent CLI (stricli) for the local server: JSON output, fixed exit codes. |
 | `rust-lib` | supported | library | moon | `crates/core`: a pure, `no_std` library with the items example, unit, property and snapshot tests, doctests. |
 | `rust-cli` | supported | cli | moon, library | clap CLI over the library: JSON envelope with typed diagnostics, fixed exit codes, layered config, integration tests. |
+| `rust-service` | supported | cli, backend | moon, library, web | One binary: `run` is the daemon (axum API with OpenAPI, SQLite, systemd notify), the other commands its clients over a unix socket; a page on the UI kit with a client generated from `openapi.json`. |
 | `i18n` | recipe | i18n | convex, web | English and Slovenian copy (i18next), typed keys, language menu. |
 | `storybook` | recipe | storybook | web | Storybook with a story per kit component, rendered with axe. |
 | `convex-selfhost` | recipe | convex-selfhost | convex | Docker Compose self-hosted Convex backend and dashboard. |
@@ -50,11 +52,15 @@ need Docker for their local Postgres; `bun run check` does not.
 `new` takes supported layers and fills what they require, so `--layers cli`
 gives baseline, turbo, web, local-server and cli (with the typescript and
 rust parts), `--layers rust-cli` gives baseline, moon, rust-lib and
-rust-cli (with the rust part), and `--layers sql` brings the `web-app`
-part. A part is never asked for by name. The root is turbo unless a layer
-requires moon. Two layers providing one capability are refused: convex,
-local-server and sql all provide `backend`; `cli` and `rust-cli` both
-provide `cli`; a turbo layer and a moon layer both bring a `root`.
+rust-cli (with the rust part), `--layers rust-service` gives baseline,
+moon, rust-lib, web and rust-service (with the rust, typescript and
+moon-bun parts), and `--layers sql` brings the `web-app` part. A part is
+never asked for by name. The root is turbo unless a layer requires moon;
+`web` works on either, its Bun workspaces glued in by turbo or, under moon,
+the moon-bun part. Two layers providing one capability are refused: convex,
+local-server, sql and rust-service all provide `backend`; `cli`, `rust-cli`
+and `rust-service` provide `cli`; a turbo layer and a moon layer both bring
+a `root`.
 Recipes are added to a generated project: `add` copies the files the project
 lacks, merges JSON, fills `starters:` anchors, runs `biome check --write` on
 what it wrote, and reports what it could not do with the layer's APPLY.md

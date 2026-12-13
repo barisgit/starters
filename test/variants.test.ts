@@ -18,6 +18,9 @@ test("every combination of this repository's supported layers is checked", async
     "baseline,rust,typescript,turbo,web,local-server,cli",
   );
   expect(joined).toContain("baseline,rust,moon,rust-lib,rust-cli");
+  expect(joined).toContain(
+    "baseline,rust,moon,rust-lib,typescript,moon-bun,web,rust-service",
+  );
 });
 
 function layer(name: string, provides: string[], requires: string[]): Layer {

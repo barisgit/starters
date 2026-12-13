@@ -1,0 +1,81 @@
+{
+  "name": "rust-service",
+  "tier": "supported",
+  "provides": [
+    "cli",
+    "backend"
+  ],
+  "requires": [
+    "moon",
+    "library",
+    "web"
+  ],
+  "anchors": [],
+  "replaces": [
+    "Cargo.lock"
+  ],
+  "inserts": [
+    {
+      "file": "Cargo.toml",
+      "at": "cargo-dependencies",
+      "text": [
+        "aide = \"=0.16.0-alpha.4\"",
+        "axum = { version = \"=0.8.9\", default-features = false }",
+        "clap = { version = \"=4.6.10\", features = [\"derive\"] }",
+        "hyper = \"=1.13.1\"",
+        "hyper-util = \"=0.1.22\"",
+        "rusqlite = { version = \"=0.43.0\", default-features = false }",
+        "rusqlite_migration = \"=2.9.0\"",
+        "schemars = \"=1.2.3\"",
+        "sd-notify = \"=0.5.0\"",
+        "tempfile = \"=3.27.0\"",
+        "tokio = \"=1.54.2\"",
+        "tower = \"=0.5.3\"",
+        "tower-http = \"=0.7.1\"",
+        "tracing = { version = \"=0.1.44\", default-features = false }",
+        "tracing-subscriber = { version = \"=0.3.23\", default-features = false }"
+      ]
+    },
+    {
+      "file": "README.md",
+      "at": "readme",
+      "text": [
+        "## Service",
+        "",
+        "One binary: `run` is the daemon, the other commands are its clients over a",
+        "unix socket. The page in `apps/console` uses the same API.",
+        "",
+        "```sh",
+        "moon run console:build                                      # the page, into apps/console/dist",
+        "cargo run -p app-service -- run --web apps/console/dist   # http://127.0.0.1:8090/",
+        "cargo run -p app-service -- items add \"Buy milk\"           # in a second shell",
+        "cargo run -p app-service -- items list --json",
+        "cargo run -p app-service -- --help                         # commands, exit codes",
+        "```",
+        "",
+        "`bun run --cwd apps/console dev` serves the page with reload on :5173 against",
+        "a running daemon. After changing a route or an API type, write the document",
+        "and the page's types again:",
+        "",
+        "```sh",
+        "cargo run -p app-service -- openapi > crates/service/openapi.json",
+        "bun run --cwd apps/console generate",
+        "```",
+        "",
+        "`crates/service/deploy/` holds a systemd unit to start from.",
+        ""
+      ]
+    },
+    {
+      "file": "CONTEXT.md",
+      "at": "context",
+      "text": [
+        "- **Daemon**: the `run` process; the only one that opens the database. Serves",
+        "  the API on its socket and its TCP address, and the page.",
+        "- **Socket**: the daemon's unix socket; the command line's `items` commands",
+        "  are clients over it.",
+        "- **Console**: the page in `apps/console`, a client of the same API."
+      ]
+    }
+  ]
+}

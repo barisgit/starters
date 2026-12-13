@@ -1,0 +1,22 @@
+---
+source: crates/service/tests/api.rs
+expression: open
+---
+{
+  "items": [
+    {
+      "id": 1,
+      "status": "open",
+      "title": "Buy milk"
+    },
+    {
+      "id": 3,
+      "status": "open",
+      "title": "Call the plumber"
+    }
+  ],
+  "summary": {
+    "done": 1,
+    "open": 2
+  }
+}

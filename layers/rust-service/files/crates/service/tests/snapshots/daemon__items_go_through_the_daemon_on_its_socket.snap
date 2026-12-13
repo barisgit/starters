@@ -1,0 +1,22 @@
+---
+source: crates/service/tests/daemon.rs
+expression: again
+---
+{
+  "diagnostics": [
+    {
+      "code": "UNCHANGED",
+      "message": "item 1 is already done",
+      "severity": "warning"
+    }
+  ],
+  "ok": true,
+  "result": {
+    "changed": false,
+    "item": {
+      "id": 1,
+      "status": "done",
+      "title": "Buy milk"
+    }
+  }
+}
