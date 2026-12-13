@@ -86,8 +86,8 @@ run `bunx playwright-core install chromium` in `apps/storybook`.
    `docs/layers/storybook.md`.
 2. Undo the merges: scripts `storybook` and `test:stories` in `package.json`;
    the `apps/storybook/scripts/**` override in `biome.json`;
-   `@storybook/react-vite` in `packages/ui/package.json`; `stories` in
-   `packages/ui/tsconfig.json`'s `include`; the `apps/storybook` entry in
+   `@storybook/react-vite` and `lucide-react` in `packages/ui/package.json`;
+   `stories` and `skipLibCheck` in `packages/ui/tsconfig.json`; the `apps/storybook` entry in
    `test/conformance/policy.json`.
 3. Undo the inserts: the "Storybook" section in `README.md`, the `stories`
    job in `.github/workflows/ci.yml` and this layer's line in `AGENTS.md`.

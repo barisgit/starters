@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { chmod, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { applyLayer, deepMerge, recordedLayers } from "../src/apply";
+import {
+  applyLayer,
+  type Difference,
+  deepMerge,
+  recordedLayers,
+} from "../src/apply";
 import { loadRegistry } from "../src/layers";
 import { build, layersAt, newProject, tempDir, writeTree } from "./helpers";
 
@@ -143,6 +148,28 @@ describe("add", () => {
     ]);
   });
 
+  test("re-adding a layer keeps the project's JSON values and reports the layer's", async () => {
+    const layersRoot = await sampleRoot();
+    const { project } = await build(["feature"], { layersRoot });
+    const path = join(project.root, "package.json");
+    const before = JSON.parse(await Bun.file(path).text());
+    const ours = { ...before, scripts: { ...before.scripts, check: "ours" } };
+    await Bun.write(path, JSON.stringify(ours));
+    const registry = await loadRegistry(layersRoot);
+    const again = registry.get("feature");
+    if (again === undefined) throw new Error("no feature layer");
+    const adding = newProject(project.root, "report");
+    await applyLayer(adding, again);
+    expect(JSON.parse(await Bun.file(path).text()).scripts.check).toBe("ours");
+    expect(adding.gaps).toContainEqual(
+      expect.objectContaining({
+        path: "package.json",
+        problem: "differs",
+        key: "scripts.check",
+      }),
+    );
+  });
+
   test("a project without recorded layers is refused", async () => {
     const root = await tempDir();
     await writeTree(root, { "package.json": '{ "name": "x" }' });
@@ -150,14 +177,17 @@ describe("add", () => {
   });
 });
 
-test("deepMerge merges objects, appends missing array values and names replaced keys", () => {
-  const replaced: string[] = [];
-  expect(
-    deepMerge(
-      { scripts: { a: "1", b: "2" }, list: ["x"] },
-      { scripts: { b: "3", c: "4" }, list: ["x", "y"] },
-      replaced,
-    ),
-  ).toEqual({ scripts: { a: "1", b: "3", c: "4" }, list: ["x", "y"] });
-  expect(replaced).toEqual(["scripts.b"]);
+test("deepMerge merges objects and arrays, and names differing values", () => {
+  const ours = { scripts: { a: "1", b: "2" }, list: ["x"] };
+  const overlay = { scripts: { b: "3", c: "4" }, list: ["x", "y"] };
+  const differences: Difference[] = [];
+  expect(deepMerge(ours, overlay, { differences })).toEqual({
+    scripts: { a: "1", b: "3", c: "4" },
+    list: ["x", "y"],
+  });
+  expect(differences).toEqual([{ key: "scripts.b", value: "3" }]);
+  expect(deepMerge(ours, overlay, { keepBase: true })).toEqual({
+    scripts: { a: "1", b: "2", c: "4" },
+    list: ["x", "y"],
+  });
 });

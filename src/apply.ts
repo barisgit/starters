@@ -8,7 +8,8 @@
 // - Each file under files/ is copied unless the project has it.
 //   `<name>.merge.json` deep-merges into the project's `<name>.json`
 //   instead: objects merge by key, arrays append the values they lack,
-//   anything else is replaced.
+//   any other differing value is the later layer's in a new project and
+//   the project's own, reported, in an existing one.
 // - GUIDE.md becomes docs/layers/<name>.md, and AGENTS.md's layer list gets
 //   a line linking it.
 // - Each insert goes above its anchor (src/anchors.ts).
@@ -53,11 +54,15 @@ export type Gap = {
     | "exists"
     | "no-merge-target"
     | "not-plain-json"
+    | "differs"
     | "no-file"
     | "no-anchor";
   /** The layer's version of a file the project already has. */
   readonly source?: string;
   readonly anchor?: string;
+  /** For `differs`: the dotted key and the layer's value the project kept its own for. */
+  readonly key?: string;
+  readonly value?: unknown;
 };
 
 export type Project = {
@@ -68,24 +73,31 @@ export type Project = {
   /** Project paths the generator rewrote, which want the formatter. */
   readonly reformat: Set<string>;
   readonly gaps: Gap[];
-  /** Dotted keys a merge replaced, such as `scripts.check`. */
-  readonly replaced: string[];
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** A value `deepMerge` found in both with different contents. */
+export type Difference = { readonly key: string; readonly value: unknown };
+
 /**
- * Objects merge by key, arrays append missing values, else `overlay` wins;
- * `replaced` collects the dotted keys whose value changed that way.
+ * Objects merge by key and arrays append missing values. Where both hold a
+ * different other value, `overlay` wins, or with `keepBase` the base keeps
+ * its own; either way `differences` collects the dotted key and the
+ * overlay's value.
  */
 export function deepMerge(
   base: unknown,
   overlay: unknown,
-  replaced: string[] = [],
-  path = "",
+  options: {
+    keepBase?: boolean;
+    differences?: Difference[];
+    path?: string;
+  } = {},
 ): unknown {
+  const path = options.path ?? "";
   if (Array.isArray(base) && Array.isArray(overlay)) {
     const seen = new Set(base.map((value) => JSON.stringify(value)));
     return [
@@ -98,12 +110,15 @@ export function deepMerge(
     for (const [key, value] of Object.entries(overlay)) {
       const at = path === "" ? key : `${path}.${key}`;
       result[key] =
-        key in base ? deepMerge(base[key], value, replaced, at) : value;
+        key in base
+          ? deepMerge(base[key], value, { ...options, path: at })
+          : value;
     }
     return result;
   }
-  if (JSON.stringify(base) !== JSON.stringify(overlay)) replaced.push(path);
-  return overlay;
+  if (JSON.stringify(base) === JSON.stringify(overlay)) return base;
+  options.differences?.push({ key: path, value: overlay });
+  return options.keepBase === true ? base : overlay;
 }
 
 function parseJson(text: string): unknown {
@@ -159,9 +174,20 @@ async function mergeFile(
     });
     return;
   }
-  const replaced: string[] = [];
-  const merged = deepMerge(base, overlay, replaced);
-  project.replaced.push(...replaced.map((key) => `${targetPath} ${key}`));
+  // A new project takes the later layer's value; an existing one keeps its
+  // own and reports the layer's.
+  const differences: Difference[] = [];
+  const keepBase = project.clash === "report";
+  const merged = deepMerge(base, overlay, { keepBase, differences });
+  if (keepBase)
+    for (const { key, value } of differences)
+      gap(project, {
+        layer: layer.name,
+        path: targetPath,
+        problem: "differs",
+        key,
+        value,
+      });
   await writeFile(project, targetPath, `${JSON.stringify(merged, null, 2)}\n`);
   project.reformat.add(targetPath);
 }

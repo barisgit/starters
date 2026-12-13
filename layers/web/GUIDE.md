@@ -33,8 +33,8 @@ An app imports `@__PROJECT__/ui` for components and `@import "@__PROJECT__/ui/st
 - **Light and dark** follow `prefers-color-scheme`: the light set in `:root`, the dark set in the media query, `color-scheme: light dark`. Never write `dark:` variants in screens; a token that differs per theme is a token pair in `styles.css`.
 - **Focus and touch targets.** The base layer draws one focus ring (`:focus-visible` outline in the accent); components do not add their own. Every control grows to 44 px on coarse pointers (`pointer-coarse:min-h-11`, see `button.tsx`, `input.tsx`, `menu.tsx`). Keep both on any new control.
 - **Compose Base UI parts, one wrapper per part.** Wrap a part as a function that sets `data-slot`, merges `className` through `cn` and spreads the rest (`menu.tsx`, `popover.tsx`). Type `className` as `string` (`Omit<…, "className"> & { className?: string }`): Base UI also accepts a state function, which `cn` would drop. Links that look like buttons use `render={<Link …/>} nativeButton={false}`, never a nested `<a>` in a `<button>`.
-- **Stack-free.** The kit imports only React, Base UI, clsx, tailwind-merge and fonts: no router, data client or backend. Icons for screens come from the app (the kit's icons are internal).
-- **Every file opens with a comment saying what it owns** (station's `bun run headers` checks it).
+- **Stack-free.** The kit depends only on React, Base UI, clsx, tailwind-merge, Tailwind and fonts: no router, data client or backend. Icons for screens come from the app (the kit's icons are internal).
+- **Every file opens with a comment saying what it owns** (the local-server layer's `bun run headers` checks it).
 
 ## The example
 

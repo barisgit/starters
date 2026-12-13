@@ -61,7 +61,7 @@ stop the server to take a device over.
 - Help is the interface: each command's `docs(...)` carries a brief, what it
   prints and examples; the root help carries the exit codes. Update them with
   the behaviour.
-- `apps/cli` alone sets `skipLibCheck` (its tsconfig comment: stricli's typings
+- `apps/cli` sets `skipLibCheck` (its tsconfig comment: stricli's typings
   break `exactOptionalPropertyTypes`); its own code stays fully checked.
 
 ## The example: `run probe`

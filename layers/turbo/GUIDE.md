@@ -7,7 +7,7 @@ scripts everything else calls.
 ## Layout
 
 ```text
-package.json    workspaces ["apps/*", "packages/*"]; scripts dev, build, check, typecheck, test; devDependency turbo
+package.json    workspaces ["apps/*", "packages/*"]; scripts setup, dev, build, check, typecheck, test; devDependency turbo
 turbo.json      task graph: transit, typecheck, test, build, dev; globalDependencies tsconfig.base.json
 .gitignore      gains `.turbo/` (cache)
 ```
@@ -88,7 +88,7 @@ its dependants run; the rest hit.
 ## Remove
 
 Delete `turbo.json`, `.turbo/` and the `.turbo/` line in `.gitignore`; remove
-`turbo` from devDependencies and `workspaces`, `dev`, `build`, `check`,
+`turbo` from devDependencies and `workspaces`, `setup`, `dev`, `build`, `check`,
 `typecheck`, `test` from `package.json` scripts, or replace them with plain
 `bun run --filter '*'` equivalents. Other layers' `turbo.merge.json` entries
 become dead, so remove those layers or their `turbo.json` parts too. Baseline's

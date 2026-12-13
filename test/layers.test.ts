@@ -144,3 +144,36 @@ describe("the layers in this repository", async () => {
     },
   );
 });
+
+/** Each `name@version` a manifest pins, workspace links left out. */
+function pinsOf(manifest: unknown): string[] {
+  if (typeof manifest !== "object" || manifest === null) return [];
+  return ["dependencies", "devDependencies", "peerDependencies"].flatMap(
+    (field) => {
+      const deps: unknown = Reflect.get(manifest, field);
+      if (typeof deps !== "object" || deps === null) return [];
+      return Object.entries(deps).flatMap(([name, version]) =>
+        typeof version === "string" && !version.startsWith("workspace:")
+          ? [`${name}@${version}`]
+          : [],
+      );
+    },
+  );
+}
+
+test("every package has one version across the layers", async () => {
+  const pins = new Map<string, Set<string>>();
+  const glob = new Bun.Glob("*/files/**/package{,.merge}.json");
+  for await (const path of glob.scan({ cwd: defaultLayersRoot, dot: true }))
+    for (const pin of pinsOf(
+      await Bun.file(join(defaultLayersRoot, path)).json(),
+    )) {
+      const at = pin.lastIndexOf("@");
+      const name = pin.slice(0, at);
+      pins.set(name, (pins.get(name) ?? new Set()).add(pin.slice(at + 1)));
+    }
+  const split = [...pins].filter(([, versions]) => versions.size > 1);
+  expect(
+    split.map(([name, versions]) => `${name}: ${[...versions].join(", ")}`),
+  ).toEqual([]);
+});

@@ -19,9 +19,9 @@ layer requires `web` (packages/ui).
    - `biome.merge.json` into `biome.json`: console allowed in
      `apps/storybook/scripts/**`.
    - `packages/ui/package.merge.json` into `packages/ui/package.json`:
-     dev dependency `@storybook/react-vite`.
+     dev dependencies `@storybook/react-vite` and `lucide-react` (stories use icons).
    - `packages/ui/tsconfig.merge.json` into `packages/ui/tsconfig.json`:
-     `stories` in `include`. A tsconfig with comments is not plain JSON and
+     `stories` in `include`, and `skipLibCheck` (Storybook's typings break `exactOptionalPropertyTypes`). A tsconfig with comments is not plain JSON and
      is reported; add the entry by hand.
    - `test/conformance/policy.merge.json` into
      `test/conformance/policy.json`: `apps/storybook` may import

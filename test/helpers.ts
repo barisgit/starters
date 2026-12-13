@@ -50,7 +50,6 @@ export function newProject(
     clash,
     reformat: new Set(),
     gaps: [],
-    replaced: [],
   };
 }
 

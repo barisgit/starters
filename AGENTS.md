@@ -58,8 +58,8 @@ packages (`devices`, `native`) carry no project token: one would reorder
 - `layer.json`: `name` (the directory), `tier` (`supported` or `recipe`),
   `provides` and `requires` (capabilities), `anchors` (the anchor names its
   files declare) and `inserts` (`file`, `at`, `text` as a string or a list
-  of lines). Every layer except the root requires `root`; the root requires
-  `baseline`.
+  of lines). A layer requires the capabilities its files build on
+  (`root` for anything in the workspace); the root requires `baseline`.
 - Put a file in the lowest layer that is true for every project using it;
   baseline only for what holds in every stack.
 - A layer extends another layer's file without replacing it: JSON through a

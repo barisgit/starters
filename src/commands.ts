@@ -101,7 +101,6 @@ export async function createProject(options: CreateOptions): Promise<Plan> {
     clash: options.union === true ? "report" : "throw",
     reformat: new Set(),
     gaps: [],
-    replaced: [],
   };
   for (const layer of resolved.layers) await applyLayer(project, layer);
   await recordLayers(project, resolved.layers);
@@ -125,8 +124,6 @@ export async function createProject(options: CreateOptions): Promise<Plan> {
 export type AddResult = {
   readonly plan: Plan;
   readonly gaps: readonly Gap[];
-  /** `<file> <dotted key>` for each value a JSON merge replaced. */
-  readonly replaced: readonly string[];
 };
 
 /** Adds `layer`, and the supported layers it requires, to a generated project. */
@@ -153,10 +150,9 @@ export async function addLayer(options: {
     clash: "report",
     reformat: new Set(),
     gaps: [],
-    replaced: [],
   };
   for (const layer of resolved.apply) await applyLayer(project, layer);
   await recordLayers(project, resolved.layers);
   await format(project);
-  return { plan: resolved, gaps: project.gaps, replaced: project.replaced };
+  return { plan: resolved, gaps: project.gaps };
 }

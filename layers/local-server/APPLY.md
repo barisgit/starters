@@ -22,8 +22,8 @@ imports its components). Needs Bun and rustup.
      (needed because `@orpc/shared` typings reference it) and
      `bun-plugin-tailwind`.
    - `turbo.merge.json` into `turbo.json`: `globalPassThroughEnv`, the
-     `test` dependency on `^build`, `@<name>/native#build`, `#test`, and the
-     `//#clippy`, `//#fmt-check`, `//#cargo-test` tasks.
+     `test` dependency on `^build`, `@__PROJECT__/native#build`,
+     `@__PROJECT__/native#test`, and the `//#clippy`, `//#fmt-check`, `//#cargo-test` tasks.
    - `biome.merge.json` into `biome.json`: exclude the generated
      `packages/native/index.js` and `index.d.ts` from `files.includes`.
    - `test/conformance/policy.merge.json` into `policy.json`: the imports and

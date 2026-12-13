@@ -7,7 +7,7 @@ The words this repository uses in code, docs and commit messages.
 - **Root layer**: the layer providing `root` (`turbo`): the repository shape. It holds the lockfile for every supported layer.
 - **Tier**: `supported` layers make up new projects and every combination of them is checked; `recipe` layers are only added to a generated project with `bun run add`, each checked once on its minimal base.
 - **Combination**: the layers of one project `bun run new` can produce, after requirements are filled. `bun run check:templates` checks every one (or a pairwise cover once there are many).
-- **Minimal base**: the supported layers a recipe requires, and nothing else.
+- **Minimal base**: the root and the supported layers a recipe requires, directly or through their own requirements, and nothing else.
 - **Anchor**: a comment line `starters:<name>` (after `//`, `#` or `<!--`) in a layer's file, declared in its `layer.json` `anchors`; another layer's insert goes directly above it.
 - **Insert**: `{ file, at, text }` in `layer.json`: text a layer puts above an anchor. Skipped when the exact lines are already there.
 - **Merge file**: `<name>.merge.json` in a layer's files, deep-merged into the project's `<name>.json`. JSON files take no anchors.

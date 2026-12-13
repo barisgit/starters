@@ -80,6 +80,8 @@ function describeGap(gap: Gap): string {
       return `${gap.path}: exists, not overwritten; the layer's version is ${gap.source ?? ""}`;
     case "no-merge-target":
       return `${gap.path}: missing, so its merge file was not applied`;
+    case "differs":
+      return `${gap.path}: kept the project's ${gap.key ?? ""}; the layer has ${JSON.stringify(gap.value)}`;
     case "not-plain-json":
       return `${gap.path}: not plain JSON, so its merge file was not applied`;
     case "no-file":
@@ -97,7 +99,6 @@ async function runAdd(positionals: string[]) {
   const result = await addLayer({ root, layer: layer ?? "" });
   const applied = result.plan.apply.map((entry) => entry.name);
   console.log(`Applied ${applied.join(", ")} to ${root}.`);
-  for (const replaced of result.replaced) console.log(`  replaced ${replaced}`);
   for (const entry of result.plan.apply) {
     const gaps = result.gaps.filter((gap) => gap.layer === entry.name);
     if (gaps.length === 0) continue;

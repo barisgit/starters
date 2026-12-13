@@ -73,9 +73,6 @@ for a second checkout running at the same time.
   Remove every line `selfhost-up.ts` writes, then `bun run setup`.
 - Exposing the ports beyond 127.0.0.1.
 - Moving the checkout and assuming the data moved with it.
-- Projects generated before per-checkout isolation used the volume of
-  `__PROJECT__-convex`; it is left untouched. Back it up and migrate
-  deliberately rather than resetting it.
 
 ## Remove
 

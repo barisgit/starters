@@ -38,7 +38,7 @@ gives baseline, turbo, web, local-server and cli. Two layers providing one
 capability (convex and local-server both provide `backend`) are refused.
 Recipes are added to a generated project: `add` copies the files the project
 lacks, merges JSON, fills `starters:` anchors, and reports what it could not
-do with the layer's APPLY.md steps; it never overwrites a file.
+do with the layer's APPLY.md steps; it never overwrites a file or a JSON value, and reports where the layer differs.
 
 ## Commands
 

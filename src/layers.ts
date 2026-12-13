@@ -211,8 +211,11 @@ function ordered(
           ),
       ),
     );
-    const [next] = remaining.splice(Math.max(index, 0), 1);
-    if (next !== undefined) result.push(next);
+    if (index === -1)
+      throw new Error(
+        `${remaining.map((layer) => layer.name).join(", ")} require each other in a cycle.`,
+      );
+    result.push(...remaining.splice(index, 1));
   }
   return result;
 }

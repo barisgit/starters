@@ -45,10 +45,7 @@
         "```",
         "",
         "Keep the checkout at the same path to keep its Compose identity (symlink aliases",
-        "resolve to the same path). Moving it selects a new volume. Projects generated",
-        "before checkout isolation used `__PROJECT__-convex`; their old volume is left",
-        "untouched. Back it up and migrate deliberately if adopting this script; do not",
-        "reset the old project unless you mean to delete that data.",
+        "resolve to the same path). Moving it selects a new volume.",
         ""
       ]
     }
