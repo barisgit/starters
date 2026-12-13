@@ -6,7 +6,7 @@
 import type { Database } from "@__PROJECT__/db";
 import { betterAuth } from "better-auth/minimal";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import type { Logger } from "./log";
+import { type Logger, safeCause } from "./log";
 
 export function createAuth(options: {
   readonly database: Database["auth"];
@@ -62,15 +62,4 @@ function authLog(log: Logger) {
       cause: error === undefined ? undefined : safeCause(error),
     });
   };
-}
-
-/**
- * The error to log for `error`. A failed query's error holds its SQL and
- * parameters (emails, session tokens), so only the bottom of the cause
- * chain is logged: the driver's error, which has neither.
- */
-function safeCause(error: unknown): unknown {
-  return error instanceof Error && error.cause instanceof Error
-    ? safeCause(error.cause)
-    : error;
 }

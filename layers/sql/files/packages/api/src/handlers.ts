@@ -6,7 +6,7 @@ import { createRouterClient, ORPCError, onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { SimpleCsrfProtectionHandlerPlugin } from "@orpc/server/plugins";
 import { rpcPath } from "@__PROJECT__/contract";
-import type { Logger } from "./log";
+import { type Logger, safeCause } from "./log";
 import { type ApiServices, router } from "./router";
 
 /**
@@ -17,7 +17,7 @@ import { type ApiServices, router } from "./router";
 function logFault(log: Logger) {
   return (error: unknown) => {
     if (error instanceof ORPCError && error.status < 500) return;
-    log.error("Call failed", { cause: error });
+    log.error("Call failed", { cause: safeCause(error) });
   };
 }
 

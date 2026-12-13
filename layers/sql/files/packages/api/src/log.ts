@@ -120,3 +120,14 @@ function frames(stack: string): string {
 export function consoleLogger(threshold: LogLevel): Logger {
   return createLogger(threshold, (level, line) => console[level](line));
 }
+
+/**
+ * The error to log for `error`. A failed query's error holds its SQL and
+ * parameters (emails, session tokens), so only the bottom of the cause
+ * chain is logged: the driver's error, which has neither.
+ */
+export function safeCause(error: unknown): unknown {
+  return error instanceof Error && error.cause instanceof Error
+    ? safeCause(error.cause)
+    : error;
+}
