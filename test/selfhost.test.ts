@@ -1,13 +1,24 @@
 import { expect, test } from "bun:test";
-import { chmod, mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { chmod, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { generate } from "../src/generate";
+import { applyLayer } from "../src/apply";
+import { build, newProject, tempDir } from "./helpers";
+
+/** A convex project with the convex-selfhost recipe added. */
+async function selfhostProject(): Promise<string> {
+  const { project, registry } = await build(["convex"]);
+  const recipe = registry.get("convex-selfhost");
+  if (recipe === undefined) throw new Error("no convex-selfhost layer");
+  const adding = newProject(project.root, "report");
+  await applyLayer(adding, recipe);
+  expect(adding.gaps).toEqual([]);
+  return project.root;
+}
 
 // Exercise the emitted commands, not a second implementation of their identity.
 test("selfhost commands isolate checkouts and refresh the admin key after reset", async () => {
-  const root = await mkdtemp(join(tmpdir(), "starters-selfhost-"));
-  try {
+  const root = await tempDir();
+  {
     const bin = join(root, "bin");
     await mkdir(bin);
     const log = join(root, "docker.log");
@@ -18,14 +29,8 @@ test("selfhost commands isolate checkouts and refresh the admin key after reset"
     await chmod(join(bin, "docker"), 0o755);
     const identities: string[] = [];
     const { PATH: searchPath } = Bun.env;
-    for (const checkout of ["main", "worktree"]) {
-      const target = join(root, checkout);
-      await generate({
-        layersRoot: join(import.meta.dir, "../templates"),
-        layers: ["baseline", "convex-web", "convex-web-selfhost"],
-        name: "same-name",
-        target,
-      });
+    for (const _checkout of ["main", "worktree"]) {
+      const target = await selfhostProject();
       const envPath = join(target, "packages/backend/.env.local");
       await Bun.write(
         envPath,
@@ -65,7 +70,5 @@ test("selfhost commands isolate checkouts and refresh the admin key after reset"
       await Bun.write(log, "");
     }
     expect(new Set(identities).size).toBe(2);
-  } finally {
-    await rm(root, { recursive: true, force: true });
   }
 });

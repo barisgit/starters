@@ -1,0 +1,12 @@
+{
+  "name": "web",
+  "tier": "supported",
+  "provides": [
+    "web"
+  ],
+  "requires": [
+    "root"
+  ],
+  "anchors": [],
+  "inserts": []
+}

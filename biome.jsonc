@@ -1,11 +1,11 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
-  // The generator holds itself to the rule set it ships. Templates are not
-  // linted in place: `bun run check:templates` generates each one and runs
-  // that project's own gates.
-  "extends": ["./templates/baseline/biome.json"],
+  // The generator holds itself to the rule set it ships. Layers are not
+  // linted in place: `bun run check:templates` generates each combination
+  // and runs that project's own gates.
+  "extends": ["./layers/baseline/files/biome.json"],
   "files": {
-    "includes": ["!!templates"]
+    "includes": ["!!layers"]
   },
   "overrides": [
     {

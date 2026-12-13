@@ -1,0 +1,6 @@
+/* The app's stylesheet: the ui package's theme and base rules, and
+   Tailwind scanning this app's sources too. Screens style themselves with
+   the kit's components and token utilities; there are no app-wide class
+   rules. */
+@import "@__PROJECT__/ui/styles.css";
+@source "./";

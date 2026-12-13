@@ -1,0 +1,17 @@
+{
+  "name": "baseline",
+  "tier": "supported",
+  "provides": [
+    "baseline"
+  ],
+  "requires": [],
+  "anchors": [
+    "layers",
+    "readme",
+    "context",
+    "gitignore",
+    "ci-setup",
+    "ci-jobs"
+  ],
+  "inserts": []
+}

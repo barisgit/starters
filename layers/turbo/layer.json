@@ -1,0 +1,20 @@
+{
+  "name": "turbo",
+  "tier": "supported",
+  "provides": [
+    "root"
+  ],
+  "requires": [
+    "baseline"
+  ],
+  "anchors": [],
+  "inserts": [
+    {
+      "file": ".gitignore",
+      "at": "gitignore",
+      "text": [
+        ".turbo/"
+      ]
+    }
+  ]
+}

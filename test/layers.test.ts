@@ -1,0 +1,179 @@
+import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
+import { anchorsIn } from "../src/anchors";
+import { defaultLayersRoot } from "../src/commands";
+import {
+  type Layer,
+  loadRegistry,
+  parseLayer,
+  plan,
+  type Registry,
+  undeclaredInserts,
+} from "../src/layers";
+
+function layer(
+  name: string,
+  fields: Partial<Pick<Layer, "tier" | "provides" | "requires">> = {},
+): Layer {
+  return parseLayer(
+    {
+      name,
+      tier: fields.tier ?? "supported",
+      provides: fields.provides ?? [name],
+      requires: fields.requires ?? ["root"],
+    },
+    name,
+    `/layers/${name}`,
+    name,
+  );
+}
+
+function registryOf(...layers: Layer[]): Registry {
+  return new Map(layers.map((entry) => [entry.name, entry]));
+}
+
+const sample = registryOf(
+  layer("base", { provides: ["base"], requires: [] }),
+  layer("mono", { provides: ["root"], requires: ["base"] }),
+  layer("ui"),
+  layer("db", { provides: ["backend", "db"], requires: ["root", "ui"] }),
+  layer("rpc", { provides: ["backend", "rpc"], requires: ["root", "ui"] }),
+  layer("tool", { provides: ["tool"], requires: ["rpc"] }),
+  layer("lang", { tier: "recipe", requires: ["db"] }),
+);
+const names = (layers: readonly Layer[]) => layers.map((entry) => entry.name);
+
+describe("plan", () => {
+  test("fills the root and every missing requirement, providers first", () => {
+    expect(
+      names(plan(sample, { requested: ["tool"], recipes: false }).layers),
+    ).toEqual(["base", "mono", "ui", "rpc", "tool"]);
+    expect(
+      names(plan(sample, { requested: [], recipes: false }).layers),
+    ).toEqual(["base", "mono"]);
+  });
+
+  test("refuses two layers providing one capability", () => {
+    expect(() =>
+      plan(sample, { requested: ["db", "rpc"], recipes: false }),
+    ).toThrow('db and rpc both provide "backend"');
+  });
+
+  test("new refuses recipes; add takes them", () => {
+    expect(() => plan(sample, { requested: ["lang"], recipes: false })).toThrow(
+      "is a recipe",
+    );
+    const added = plan(sample, {
+      present: ["base", "mono", "ui"],
+      requested: ["lang"],
+      recipes: true,
+    });
+    expect(names(added.layers)).toEqual(["base", "mono", "ui", "db", "lang"]);
+    expect(names(added.apply)).toEqual(["db", "lang"]);
+  });
+
+  test("a requirement no supported layer provides, or two do, is an error", () => {
+    const lonely = registryOf(
+      layer("base", { provides: ["root"], requires: [] }),
+      layer("x", { requires: ["nothing"] }),
+      layer("y", { tier: "recipe", provides: ["nothing"] }),
+    );
+    expect(() => plan(lonely, { requested: ["x"], recipes: false })).toThrow(
+      'x requires "nothing", which no supported layer provides',
+    );
+    const twoRoots = registryOf(
+      layer("a", { provides: ["root"], requires: [] }),
+      layer("b", { provides: ["root"], requires: [] }),
+    );
+    expect(() => plan(twoRoots, { requested: [], recipes: false })).toThrow(
+      "choose one of a, b",
+    );
+  });
+});
+
+test("an insert into an anchor no layer of the set declares is found", () => {
+  const writer = parseLayer(
+    {
+      name: "w",
+      tier: "supported",
+      provides: ["w"],
+      requires: [],
+      inserts: [{ file: "a.ts", at: "missing", text: "x" }],
+    },
+    "w",
+    "/w",
+    "w",
+  );
+  expect(undeclaredInserts([writer])).toEqual([
+    { layer: "w", insert: { file: "a.ts", at: "missing", text: "x\n" } },
+  ]);
+});
+
+describe("the layers in this repository", async () => {
+  const registry = await loadRegistry(defaultLayersRoot);
+  const layers = [...registry.values()];
+
+  test.each(layers.map((entry) => [entry.name, entry] as const))(
+    "%s declares the anchors its files hold, and JSON files hold none",
+    async (_name, entry) => {
+      const found: string[] = [];
+      for (const path of new Bun.Glob("**").scanSync({
+        cwd: join(entry.dir, "files"),
+        dot: true,
+      })) {
+        const declared = anchorsIn(
+          await Bun.file(join(entry.dir, "files", path)).text(),
+        );
+        if (path.endsWith(".json")) expect(declared).toEqual([]);
+        found.push(...declared);
+      }
+      expect(found.sort()).toEqual([...entry.anchors].sort());
+    },
+  );
+
+  test.each(layers.map((entry) => [entry.name, entry] as const))(
+    "%s inserts only into anchors its requirements declare, and has a guide and apply steps",
+    async (_name, entry) => {
+      const closure = plan(registry, {
+        requested: [entry.name],
+        recipes: true,
+      }).layers;
+      expect(undeclaredInserts(closure)).toEqual([]);
+      expect(entry.title).not.toBe("");
+      expect(await Bun.file(join(entry.dir, "APPLY.md")).exists()).toBe(true);
+    },
+  );
+});
+
+/** Each `name@version` a manifest pins, workspace links left out. */
+function pinsOf(manifest: unknown): string[] {
+  if (typeof manifest !== "object" || manifest === null) return [];
+  return ["dependencies", "devDependencies", "peerDependencies"].flatMap(
+    (field) => {
+      const deps: unknown = Reflect.get(manifest, field);
+      if (typeof deps !== "object" || deps === null) return [];
+      return Object.entries(deps).flatMap(([name, version]) =>
+        typeof version === "string" && !version.startsWith("workspace:")
+          ? [`${name}@${version}`]
+          : [],
+      );
+    },
+  );
+}
+
+test("every package has one version across the layers", async () => {
+  const pins = new Map<string, Set<string>>();
+  const glob = new Bun.Glob("*/files/**/package{,.merge}.json");
+  for await (const path of glob.scan({ cwd: defaultLayersRoot, dot: true }))
+    for (const pin of pinsOf(
+      await Bun.file(join(defaultLayersRoot, path)).json(),
+    )) {
+      const at = pin.lastIndexOf("@");
+      const name = pin.slice(0, at);
+      pins.set(name, (pins.get(name) ?? new Set()).add(pin.slice(at + 1)));
+    }
+  const split = [...pins].filter(([, versions]) => versions.size > 1);
+  expect(
+    split.map(([name, versions]) => `${name}: ${[...versions].join(", ")}`),
+  ).toEqual([]);
+});

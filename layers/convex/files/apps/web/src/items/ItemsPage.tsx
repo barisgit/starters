@@ -1,0 +1,140 @@
+import { api } from "@__PROJECT__/backend/convex/_generated/api";
+import type { Doc } from "@__PROJECT__/backend/convex/_generated/dataModel";
+import { itemStatuses, itemTitleMaxLength } from "@__PROJECT__/domain";
+import { Badge, Button, Field, Input } from "@__PROJECT__/ui";
+import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { CircleAlert, ListTodo, Plus } from "lucide-react";
+import { type FormEvent, type ReactNode, Suspense, useState } from "react";
+import { errorMessage } from "../shell/errors";
+import { Page } from "../shell/Page";
+
+function NewItemForm() {
+  const create = useConvexMutation(api.items.create);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setPending(true);
+    try {
+      await create({ title: String(new FormData(form).get("title")) });
+      form.reset();
+      setError(null);
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form
+      className="flex items-start gap-2 border-line border-b p-4 sm:p-5"
+      onSubmit={(event) => void onSubmit(event)}
+    >
+      <Field label="New item" className="flex-1" error={error ?? undefined}>
+        <Input name="title" maxLength={itemTitleMaxLength} required />
+      </Field>
+      {/* Aligns with the input under the label: label height plus its gap. */}
+      <Button type="submit" loading={pending} className="mt-6">
+        {!pending && <Plus aria-hidden="true" />}
+        Add
+      </Button>
+    </form>
+  );
+}
+
+function ItemRow({ item }: { item: Doc<"items"> }) {
+  const setStatus = useConvexMutation(api.items.setStatus);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const status = itemStatuses[item.status];
+  const next = itemStatuses[status.next];
+
+  async function onChangeStatus() {
+    setPending(true);
+    setError(null);
+    try {
+      await setStatus({ id: item._id, status: status.next });
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5">
+      <span className="min-w-0 basis-full break-words sm:flex-1 sm:basis-0">
+        {item.title}
+      </span>
+      <Badge tone={status.tone}>{status.label}</Badge>
+      <Button
+        variant="secondary"
+        size="sm"
+        className="ml-auto sm:ml-0"
+        loading={pending}
+        onClick={() => void onChangeStatus()}
+      >
+        Mark {next.label.toLowerCase()}
+      </Button>
+      {error !== null && (
+        <p role="alert" className="flex basis-full gap-1.5 text-bad text-sm">
+          <CircleAlert
+            aria-hidden="true"
+            className="mt-0.5 size-3.5 shrink-0"
+          />
+          {error}
+        </p>
+      )}
+    </li>
+  );
+}
+
+function ListMessage({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 px-6 py-14 text-center text-ink-2">
+      {children}
+    </div>
+  );
+}
+
+function ItemList() {
+  const { data } = useSuspenseQuery(convexQuery(api.items.list, {}));
+  if (data.length === 0)
+    return (
+      <ListMessage>
+        <ListTodo aria-hidden="true" className="size-6 text-ink-3" />
+        <p>No items yet.</p>
+      </ListMessage>
+    );
+  return (
+    <ul aria-label="Items" className="divide-y divide-line">
+      {data.map((item) => (
+        <ItemRow key={item._id} item={item} />
+      ))}
+    </ul>
+  );
+}
+
+/** The signed-in user's Items: the canonical path every feature copies. */
+export function ItemsPage() {
+  return (
+    <Page title="Items">
+      <div className="panel overflow-hidden">
+        <NewItemForm />
+        <Suspense
+          fallback={
+            <ListMessage>
+              <p>Loading items...</p>
+            </ListMessage>
+          }
+        >
+          <ItemList />
+        </Suspense>
+      </div>
+    </Page>
+  );
+}

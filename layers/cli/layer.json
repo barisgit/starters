@@ -1,0 +1,30 @@
+{
+  "name": "cli",
+  "tier": "supported",
+  "provides": [
+    "cli"
+  ],
+  "requires": [
+    "server"
+  ],
+  "anchors": [],
+  "inserts": [
+    {
+      "file": "README.md",
+      "at": "readme",
+      "text": [
+        "## Agent CLI",
+        "",
+        "```sh",
+        "bun run cli --help",
+        "bun run cli devices list --fake",
+        "bun run cli run probe --device dev-1 --fake --stream",
+        "```",
+        "",
+        "The CLI starts the server in the background when none runs. Start a probe",
+        "from the CLI while the page shows the device: the page follows it.",
+        ""
+      ]
+    }
+  ]
+}

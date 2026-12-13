@@ -1,0 +1,250 @@
+/*
+ * The theme: only these tokens exist (Tailwind's palette, type scale, radii
+ * and shadows are cleared), so a utility outside them does not compile.
+ * Light and dark follow the system preference.
+ */
+@import "tailwindcss" source(none);
+/* Self-hosted variable fonts: Geist for the interface, JetBrains Mono for
+   ids, paths, figures and logs. */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+@source "./";
+
+/* The brand. A new product re-skins here: the hue tints the accent and,
+   faintly, every neutral; the chroma sets how strong the accent is. Check
+   text contrast in light and dark after a change. */
+:root {
+  --brand-hue: 215;
+  --brand-chroma: 0.1;
+}
+
+/* Light set. Screens use the utilities these become (bg-surface,
+   text-ink-2, border-line), never raw colours. */
+:root {
+  color-scheme: light dark;
+
+  /* The page, one surface level above it, and its fills. */
+  --page: oklch(0.965 0.004 var(--brand-hue));
+  --surface: oklch(0.995 0.001 var(--brand-hue));
+  --surface-2: oklch(0.975 0.004 var(--brand-hue));
+  --surface-hover: oklch(0.955 0.006 var(--brand-hue));
+
+  /* Separators; control-line is the 3:1 boundary of controls. */
+  --line: oklch(0.885 0.008 var(--brand-hue));
+  --line-soft: oklch(0.93 0.006 var(--brand-hue));
+  --control-line: oklch(0.62 0.016 var(--brand-hue));
+
+  /* Text. ink-3 still holds 4.5:1 on the page and every surface. */
+  --ink: oklch(0.2 0.012 var(--brand-hue));
+  --ink-2: oklch(0.38 0.016 var(--brand-hue));
+  --ink-3: oklch(0.5 0.016 var(--brand-hue));
+
+  /* The one accent: primary action, selection, progress and focus. */
+  --accent: oklch(0.52 var(--brand-chroma) var(--brand-hue));
+  --accent-hover: oklch(0.46 var(--brand-chroma) var(--brand-hue));
+  --accent-ink: oklch(0.99 0.005 var(--brand-hue));
+  --accent-text: oklch(0.47 var(--brand-chroma) var(--brand-hue));
+  --accent-soft: oklch(0.95 calc(var(--brand-chroma) * 0.3) var(--brand-hue));
+  --accent-line: oklch(0.78 calc(var(--brand-chroma) * 0.6) var(--brand-hue));
+
+  /* Status. Each tone reads as text on surfaces and on its own soft fill. */
+  --ok: oklch(0.5 0.12 155);
+  --ok-soft: oklch(0.955 0.035 155);
+  --ok-line: oklch(0.8 0.08 155);
+  --warn: oklch(0.5 0.11 65);
+  --warn-soft: oklch(0.96 0.045 85);
+  --warn-line: oklch(0.82 0.09 80);
+  --bad: oklch(0.52 0.18 27);
+  --bad-hover: oklch(0.46 0.18 27);
+  --bad-ink: oklch(0.99 0.005 27);
+  --bad-soft: oklch(0.96 0.022 27);
+  --bad-line: oklch(0.82 0.08 27);
+
+  --shadow: oklch(0.2 0.02 var(--brand-hue) / 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: oklch(0.114 0.0044 var(--brand-hue));
+    --surface: oklch(0.183 0.0075 var(--brand-hue));
+    --surface-2: oklch(0.218 0.0096 var(--brand-hue));
+    --surface-hover: oklch(0.239 0.0117 var(--brand-hue));
+    --line: oklch(0.311 0.0131 var(--brand-hue));
+    --line-soft: oklch(0.255 0.0115 var(--brand-hue));
+    --control-line: oklch(0.519 0.0222 var(--brand-hue));
+    --ink: oklch(0.959 0.0051 var(--brand-hue));
+    --ink-2: oklch(0.811 0.0139 var(--brand-hue));
+    --ink-3: oklch(0.676 0.0182 var(--brand-hue));
+    --accent: oklch(0.754 var(--brand-chroma) var(--brand-hue));
+    --accent-hover: oklch(
+      0.814 calc(var(--brand-chroma) * 0.83) var(--brand-hue)
+    );
+    --accent-ink: oklch(
+      0.234 calc(var(--brand-chroma) * 0.39) var(--brand-hue)
+    );
+    --accent-text: oklch(
+      0.789 calc(var(--brand-chroma) * 0.9) var(--brand-hue)
+    );
+    --accent-soft: oklch(
+      0.282 calc(var(--brand-chroma) * 0.4) var(--brand-hue)
+    );
+    --accent-line: oklch(
+      0.438 calc(var(--brand-chroma) * 0.6) var(--brand-hue)
+    );
+    --ok: oklch(0.771 0.143 155);
+    --ok-soft: oklch(0.26 0.045 155);
+    --ok-line: oklch(0.4 0.08 155);
+    --warn: oklch(0.83 0.12 80);
+    --warn-soft: oklch(0.27 0.045 80);
+    --warn-line: oklch(0.42 0.08 80);
+    --bad: oklch(0.764 0.14 27);
+    --bad-hover: oklch(0.81 0.12 27);
+    --bad-ink: oklch(0.2 0.04 27);
+    --bad-soft: oklch(0.26 0.05 27);
+    --bad-line: oklch(0.381 0.094 28);
+    --shadow: oklch(0 0 0 / 0.45);
+  }
+}
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-control-line: var(--control-line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-bad: var(--bad);
+  --color-bad-hover: var(--bad-hover);
+  --color-bad-ink: var(--bad-ink);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-line: var(--bad-line);
+
+  --shadow-*: initial;
+  --shadow-pop: 0 0.25rem 1rem var(--shadow);
+
+  --font-*: initial;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo,
+    Consolas, monospace;
+
+  /* md is the interface size; 2xl a page or status title. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-code: 0.8125rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.0625rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 1.15;
+
+  --radius-*: initial;
+  --radius-sm: 0.1875rem;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --container-page: 82rem;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 61.25rem;
+
+  --animate-stripes: stripes 1s linear infinite;
+  @keyframes stripes {
+    from {
+      background-position: 1rem 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-page);
+  }
+  body {
+    color: var(--color-ink);
+    font: var(--text-md) / 1.45 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input,
+  textarea {
+    caret-color: var(--color-accent);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  * {
+    scrollbar-color: var(--color-control-line) transparent;
+    scrollbar-width: thin;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="checkbox"]:not([aria-disabled="true"]),
+  [role^="menuitem"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/* One surface level above the page; nothing nests. */
+@utility panel {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+/* Code, data and measurements: ids, paths, versions, checksums. */
+@utility mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indeterminate progress, moved by animate-stripes. */
+@utility stripes {
+  background-image: linear-gradient(
+    45deg,
+    rgb(255 255 255 / 0.15) 25%,
+    transparent 25% 50%,
+    rgb(255 255 255 / 0.15) 50% 75%,
+    transparent 75%
+  );
+  background-size: 1rem 1rem;
+}

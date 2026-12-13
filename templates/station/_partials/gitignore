@@ -1,4 +1,0 @@
-.turbo/
-.cache/
-target/
-*.node
