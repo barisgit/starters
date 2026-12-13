@@ -46,6 +46,10 @@
         "run from `packages/backend`. Email verification is off because no mail",
         "sender is configured; add one and turn on `requireEmailVerification` in",
         "`packages/backend/convex/auth.ts` before real users sign up.",
+        "",
+        "Elsewhere, `bun run build` writes a Bun server to `apps/web/.output`",
+        "(`bun apps/web/.output/server/index.mjs`); `CONVEX_URL` and",
+        "`CONVEX_SITE_URL` are read when it builds.",
         ""
       ]
     },

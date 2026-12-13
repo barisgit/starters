@@ -22,6 +22,8 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
       "user.name=test",
       "-c",
       "user.email=test@example.com",
+      "-c",
+      "commit.gpgsign=false",
       ...args,
     ],
     { cwd, env, stdout: "pipe", stderr: "pipe" },
