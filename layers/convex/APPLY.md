@@ -5,12 +5,12 @@ these steps for what it reported, or to apply the layer without it. Paths
 are relative to `layers/convex/files` and the project root. When copying by
 hand, replace `__PROJECT__` with the project's package name and
 `__PROJECT_ENV__` with its upper-case, underscore form (`my-app` gives
-`MY_APP`). The layer requires `web` (packages/ui) and a Turborepo root, and
+`MY_APP`). The layer requires `web` (packages/ui), `web-app` (apply
+`layers/web-app/APPLY.md` first) and a Turborepo root, and
 cannot join a project with another `backend` layer such as `local-server`.
 
 1. Copy the files the project lacks: `apps/web/`, `apps/e2e/`,
-   `packages/backend/` (including `convex/_generated/` and `.gitignore`),
-   `packages/domain/` and
+   `packages/backend/` (including `convex/_generated/` and `.gitignore`) and
    `test/conformance/convex-conformance.test.ts`. For a file the project
    already has, keep the project's and carry over what the layer's version
    adds: an existing `apps/web` needs the auth wiring in `src/routes/__root.tsx`,
@@ -26,7 +26,7 @@ cannot join a project with another `backend` layer such as `local-server`.
    - `turbo.merge.json` into `turbo.json`: the `build` task's `transit`
      dependency, Convex `env`, the `.env.local` input and the outputs.
    - `test/conformance/policy.merge.json` into
-     `test/conformance/policy.json`: the four workspaces' imports and the
+     `test/conformance/policy.json`: the `apps/web` and backend imports and the
      backend's `convex/_generated/` surface.
 4. Apply the inserts from `layer.json`, each directly above its anchor line:
    - `README.md` above `<!-- starters:readme -->`: the "Run the web app"

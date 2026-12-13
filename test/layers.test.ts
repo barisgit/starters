@@ -72,6 +72,20 @@ describe("plan", () => {
     expect(names(added.apply)).toEqual(["db", "lang"]);
   });
 
+  test("a part comes only with a layer that requires it", () => {
+    const shared = registryOf(
+      layer("base", { provides: ["root"], requires: [] }),
+      layer("screens", { tier: "part", requires: ["root"] }),
+      layer("app", { requires: ["root", "screens"] }),
+    );
+    expect(
+      names(plan(shared, { requested: ["app"], recipes: false }).layers),
+    ).toEqual(["base", "screens", "app"]);
+    expect(() =>
+      plan(shared, { requested: ["screens"], recipes: false }),
+    ).toThrow("screens is part of app; ask for one of those.");
+  });
+
   test("a requirement no supported layer provides, or two do, is an error", () => {
     const lonely = registryOf(
       layer("base", { provides: ["root"], requires: [] }),
@@ -79,7 +93,7 @@ describe("plan", () => {
       layer("y", { tier: "recipe", provides: ["nothing"] }),
     );
     expect(() => plan(lonely, { requested: ["x"], recipes: false })).toThrow(
-      'x requires "nothing", which no supported layer provides',
+      'x requires "nothing", which no supported layer or part provides',
     );
     const twoRoots = registryOf(
       layer("a", { provides: ["root"], requires: [] }),
@@ -135,7 +149,9 @@ describe("the layers in this repository", async () => {
     "%s inserts only into anchors its requirements declare, and has a guide and apply steps",
     async (_name, entry) => {
       const closure = plan(registry, {
-        requested: [entry.name],
+        // As present, so a part plans without a layer requiring it.
+        present: [entry.name],
+        requested: [],
         recipes: true,
       }).layers;
       expect(undeclaredInserts(closure)).toEqual([]);
@@ -148,7 +164,9 @@ describe("the layers in this repository", async () => {
     "%s replaces only files it has and a layer it requires writes",
     async (_name, entry) => {
       const required = plan(registry, {
-        requested: [entry.name],
+        // As present, so a part plans without a layer requiring it.
+        present: [entry.name],
+        requested: [],
         recipes: true,
       }).layers.filter((other) => other !== entry);
       for (const path of entry.replaces) {

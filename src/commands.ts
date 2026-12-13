@@ -30,8 +30,24 @@ import {
 const repoRoot = resolve(import.meta.dir, "..");
 export const defaultLayersRoot = join(repoRoot, "layers");
 
+/**
+ * The environment without git's repository variables. A git hook exports
+ * GIT_DIR and GIT_INDEX_FILE; a `git init` inheriting them reinitializes the
+ * hook's repository (from a worktree, as bare) instead of the new project.
+ */
+function outsideGit(): Record<string, string | undefined> {
+  return Object.fromEntries(
+    Object.entries(Bun.env).filter(([key]) => !key.startsWith("GIT_")),
+  );
+}
+
 async function run(command: string[], cwd: string): Promise<void> {
-  const child = Bun.spawn(command, { cwd, stdout: "ignore", stderr: "pipe" });
+  const child = Bun.spawn(command, {
+    cwd,
+    env: outsideGit(),
+    stdout: "ignore",
+    stderr: "pipe",
+  });
   const code = await child.exited;
   if (code !== 0)
     throw new Error(

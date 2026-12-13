@@ -5,12 +5,13 @@ steps for what it reported, or to apply the layer without it. Paths are
 relative to `layers/sql/files` and the project root. When copying by hand,
 replace `__PROJECT__` with the project's package name and `__PROJECT_ENV__`
 with its upper-case, underscore form (`my-app` gives `MY_APP`). The layer
-requires `web` (packages/ui), an `orm` layer providing `packages/db` with a
+requires `web` (packages/ui), `web-app` (apply `layers/web-app/APPLY.md`
+first), an `orm` layer providing `packages/db` with a
 `migrate` script (`drizzle`) and a Turborepo root, and cannot join a project
 with another `backend` layer such as `convex` or `local-server`.
 
 1. Copy the files the project lacks: `apps/web/`, `apps/e2e/`,
-   `packages/api/`, `packages/contract/`, `packages/domain/`, `postgres/`,
+   `packages/api/`, `packages/contract/`, `postgres/`,
    `scripts/postgres-up.ts`, `scripts/postgres-compose.ts` and
    `test/conformance/sql-conformance.test.ts`. For a file the project
    already has, keep the project's and carry over what the layer's version
@@ -32,7 +33,7 @@ with another `backend` layer such as `convex` or `local-server`.
      env and `.output/**` output, the `//#postgres:up` task, and
      `@__PROJECT__/db#setup` depending on it.
    - `test/conformance/policy.merge.json` into
-     `test/conformance/policy.json`: the five workspaces' imports and the
+     `test/conformance/policy.json`: the `apps/web`, `packages/api` and `packages/contract` imports and the
      `packages/api` `server` surface.
 4. Apply the inserts from `layer.json`, each directly above its anchor line:
    - `README.md` above `<!-- starters:readme -->`: the "Run the web app"

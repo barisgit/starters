@@ -9,6 +9,7 @@
   "requires": [
     "root",
     "web",
+    "web-app",
     "orm"
   ],
   "anchors": [],

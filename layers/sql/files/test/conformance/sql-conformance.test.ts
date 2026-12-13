@@ -1,7 +1,7 @@
 // The web app reaches the database only through the API: it imports the
 // contract, the API's server entry, domain and ui, never packages/db. The
 // contract imports only zod, the oRPC contract and domain, so the browser
-// can load it; the journeys import no app.
+// can load it.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,18 +18,8 @@ test.each([
     "private_path",
   ],
   [
-    "apps/e2e/journeys/a.ts",
-    'import { x } from "@app/web/src/b";',
-    "workspace_import",
-  ],
-  [
     "packages/contract/src/a.ts",
     'import { x } from "@app/db";',
-    "workspace_import",
-  ],
-  [
-    "packages/domain/src/a.ts",
-    'import { x } from "@app/ui";',
     "workspace_import",
   ],
 ])("rejects %s: %s", (file, source, rule) => {

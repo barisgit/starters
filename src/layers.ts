@@ -2,13 +2,16 @@
 // the rules that turn a request into an ordered set of layers. A layer
 // provides capabilities and requires others; two layers providing one
 // capability conflict, and a missing capability is filled by the one
-// supported layer that provides it.
+// supported layer or part that provides it.
 
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
-/** `supported` layers make up new projects; `recipe` layers are only added. */
-export const tiers = ["supported", "recipe"] as const;
+/**
+ * `supported` layers make up new projects; a `part` is what several of them
+ * share, brought in only as their requirement; `recipe` layers are only added.
+ */
+export const tiers = ["supported", "part", "recipe"] as const;
 export type Tier = (typeof tiers)[number];
 
 /** Text a layer puts directly above an anchor line in a project file. */
@@ -141,7 +144,7 @@ function layerNamed(registry: Registry, name: string): Layer {
   return layer;
 }
 
-/** The supported layer that provides `capability`, which `needer` requires. */
+/** The supported layer or part providing `capability`, which `needer` requires. */
 function provider(
   registry: Registry,
   needer: string,
@@ -149,12 +152,12 @@ function provider(
 ): Layer {
   const candidates = [...registry.values()].filter(
     (candidate) =>
-      candidate.tier === "supported" && candidate.provides.includes(capability),
+      candidate.tier !== "recipe" && candidate.provides.includes(capability),
   );
   const [only, ...others] = candidates;
   if (only === undefined)
     throw new Error(
-      `${needer} requires "${capability}", which no supported layer provides.`,
+      `${needer} requires "${capability}", which no supported layer or part provides.`,
     );
   if (others.length > 0)
     throw new Error(
@@ -175,6 +178,28 @@ function fill(registry: Registry, chosen: Map<string, Layer>): void {
       const added = provider(registry, layer.name, capability);
       chosen.set(added.name, added);
       pending.push(added);
+    }
+}
+
+/** A part is asked for only with a layer that requires it, never alone. */
+function refuseLoneParts(
+  registry: Registry,
+  layers: readonly Layer[],
+  requested: readonly string[],
+): void {
+  const requires = (layer: Layer, part: Layer) =>
+    layer.requires.some((capability) => part.provides.includes(capability));
+  const parts = layers.filter(
+    (layer) => layer.tier === "part" && requested.includes(layer.name),
+  );
+  for (const part of parts)
+    if (!layers.some((layer) => requires(layer, part))) {
+      const users = [...registry.values()].filter((layer) =>
+        requires(layer, part),
+      );
+      throw new Error(
+        `${part.name} is part of ${users.map((layer) => layer.name).join(", ")}; ask for one of those.`,
+      );
     }
 }
 
@@ -267,6 +292,7 @@ export function plan(registry: Registry, options: PlanOptions): Plan {
   }
   fill(registry, chosen);
   const layers = [...chosen.values()];
+  refuseLoneParts(registry, layers, options.requested);
   if (options.allowConflicts !== true) refuseConflicts(layers);
   const all = ordered(layers, present);
   return {
