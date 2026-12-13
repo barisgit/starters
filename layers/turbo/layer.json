@@ -2,13 +2,36 @@
   "name": "turbo",
   "tier": "supported",
   "provides": [
-    "root"
+    "root",
+    "turbo"
   ],
   "requires": [
-    "baseline"
+    "baseline",
+    "typescript"
   ],
-  "anchors": [],
+  "anchors": [
+    "ci-setup",
+    "ci-jobs"
+  ],
   "inserts": [
+    {
+      "file": "AGENTS.md",
+      "at": "check",
+      "text": [
+        "- `bun run check` is the full suite and what CI runs. The pre-commit hook",
+        "  (installed by `bun install`) lints staged files and runs typecheck and",
+        "  unit tests."
+      ]
+    },
+    {
+      "file": "README.md",
+      "at": "checks",
+      "text": [
+        "| `bun run check` | Lint, typecheck and tests: the gate CI runs. |",
+        "| `bun run fix` | Formats and applies safe lint fixes. |",
+        "| `bun run worktree <branch>` | New isolated checkout in `.worktrees/`. |"
+      ]
+    },
     {
       "file": ".gitignore",
       "at": "gitignore",
@@ -16,5 +39,17 @@
         ".turbo/"
       ]
     }
+  ],
+  "check": [
+    [
+      "bun",
+      "install",
+      "--frozen-lockfile"
+    ],
+    [
+      "bun",
+      "run",
+      "check"
+    ]
   ]
 }

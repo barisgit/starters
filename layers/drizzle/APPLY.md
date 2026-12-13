@@ -19,7 +19,7 @@ a Turborepo root and cannot join a project with another `orm` layer.
      others may import its entry and `./testing`.
 4. Add `AGENTS.md` above `<!-- starters:layers -->`:
    `- [drizzle](docs/layers/drizzle.md): ` followed by GUIDE.md's title.
-5. Add `drizzle` to `starters.layers` in `package.json`.
+5. Add `drizzle` to `layers` in `.starters.json`.
 6. Run `bun install`, `bun run fix` (formats and sorts imports in what you
    copied or merged), then `bun run check`. The tests run on PGlite; no
    database is needed. To apply the migrations to a database, run

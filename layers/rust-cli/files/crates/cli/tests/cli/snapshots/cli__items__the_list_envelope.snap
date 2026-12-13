@@ -1,0 +1,31 @@
+---
+source: crates/cli/tests/cli/items.rs
+expression: all
+---
+{
+  "diagnostics": [],
+  "ok": true,
+  "result": {
+    "items": [
+      {
+        "id": 1,
+        "status": "open",
+        "title": "Buy milk"
+      },
+      {
+        "id": 2,
+        "status": "done",
+        "title": "Write the guide"
+      },
+      {
+        "id": 3,
+        "status": "open",
+        "title": "Call the plumber"
+      }
+    ],
+    "summary": {
+      "done": 1,
+      "open": 2
+    }
+  }
+}

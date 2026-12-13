@@ -1,16 +1,22 @@
-# Turborepo root: Bun workspaces, transit task, root scripts
+# Turborepo root: Bun workspaces, transit task, root scripts, hook and CI
 
-The monorepo root: Bun workspaces under `apps/*` and `packages/*`, Turborepo
-running each workspace's `typecheck`, `test`, `build` and `dev`, and the root
-scripts everything else calls.
+The monorepo root of a TypeScript project: Bun workspaces under `apps/*` and
+`packages/*`, Turborepo running each workspace's `typecheck`, `test`, `build`
+and `dev`, the root scripts everything else calls, the pre-commit hook and
+CI. It is the root unless a layer needs another (the Rust layers need moon).
 
 ## Layout
 
 ```text
-package.json    workspaces ["apps/*", "packages/*"]; scripts setup, dev, build, check, typecheck, test; devDependency turbo
-turbo.json      task graph: transit, typecheck, test, build, setup, dev; globalDependencies tsconfig.base.json
-.gitignore      gains `.turbo/` (cache)
+package.json               workspaces ["apps/*", "packages/*"]; scripts prepare, setup, dev, build, check, typecheck, test, worktree; devDependency turbo
+turbo.json                 task graph: transit, typecheck, test, build, setup, dev; globalDependencies tsconfig.base.json
+.githooks/pre-commit       staged-file lint, then `typecheck` and `test`
+.github/workflows/ci.yml   job `check`: install --frozen-lockfile, `bun run check`
+.gitignore                 gains `.turbo/` (cache)
 ```
+
+Anchors `ci-setup` (steps before the install) and `ci-jobs` (more jobs) in
+`ci.yml` are where other layers extend CI.
 
 ## Commands
 
@@ -28,6 +34,14 @@ Other layers replace or add scripts by merging into `package.json`: a layer's
 
 ## Rules
 
+- The hook is installed by `bun install` (`prepare` sets `core.hooksPath`);
+  `--no-verify` skips what CI will fail anyway. It runs `typecheck` and `test`
+  through the task cache, so unchanged workspaces cost nothing.
+- CI has one `check` job that runs the same `bun run check` as a developer,
+  once per change: on pull requests and on pushes to `main`. A push to a
+  branch with an open pull request would otherwise run it twice. Other
+  layers add toolchain steps at `ci-setup` and jobs at `ci-jobs`; do not fork
+  the job into a second pipeline that drifts from `check`.
 - A workspace opts into a task by defining a script of that name; Turborepo
   skips workspaces without one. Do not call `tsc` or `bun test` for workspaces
   from the root: the task graph caches by inputs, so an unchanged workspace is
@@ -66,7 +80,7 @@ serialises the graph.
 
 ## The example
 
-`bun run check` on a fresh project: `lint` (baseline), then `typecheck`
+`bun run check` on a fresh project: `lint` (typescript), then `typecheck`
 (each workspace's `tsc` through Turborepo, then the root `tsc` over `test/`
 and `scripts/`), then `test` (each workspace's `bun test`, then the
 conformance tests). Run `bun run typecheck` twice: the second run is served from the cache. Change a file in a package and rerun: that package and
@@ -92,5 +106,5 @@ Delete `turbo.json`, `.turbo/` and the `.turbo/` line in `.gitignore`; remove
 `turbo` from devDependencies and `workspaces`, `setup`, `dev`, `build`, `check`,
 `typecheck`, `test` from `package.json` scripts, or replace them with plain
 `bun run --filter '*'` equivalents. Other layers' `turbo.merge.json` entries
-become dead, so remove those layers or their `turbo.json` parts too. Baseline's
-hook and CI call `check`, `typecheck` and `test`; keep scripts of those names.
+become dead, so remove those layers or their `turbo.json` parts too. The hook
+and CI call `check`, `typecheck` and `test`; keep scripts of those names.

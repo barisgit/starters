@@ -1,0 +1,87 @@
+{
+  "name": "moon",
+  "tier": "supported",
+  "provides": [
+    "root",
+    "moon"
+  ],
+  "requires": [
+    "baseline",
+    "rust"
+  ],
+  "anchors": [
+    "cargo-dependencies",
+    "ci-setup",
+    "ci-jobs"
+  ],
+  "check": [
+    [
+      "proto",
+      "install"
+    ],
+    [
+      "moon",
+      "run",
+      ":check"
+    ]
+  ],
+  "inserts": [
+    {
+      "file": "AGENTS.md",
+      "at": "check",
+      "text": [
+        "- `moon run :check` is the full suite and what CI runs. The pre-commit hook,",
+        "  which moon installs on its first run, checks format, clippy and the quality",
+        "  baseline when staged files touch them."
+      ]
+    },
+    {
+      "file": "AGENTS.md",
+      "at": "rules",
+      "text": [
+        "- Rust lints are set once in the root `Cargo.toml` (`[workspace.lints]`:",
+        "  clippy pedantic, `unsafe` forbidden); every crate has `[lints] workspace =",
+        "  true`. Silence a lint only with `#[expect(clippy::<lint>, reason = \"...\")]`,",
+        "  never `#[allow]`.",
+        "- Rust limits: 600 lines per file (1000 for tests), 80 lines per function,",
+        "  cognitive complexity 15, 4 arguments, nesting depth 4. Accepted debt is a",
+        "  line in `quality-baseline.tsv`, which may only shrink."
+      ]
+    },
+    {
+      "file": "README.md",
+      "at": "readme",
+      "text": [
+        "## Setup",
+        "",
+        "Needs [proto](https://moonrepo.dev/proto) and rustup. `proto install` installs",
+        "moon as `.prototools` pins it; rustup installs the Rust toolchain",
+        "`rust-toolchain.toml` pins on first use. The first `moon run` installs the",
+        "pre-commit hook.",
+        "",
+        "```sh",
+        "proto install",
+        "moon run :check",
+        "```",
+        ""
+      ]
+    },
+    {
+      "file": "README.md",
+      "at": "checks",
+      "text": [
+        "| `moon run :check` | Format, clippy, tests and the quality baseline: the gate CI runs. |",
+        "| `moon run :fix` | Formats the code. |"
+      ]
+    },
+    {
+      "file": ".gitignore",
+      "at": "gitignore",
+      "text": [
+        "target/",
+        ".moon/cache/",
+        ".moon/hooks/"
+      ]
+    }
+  ]
+}

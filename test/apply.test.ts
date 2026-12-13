@@ -5,7 +5,7 @@ import {
   applyLayer,
   type Difference,
   deepMerge,
-  recordedLayers,
+  readRecord,
 } from "../src/apply";
 import { loadRegistry } from "../src/layers";
 import { build, layersAt, newProject, tempDir, writeTree } from "./helpers";
@@ -90,12 +90,16 @@ describe("new", () => {
       name: "demo-app",
       scripts: { check: "b", f: "f" },
       dependencies: { "@demo-app/f": "workspace:*" },
-      starters: { layers: ["base", "feature"] },
+    });
+    expect(await readRecord(project.root)).toEqual({
+      name: "demo-app",
+      layers: ["base", "feature"],
     });
     expect(
       (await stat(join(project.root, "bin/hook.sh"))).mode & 0o111,
     ).not.toBe(0);
     expect([...project.written].sort()).toEqual([
+      ".starters.json",
       "AGENTS.md",
       "README.md",
       "bin/hook.sh",
@@ -183,10 +187,11 @@ describe("add", () => {
     );
   });
 
-  test("a project without recorded layers is refused", async () => {
+  test("a project without a usable record is refused", async () => {
     const root = await tempDir();
-    await writeTree(root, { "package.json": '{ "name": "x" }' });
-    await expect(recordedLayers(root)).rejects.toThrow('no "starters.layers"');
+    await expect(readRecord(root)).rejects.toThrow("has no .starters.json");
+    await writeTree(root, { ".starters.json": '{ "layers": [] }' });
+    await expect(readRecord(root)).rejects.toThrow('needs a project "name"');
   });
 });
 

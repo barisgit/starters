@@ -1,0 +1,10 @@
+{
+  "name": "rust",
+  "tier": "part",
+  "provides": [
+    "rust"
+  ],
+  "requires": [],
+  "anchors": [],
+  "inserts": []
+}

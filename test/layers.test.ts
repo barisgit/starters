@@ -86,6 +86,30 @@ describe("plan", () => {
     ).toThrow("screens is part of app; ask for one of those.");
   });
 
+  test("a layer needing a particular root brings it; the default root otherwise", () => {
+    const roots = registryOf(
+      layer("base", { provides: ["base"], requires: [] }),
+      layer("turbo", { provides: ["root", "turbo"], requires: ["base"] }),
+      layer("moon", { provides: ["root", "moon"], requires: ["base"] }),
+      layer("page", { requires: ["root"] }),
+      layer("crate", { provides: ["library"], requires: ["moon"] }),
+      layer("app", { provides: ["cli"], requires: ["turbo"] }),
+      layer("tool", { provides: ["cli"], requires: ["moon", "library"] }),
+    );
+    const resolve = (requested: string[]) =>
+      names(plan(roots, { requested, recipes: false }).layers);
+    expect(resolve([])).toEqual(["base", "turbo"]);
+    expect(resolve(["page"])).toEqual(["base", "turbo", "page"]);
+    expect(resolve(["tool"])).toEqual(["base", "moon", "crate", "tool"]);
+    expect(resolve(["moon", "page"])).toEqual(["base", "moon", "page"]);
+    expect(() => resolve(["app", "tool"])).toThrow(
+      'app and tool both provide "cli"',
+    );
+    expect(() => resolve(["page", "crate", "turbo"])).toThrow(
+      'turbo and moon both provide "root"',
+    );
+  });
+
   test("a requirement no supported layer provides, or two do, is an error", () => {
     const lonely = registryOf(
       layer("base", { provides: ["root"], requires: [] }),
@@ -159,6 +183,12 @@ describe("the layers in this repository", async () => {
       expect(await Bun.file(join(entry.dir, "APPLY.md")).exists()).toBe(true);
     },
   );
+
+  test("each root names the commands that install and check its projects", () => {
+    const roots = layers.filter((entry) => entry.provides.includes("root"));
+    expect(roots.map((entry) => entry.name).sort()).toEqual(["moon", "turbo"]);
+    for (const root of roots) expect(root.check.length).toBeGreaterThan(0);
+  });
 
   test.each(layers.map((entry) => [entry.name, entry] as const))(
     "%s replaces only files it has and a layer it requires writes",

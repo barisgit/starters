@@ -8,10 +8,12 @@
   "anchors": [
     "layers",
     "readme",
+    "checks",
     "context",
     "gitignore",
-    "ci-setup",
-    "ci-jobs"
+    "check",
+    "rules",
+    "structure"
   ],
   "inserts": []
 }

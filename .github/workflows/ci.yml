@@ -18,10 +18,15 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      # The local-server layer builds Rust; install the toolchain its
-      # rust-toolchain.toml pins once, before its parallel cargo tasks.
+      # The local-server and moon layers build Rust; install the toolchain
+      # their rust-toolchain.toml pins once, before parallel cargo tasks.
       - run: rustup toolchain install
-        working-directory: layers/local-server/files
+        working-directory: layers/rust/files
+      # proto for the moon projects, whose check runs `proto install` (the
+      # moon their .prototools pins), then `moon run :check`.
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          proto-version: "0.65.0"
       - run: bun install --frozen-lockfile
       # Lint, typecheck and unit tests here, then every layer combination
       # and recipe generated into a temp dir with its own install and check.

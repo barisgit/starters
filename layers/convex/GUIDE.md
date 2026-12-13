@@ -189,5 +189,5 @@ layer. Remove `web-app` with it (its guide's Remove section).
    Item and Item status entries in `CONTEXT.md`, the six `.gitignore` lines
    from `.output/` to `test-results/`, the `e2e` job in
    `.github/workflows/ci.yml`, and this layer's line in `AGENTS.md`.
-4. Remove `convex` from `starters.layers` in `package.json`, then `bun
+4. Remove `convex` from `layers` in `.starters.json`, then `bun
    install` and `bun run check`.

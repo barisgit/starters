@@ -1,0 +1,37 @@
+{
+  "name": "rust-lib",
+  "tier": "supported",
+  "provides": [
+    "library"
+  ],
+  "requires": [
+    "moon"
+  ],
+  "anchors": [],
+  "replaces": [
+    "Cargo.lock"
+  ],
+  "inserts": [
+    {
+      "file": "Cargo.toml",
+      "at": "cargo-dependencies",
+      "text": [
+        "serde = { version = \"=1.0.230\", default-features = false, features = [\"alloc\", \"derive\"] }",
+        "thiserror = { version = \"=2.0.21\", default-features = false }",
+        "serde_json = \"=1.0.157\"",
+        "proptest = { version = \"=1.12.0\", default-features = false, features = [\"std\"] }",
+        "insta = { version = \"=1.49.0\", features = [\"json\"] }"
+      ]
+    },
+    {
+      "file": "CONTEXT.md",
+      "at": "context",
+      "text": [
+        "- **Item**: the sample record of the canonical path: a title and a status.",
+        "  Replace it with the product's first real record.",
+        "- **Item status**: `open` or `done`, from the registry in",
+        "  `crates/core/src/items/status.rs`."
+      ]
+    }
+  ]
+}

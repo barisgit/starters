@@ -24,7 +24,8 @@ async function usage(): Promise<string> {
     "",
     "new generates a project from supported layers into <dir>, which must not",
     "exist or be empty; the name defaults to the directory's name. A missing",
-    "required capability is filled by the supported layer providing it.",
+    "required capability is filled by the supported layer providing it; the",
+    "root is turbo unless a layer needs another (moon for the rust layers).",
     "add applies a layer (a recipe or a supported one) to a generated project,",
     "the current directory by default, without overwriting its files.",
     "",
@@ -69,7 +70,7 @@ async function runNew(positionals: string[], layers?: string, name?: string) {
     layers: requested,
   });
   console.log(
-    `Generated ${resolved.layers.map((layer) => layer.name).join(", ")} in ${target}.\nNext: cd ${target} && bun install, then follow README.md.`,
+    `Generated ${resolved.layers.map((layer) => layer.name).join(", ")} in ${target}.\nNext: cd ${target}, then follow README.md.`,
   );
 }
 
@@ -107,7 +108,7 @@ async function runAdd(positionals: string[]) {
       `\n${entry.name} is not fully applied:\n${gaps.map((gap) => `  ${describeGap(gap)}`).join("\n")}\nFinish it by hand with ${join(entry.dir, "APPLY.md")}:\n\n${apply}`,
     );
   }
-  console.log("Next: bun install, then bun run check.");
+  console.log("Next: install and run the checks as README.md says.");
 }
 
 const [command, ...rest] = Bun.argv.slice(2);

@@ -1,0 +1,19 @@
+---
+source: crates/core/tests/json.rs
+expression: items
+---
+{
+  "next_id": 4,
+  "items": [
+    {
+      "id": 2,
+      "title": "Write the guide",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Call the plumber",
+      "status": "open"
+    }
+  ]
+}

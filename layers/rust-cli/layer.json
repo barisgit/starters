@@ -1,0 +1,43 @@
+{
+  "name": "rust-cli",
+  "tier": "supported",
+  "provides": [
+    "cli"
+  ],
+  "requires": [
+    "moon",
+    "library"
+  ],
+  "anchors": [],
+  "replaces": [
+    "Cargo.lock"
+  ],
+  "inserts": [
+    {
+      "file": "Cargo.toml",
+      "at": "cargo-dependencies",
+      "text": [
+        "clap = { version = \"=4.6.10\", features = [\"derive\"] }",
+        "toml = { version = \"=1.2.3\", default-features = false, features = [\"parse\", \"serde\", \"std\"] }",
+        "tempfile = \"=3.27.0\""
+      ]
+    },
+    {
+      "file": "README.md",
+      "at": "readme",
+      "text": [
+        "## CLI",
+        "",
+        "```sh",
+        "cargo run -p app-cli -- items add \"Buy milk\"",
+        "cargo run -p app-cli -- items list --json",
+        "cargo run -p app-cli -- --help    # commands, flags, exit codes",
+        "```",
+        "",
+        "`--json` prints one envelope (`ok`, `result`, `diagnostics`); the exit code",
+        "and `diagnostics[].code` are what scripts and agents branch on.",
+        ""
+      ]
+    }
+  ]
+}

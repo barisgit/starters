@@ -24,6 +24,6 @@ name. The layer requires `convex` and Docker.
    - `AGENTS.md` above `<!-- starters:layers -->`:
      `- [convex-selfhost](docs/layers/convex-selfhost.md): ` followed by
      GUIDE.md's title.
-5. Add `convex-selfhost` to `starters.layers` in `package.json`.
+5. Add `convex-selfhost` to `layers` in `.starters.json`.
 6. No dependencies. Run `bun install`, `bun run fix` (formats and sorts imports in what you copied or merged), and `bun run check`, then
    `bun run selfhost:up`, `bun run setup` and `bun run dev` to use it.

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Creates an isolated checkout in .worktrees/<branch with / as ->, on a new
 # branch from the freshly fetched origin/main (local main when there is no
-# origin), or on an existing branch as is. It installs dependencies, which also
-# installs the Git hooks, and copies no env or local state: each checkout runs
-# its own setup and keeps its own local data.
+# origin), or on an existing branch as is. It copies no env or local state:
+# each checkout runs its own setup (README.md) and keeps its own local data.
 set -euo pipefail
 
 usage() {
@@ -45,7 +44,5 @@ else
   git worktree add --no-track -b "$BRANCH" "$WORKTREE_DIR" "$BASE_REF"
 fi
 
-(cd "$WORKTREE_DIR" && bun install --frozen-lockfile)
-
 printf '\nWorktree ready:\n  branch: %s\n  base:   %s\n  path:   %s\n' "$BRANCH" "$BASE_NOTE" "$WORKTREE_DIR"
-printf '\nNext:\n  cd %q\n  bun run setup\n' "$WORKTREE_DIR"
+printf '\nNext: cd %q, then set it up as README.md says.\n' "$WORKTREE_DIR"

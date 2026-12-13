@@ -1,0 +1,36 @@
+# The Cargo workspace's tasks. `check` is the gate: CI and the README run
+# `moon run :check`, every project's check.
+language: 'rust'
+
+fileGroups:
+  rust:
+    - 'crates/**/*'
+    - 'Cargo.toml'
+    - 'Cargo.lock'
+    - '.cargo/config.toml'
+    - 'clippy.toml'
+    - 'rustfmt.toml'
+    - 'rust-toolchain.toml'
+    - 'quality-baseline.tsv'
+
+tasks:
+  fmt:
+    command: 'cargo fmt --all --check'
+    inputs: ['@group(rust)']
+  clippy:
+    command: 'cargo clippy --workspace --all-targets --locked -- -D warnings'
+    inputs: ['@group(rust)']
+  # Unit, integration and doc tests.
+  test:
+    command: 'cargo test --workspace --locked'
+    inputs: ['@group(rust)']
+  quality:
+    command: 'cargo xtask quality'
+    inputs: ['@group(rust)']
+  check:
+    deps: ['fmt', 'clippy', 'test', 'quality']
+  fix:
+    command: 'cargo fmt --all'
+    options:
+      cache: false
+      runInCI: false

@@ -45,7 +45,7 @@ with another `backend` layer such as `convex` or `local-server`.
      indentation: the `e2e` job.
    - `AGENTS.md` above `<!-- starters:layers -->`:
      `- [sql](docs/layers/sql.md): ` followed by GUIDE.md's title.
-5. Add `sql` to `starters.layers` in `package.json`.
+5. Add `sql` to `layers` in `.starters.json`.
 6. Dependencies come with the copied `package.json` files of the five
    workspaces; if `apps/web/package.json` already existed, add the layer's
    dependencies to it at the same exact versions.

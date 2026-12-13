@@ -89,4 +89,4 @@ layer's Remove section deletes `apps/web/` and `apps/e2e/`. Delete
 `docs/layers/web-app.md`, take the `apps/e2e` and `packages/domain` entries
 out of `test/conformance/policy.json`, remove this layer's line in
 `AGENTS.md`, and remove `web-app` from
-`starters.layers` in `package.json`.
+`layers` in `.starters.json`.

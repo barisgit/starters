@@ -1,0 +1,11 @@
+# The limits beside the pedantic group, the same as the TypeScript layers':
+# 80 lines per function, cognitive complexity 15, 4 parameters, nesting 4.
+# The 600-line file limit is `cargo xtask quality`.
+too-many-lines-threshold = 80
+cognitive-complexity-threshold = 15
+too-many-arguments-threshold = 4
+excessive-nesting-threshold = 4
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true

@@ -90,5 +90,5 @@ story that does not compile fails it. `test:stories` needs Chromium, which
    `test/conformance/policy.json`.
 3. Undo the inserts: the "Storybook" section in `README.md`, the `stories`
    job in `.github/workflows/ci.yml` and this layer's line in `AGENTS.md`.
-4. Remove `storybook` from `starters.layers` in `package.json`, then `bun
+4. Remove `storybook` from `layers` in `.starters.json`, then `bun
    install` and `bun run check`.

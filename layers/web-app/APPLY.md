@@ -16,6 +16,6 @@ and the project root; replace `__PROJECT__` with the project's package name.
    imports.
 4. Add to `AGENTS.md` above `<!-- starters:layers -->`:
    `- [web-app](docs/layers/web-app.md): ` followed by GUIDE.md's title, and
-   add `web-app` to `starters.layers` in `package.json`.
+   add `web-app` to `layers` in `.starters.json`.
 5. Continue with the backend layer's APPLY.md, which brings the files these
    import.

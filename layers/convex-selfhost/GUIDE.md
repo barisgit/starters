@@ -91,4 +91,4 @@ for a second checkout running at the same time.
    `packages/backend/scripts/deployment.ts` from the convex layer.
 6. Undo the inserts: the "Self-hosted Convex" section in `README.md` and this
    layer's line in `AGENTS.md`. Remove `convex-selfhost` from
-   `starters.layers` in `package.json`, then `bun run check`.
+   `layers` in `.starters.json`, then `bun run check`.
