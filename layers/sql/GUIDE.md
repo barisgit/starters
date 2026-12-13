@@ -4,7 +4,9 @@ A TanStack Start (React 19) web app whose server serves an oRPC API and
 Better Auth (email and password) from the same origin, on Postgres through
 `packages/db` (the `drizzle` layer). Local Postgres runs in Docker, one
 container per checkout. Items is the finished example feature: every new
-feature copies its shape.
+feature copies its shape. The shell, sign-in, `packages/domain` and the
+journeys' harness are the same on every backend: see
+[web-app](web-app.md).
 
 ## Layout
 
@@ -16,14 +18,12 @@ apps/web/                      TanStack Start app and its server
   src/routes/__root.tsx          viewer from the session cookie, document, shell
   src/routes/api/auth/$.ts       /api/auth/*: Better Auth
   src/routes/api/rpc/$.ts        /api/rpc/*: the oRPC API
-  src/auth/                      auth client, viewer (session.ts), sign-in page
+  src/auth/                      auth client, viewer (session.ts)
   src/items/ItemsPage.tsx        the Items screen
-  src/shell/                     AppShell, Brand, Account, Page, error and not-found pages, errors.ts
+  src/shell/errors.ts            the message shown for a failed call
 apps/e2e/                      Playwright journeys against this checkout's stack
+  playwright.config.ts           the dev or built server the journeys start
   journeys/items.spec.ts         the canonical journey
-  journeys/errors.spec.ts        failed sign-up, sign-out and list refresh
-  src/hydrated.ts                wait for hydration before clicking
-  src/accessible.ts              axe, WCAG 2.1 A/AA
   src/fail-*.ts                  fault injection on the API routes
 packages/contract/             the API: procedures, Zod schemas, declared errors; zod, oRPC contract and domain only
 packages/api/                  the server: implements the contract, builds Better Auth
@@ -33,7 +33,6 @@ packages/api/                  the server: implements the contract, builds Bette
   src/auth.ts                    Better Auth options, its HTTP handler and log bridge
   src/env.ts                     the server's only environment reader
   test/router.test.ts            the API in-process and over HTTP on PGlite, real sessions
-packages/domain/               pure rules and registries shared by API and web
 postgres/compose.yml           the local Postgres service
 scripts/postgres-up.ts         start this checkout's Postgres, write .env.local
 scripts/postgres-compose.ts    docker compose with this checkout's project name
@@ -128,8 +127,6 @@ PGlite.
   (`auth/session.ts`, a server function) and puts `isAuthenticated` and
   `viewer` in the router context; route guards read
   `context.isAuthenticated` (`routes/index.tsx`, `routes/sign-in.tsx`).
-- Sign-in, sign-up and sign-out end in a full page load
-  (`window.location.assign`), so the server render sees the new cookie.
 - `tanstackStartCookies()` is the last plugin (`auth.ts`): reading the
   session inside a request renews it once a day, and the plugin puts the
   renewed cookie on the response. Without it the cookie expires after seven
@@ -149,34 +146,17 @@ PGlite.
 
 ## Web app
 
-- Screens use packages/ui components and token utilities only: no raw
-  colours, no new stylesheet rules (`src/styles.css` only imports the kit's).
-  Re-skin in the kit; replace the placeholder mark in `shell/Brand.tsx`.
-- A screen renders inside `Page` (title row, actions); a route with a lone
-  form sets `staticData: { column: "narrow" }` (`routes/sign-in.tsx`).
 - Data: `useSuspenseQuery(orpc.items.list.queryOptions())` under a
   `Suspense` with a loading message. Writes: `useMutation` whose `onSuccess`
   returns the list's invalidation, so the row stays pending until the list
   shows the change; the row shows `errorMessage(mutation.error)` and leaves
   the action to retry (`ItemsPage.tsx`).
-- Every request a screen makes ends in a visible state: a refusal or a
-  failed request shows an alert (`role="alert"`) and leaves the action ready
-  to retry. Sign-in catches a request that never reaches the server;
-  `signOut()` reports failure and the shell shows it; a list whose refresh
-  fails keeps its rows under an alert offering a reload
-  (`journeys/errors.spec.ts`).
 
 ## Playwright
 
-- Journeys start this checkout's web server (`reuseExistingServer: false`, a
-  unit test guards it) because a server on :3000 may belong to another
-  checkout. They use the checkout's Postgres, so run `bun run setup` first.
-- Each journey signs up its own `e2e-<uuid>@example.com` account, so journeys
-  run in parallel and need no seed data.
-- Wrap the first interaction on a server-rendered page in `hydrated()`; a
-  click before hydration hits inert markup.
-- Query by role and label, as a user would, and run axe (WCAG 2.1 A/AA) after
-  each state change worth checking.
+- Journeys start this checkout's web server (`bun run dev`, or with
+  `E2E_SERVER=built` the built server) on the checkout's Postgres, so run
+  `bun run setup` first.
 - Inject failures at the API route with `page.route`
   (`fail-next-status-change.ts` answers one `setStatus` with an undeclared
   error whose message holds internals; `fail-list-refreshes.ts` fails the
@@ -184,9 +164,8 @@ PGlite.
 
 ## The example: Items
 
-1. `packages/domain/src/items.ts`: the status registry (`itemStatusIds`,
-   `itemStatuses` with label, badge tone and next status) and
-   `parseItemTitle`. A new status is one entry here.
+1. `packages/domain/src/items.ts`: the status registry and
+   `parseItemTitle` ([web-app](web-app.md)).
 2. `packages/db`: the `items` table, its migration and `ItemStore` (see the
    drizzle guide).
 3. `packages/contract/src/contract.ts`: `Item` (status from the registry) and
@@ -215,12 +194,8 @@ migration, contract, handlers and their test, screen and route, journey step.
 - Throwing `new Error("...")` or an undeclared `ORPCError` for a refusal the
   user should read; it shows as the generic message.
 - Showing `error.message` of an arbitrary error; use `errorMessage`.
-- A status `switch` or a second status list in web or API code instead of
-  reading `itemStatuses`.
 - Committing a route change without the regenerated `routeTree.gen.ts`
   (`bun run dev` or `bun run build` writes it); CI's e2e job fails on a diff.
-- Navigating with the router after sign-in; the server render would still
-  see the old cookie.
 - Running `bun run test:e2e` while `bun run dev` holds :3000: it fails by
   design; stop the dev server.
 - Ignoring Vite's "new dependencies optimized" after an upgrade; add the
@@ -232,10 +207,11 @@ migration, contract, handlers and their test, screen and route, journey step.
 ## Remove
 
 Removing this layer leaves `drizzle` (packages/db) in place; remove it after
-if nothing else uses it.
+if nothing else uses it, and `web-app` (its guide's Remove section) unless
+`convex` is present.
 
 1. Delete `apps/web/`, `apps/e2e/`, `packages/api/`, `packages/contract/`,
-   `packages/domain/`, `postgres/`, `scripts/postgres-up.ts`,
+   `postgres/`, `scripts/postgres-up.ts`,
    `scripts/postgres-compose.ts`, `test/conformance/sql-conformance.test.ts`
    and `docs/layers/sql.md`. Stop the database first with
    `bun run postgres:down --volumes` if its data can go.
@@ -246,8 +222,7 @@ if nothing else uses it.
    `packages/api/src/log.ts` override; in `turbo.json` the `build` task's
    `env` and `.output/**` output and the `//#postgres:up` and
    `@__PROJECT__/db#setup` tasks; in `test/conformance/policy.json` the
-   `apps/web`, `apps/e2e`, `packages/api`, `packages/contract` and
-   `packages/domain` entries and the `packages/api` surface.
+   `apps/web`, `packages/api` and `packages/contract` entries and the `packages/api` surface.
 3. Undo the inserts: the "Run the web app" section in `README.md`, the User,
    Item and Item status entries in `CONTEXT.md`, the five `.gitignore` lines
    from `.output/` to `test-results/`, the `e2e` job in

@@ -31,7 +31,11 @@ test("a file the run itself wrote is replaced: web, then add i18n", async () => 
   const root = join(await tempDir(), "app");
   await createProject({ target: root, name: "demo-app", layers: ["web"] });
   const { gaps, plan } = await addLayer({ root, layer: "i18n" });
-  expect(plan.apply.map((layer) => layer.name)).toEqual(["convex", "i18n"]);
+  expect(plan.apply.map((layer) => layer.name)).toEqual([
+    "web-app",
+    "convex",
+    "i18n",
+  ]);
   expect(gaps).toEqual([]);
   expect(await read(root, "apps/web/src/shell/AppShell.tsx")).toContain(
     "LocaleMenu",

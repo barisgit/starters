@@ -1,5 +1,4 @@
-// The web app reaches the backend only through its generated Convex API;
-// domain imports no other workspace; the journeys import no app.
+// The web app reaches the backend only through its generated Convex API.
 import { expect, test } from "bun:test";
 import { scanFixture } from "./fixture";
 import { policy } from "./policy";
@@ -8,16 +7,6 @@ test.each([
   [
     "apps/web/src/a.ts",
     'import { x } from "../../e2e/journeys/b";',
-    "workspace_import",
-  ],
-  [
-    "apps/e2e/journeys/a.ts",
-    'import { x } from "@app/web/src/b";',
-    "workspace_import",
-  ],
-  [
-    "packages/domain/src/a.ts",
-    'import { x } from "@app/ui";',
     "workspace_import",
   ],
   [

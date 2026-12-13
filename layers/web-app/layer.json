@@ -1,0 +1,13 @@
+{
+  "name": "web-app",
+  "tier": "part",
+  "provides": [
+    "web-app"
+  ],
+  "requires": [
+    "root",
+    "web"
+  ],
+  "anchors": [],
+  "inserts": []
+}

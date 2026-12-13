@@ -27,17 +27,19 @@ need Docker for their local Postgres; `bun run check` does not.
 | `baseline` | supported | baseline | | Biome, strict TypeScript, pre-commit hook, CI, AGENTS.md, boundary conformance scan. Always present. |
 | `turbo` | supported | root | baseline | Turborepo root with Bun workspaces in `apps/` and `packages/`. Always present. |
 | `web` | supported | web | root | Base UI kit in `packages/ui`: light and dark themes, brand tokens. |
-| `convex` | supported | backend, convex, auth | root, web | TanStack Start app on Convex with Better Auth, Playwright + axe journeys, Vercel config. |
+| `web-app` | part | web-app | root, web | The web app's shell, sign-in, `packages/domain` and journey harness, shared by convex and sql. |
+| `convex` | supported | backend, convex, auth | root, web, web-app | TanStack Start app on Convex with Better Auth, Playwright + axe journeys, Vercel config. |
 | `local-server` | supported | backend, server | root, web | Local server owning devices: Bun.serve page + oRPC API, Rust crate behind a napi-rs addon. |
 | `drizzle` | supported | orm | root | Postgres schema, committed migrations and stores in `packages/db` (Drizzle, postgres.js); tests on PGlite. |
-| `sql` | supported | backend, sql, auth | root, web, orm | TanStack Start app with an oRPC API and Better Auth on Postgres (Docker Compose per checkout), Playwright + axe journeys. |
+| `sql` | supported | backend, sql, auth | root, web, web-app, orm | TanStack Start app with an oRPC API and Better Auth on Postgres (Docker Compose per checkout), Playwright + axe journeys. |
 | `cli` | supported | cli | server | Agent CLI (stricli) for the local server: JSON output, fixed exit codes. |
 | `i18n` | recipe | i18n | convex, web | English and Slovenian copy (i18next), typed keys, language menu. |
 | `storybook` | recipe | storybook | web | Storybook with a story per kit component, rendered with axe. |
 | `convex-selfhost` | recipe | convex-selfhost | convex | Docker Compose self-hosted Convex backend and dashboard. |
 
 `new` takes supported layers and fills what they require, so `--layers cli`
-gives baseline, turbo, web, local-server and cli. Two layers providing one
+gives baseline, turbo, web, local-server and cli, and `--layers sql` brings
+the `web-app` part. A part is never asked for by name. Two layers providing one
 capability (convex, local-server and sql all provide `backend`) are refused.
 Recipes are added to a generated project: `add` copies the files the project
 lacks, merges JSON, fills `starters:` anchors, runs `biome check --write` on

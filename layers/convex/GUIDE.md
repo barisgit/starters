@@ -2,7 +2,9 @@
 
 A TanStack Start (React 19) web app on a Convex backend, with email and
 password accounts through Better Auth and Playwright journeys with axe. Items
-is the finished example feature: every new feature copies its shape.
+is the finished example feature: every new feature copies its shape. The
+shell, sign-in, `packages/domain` and the journeys' harness are the same on
+every backend: see [web-app](web-app.md).
 
 ## Layout
 
@@ -13,15 +15,13 @@ apps/web/                      TanStack Start app
   src/routes/                    file routes; routeTree.gen.ts is generated and committed
   src/routes/__root.tsx          SSR session token, Convex auth provider, document, shell
   src/routes/api/auth/$.ts       /api/auth/* proxy to Better Auth on Convex
-  src/auth/                      auth client, server proxy, session bridge (session.ts), sign-in page
+  src/auth/                      auth client, server proxy, session bridge (session.ts)
   src/items/ItemsPage.tsx        the Items screen
-  src/shell/                     AppShell, Brand, Account, Page, error and not-found pages, errors.ts
+  src/shell/errors.ts            the message shown for a failed call
   vite.config.ts, vercel.json    build (Nitro) and Vercel deploy
 apps/e2e/                      Playwright journeys against this checkout's stack
+  playwright.config.ts           the dev or built stack the journeys start
   journeys/items.spec.ts         the canonical journey
-  journeys/errors.spec.ts        failed sign-up, sign-out and list refresh
-  src/hydrated.ts                wait for hydration before clicking
-  src/accessible.ts              axe, WCAG 2.1 A/AA
   src/fail-*.ts                  fault injection on the Convex websocket
 packages/backend/              Convex deployment source
   convex/lib/functions.ts        composition root: userQuery, userMutation
@@ -32,7 +32,6 @@ packages/backend/              Convex deployment source
   scripts/setup.ts               creates and configures the local deployment
   scripts/deployment.ts          how setup finds the deployment; convex-selfhost replaces it
   test/                          functions run in-process with convex-test
-packages/domain/               pure rules and registries shared by backend and web
 test/conformance/              policy entries for these workspaces and their test
 ```
 
@@ -104,8 +103,6 @@ generated files.
   (`routes/index.tsx`, `routes/sign-in.tsx`). The router's `expectAuth` and
   the root's anonymous `setAuth` keep queries from running before auth
   settles.
-- Sign-in, sign-up and sign-out end in a full page load
-  (`window.location.assign`), so the server render sees the new cookie.
 - Email verification is off because no mail sender is configured. Add a
   sender and `requireEmailVerification: true` in `convex/auth.ts` before real
   users sign up. Server plugins added there need their client plugin in
@@ -113,20 +110,9 @@ generated files.
 
 ## Web app
 
-- Screens use packages/ui components and token utilities only: no raw
-  colours, no new stylesheet rules (`src/styles.css` only imports the kit's).
-  Re-skin in the kit; replace the placeholder mark in `shell/Brand.tsx`.
-- A screen renders inside `Page` (title row, actions); a route with a lone
-  form sets `staticData: { column: "narrow" }` (`routes/sign-in.tsx`).
 - Live data: `useSuspenseQuery(convexQuery(api.x.y, args))` under a
   `Suspense` with a loading message; writes: `useConvexMutation` with local
   `pending` and `error` state (`ItemsPage.tsx`).
-- Every request a screen makes ends in a visible state: a refusal or a
-  failed request shows an alert (`role="alert"`) and leaves the action ready
-  to retry. Sign-in catches a request that never reaches the server;
-  `signOut()` reports failure and the shell shows it; a list whose refresh
-  fails keeps its rows under an alert offering a reload
-  (`journeys/errors.spec.ts`).
 - The build bundles every server dependency, React included
   (`vite.config.ts`): left external, CommonJS code from packages the app
   does not list (Base UI's `use-sync-external-store`) loads a second React
@@ -135,14 +121,8 @@ generated files.
 
 ## Playwright
 
-- Journeys start this checkout's stack (`reuseExistingServer: false`, a unit
-  test guards it) because a server on :3000 may belong to another checkout.
-- Each journey signs up its own `e2e-<uuid>@example.com` account, so journeys
-  run in parallel and need no seed data.
-- Wrap the first interaction on a server-rendered page in `hydrated()`; a
-  click before hydration hits inert markup.
-- Query by role and label, as a user would, and run axe (WCAG 2.1 A/AA) after
-  each state change worth checking.
+- Journeys start this checkout's stack: `bun run dev`, or with
+  `E2E_SERVER=built` the local backend beside the built server.
 - Inject backend failures at the websocket (`fail-next-status-change.ts`
   matches the mutation's `udfPath`; `fail-list-refreshes.ts` turns the
   list's pushed updates into query failures) and auth failures with
@@ -150,10 +130,8 @@ generated files.
 
 ## The example: Items
 
-1. `packages/domain/src/items.ts`: the status registry (`itemStatusIds`,
-   `itemStatuses` with label, badge tone and next status) and
-   `parseItemTitle`. A new status is one entry here; `items.test.ts` checks
-   the registry.
+1. `packages/domain/src/items.ts`: the status registry and
+   `parseItemTitle` ([web-app](web-app.md)).
 2. `packages/backend/convex/schema.ts`: the `items` table, `status` validated
    by the registry, indexed `by_owner`.
 3. `packages/backend/convex/items.ts`: `list` (own Items, newest first),
@@ -178,12 +156,8 @@ backend test, screen and route, journey step.
   `ctx.userId`.
 - Showing `error.message` of an arbitrary error, or a `ConvexError` whose
   `data` is an object; `errorMessage` shows only string data.
-- A status `switch` or a second status list in web or backend code instead of
-  reading `itemStatuses`.
 - Committing a change to functions or routes without the regenerated
   `_generated/` or `routeTree.gen.ts`.
-- Navigating with the router after sign-in; the server render would still
-  see the old cookie.
 - Running `bun run test:e2e` while `bun run dev` holds :3000: it fails by
   design; stop the dev server.
 - Ignoring Vite's "new dependencies optimized" after an upgrade; add the
@@ -195,17 +169,17 @@ backend test, screen and route, journey step.
 ## Remove
 
 Remove `i18n` and `convex-selfhost` first if present; both require this
-layer.
+layer. Without `sql`, remove `web-app` too (its guide's Remove section).
 
-1. Delete `apps/web/`, `apps/e2e/`, `packages/backend/`, `packages/domain/`,
+1. Delete `apps/web/`, `apps/e2e/`, `packages/backend/`,
    `test/conformance/convex-conformance.test.ts` and `docs/layers/convex.md`.
 2. Undo the merges: in `package.json` the scripts `build:vercel` and
    `test:e2e`; in `biome.json` the `files.includes` entries
    `!!**/convex/_generated` and `!!**/routeTree.gen.ts` and the
    `packages/backend/**` override; in `turbo.json` the `build` task's
    `transit` dependency, `env`, `inputs` and the added `outputs`; in
-   `test/conformance/policy.json` the `apps/web`, `apps/e2e`,
-   `packages/backend` and `packages/domain` entries and the
+   `test/conformance/policy.json` the `apps/web` and `packages/backend`
+   entries and the
    `packages/backend` surface.
 3. Undo the inserts: the "Run the web app" section in `README.md`, the User,
    Item and Item status entries in `CONTEXT.md`, the six `.gitignore` lines
