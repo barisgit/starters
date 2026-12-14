@@ -9,6 +9,8 @@ use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 
+use axum::http::uri::Authority;
+
 use app_service::NAME;
 use app_service::daemon::Settings;
 
@@ -18,6 +20,7 @@ pub const LISTEN_VAR: &str = "__PROJECT_ENV___LISTEN";
 pub const SOCKET_VAR: &str = "__PROJECT_ENV___SOCKET";
 pub const DB_VAR: &str = "__PROJECT_ENV___DB";
 pub const WEB_VAR: &str = "__PROJECT_ENV___WEB";
+pub const ALLOWED_HOSTS_VAR: &str = "__PROJECT_ENV___ALLOWED_HOSTS";
 pub const DEFAULT_LISTEN: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8090);
 
 /// The process environment resolution reads. Empty variables count as
@@ -30,6 +33,7 @@ pub struct Environment {
     socket: Option<PathBuf>,
     db: Option<PathBuf>,
     web: Option<PathBuf>,
+    allowed_hosts: Option<OsString>,
     xdg_data_home: Option<PathBuf>,
     xdg_runtime_dir: Option<PathBuf>,
     home: Option<PathBuf>,
@@ -51,6 +55,7 @@ impl Environment {
             socket: set(SOCKET_VAR).map(PathBuf::from),
             db: set(DB_VAR).map(PathBuf::from),
             web: set(WEB_VAR).map(PathBuf::from),
+            allowed_hosts: set(ALLOWED_HOSTS_VAR),
             xdg_data_home: absolute("XDG_DATA_HOME"),
             xdg_runtime_dir: absolute("XDG_RUNTIME_DIR"),
             home: env::home_dir(),
@@ -66,6 +71,8 @@ pub struct Flags {
     pub socket: Option<PathBuf>,
     pub db: Option<PathBuf>,
     pub web: Option<PathBuf>,
+    /// Empty defers to the environment.
+    pub allowed_hosts: Vec<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -74,6 +81,8 @@ pub enum ConfigError {
     Cwd(#[source] io::Error),
     #[error("{LISTEN_VAR}={value:?} is not an address like 127.0.0.1:8090")]
     Listen { value: OsString },
+    #[error("{ALLOWED_HOSTS_VAR}: {0}")]
+    AllowedHost(String),
     #[error("no default database: neither XDG_DATA_HOME nor HOME is set")]
     NoDataDir,
 }
@@ -85,6 +94,9 @@ impl From<ConfigError> for Diagnostic {
             ConfigError::Cwd(_) => Self::new(Code::Internal, message),
             ConfigError::Listen { .. } => Self::new(Code::Usage, message)
                 .with_hint(format!("fix {LISTEN_VAR} or pass --listen")),
+            ConfigError::AllowedHost(_) => Self::new(Code::Usage, message).with_hint(format!(
+                "fix {ALLOWED_HOSTS_VAR} (names separated by commas) or pass --allowed-host"
+            )),
             ConfigError::NoDataDir => Self::new(Code::Usage, message).with_hint(format!(
                 "set {SOCKET_VAR} or pass --socket (and --db for run)"
             )),
@@ -102,7 +114,37 @@ pub fn daemon(flags: Flags, env: &Environment) -> Result<Settings, ConfigError> 
             .web
             .or_else(|| env.web.clone())
             .map(|dir| env.cwd.join(dir)),
+        allowed_hosts: allowed_hosts(flags.allowed_hosts, env)?,
     })
+}
+
+/// A name the `Host` check accepts besides the local ones, as a browser
+/// sends it but without the port, which is the listen port: `nas.local`,
+/// `192.168.1.5`, `[fe80::1]`.
+pub fn allowed_host(text: &str) -> Result<String, String> {
+    match text.parse::<Authority>() {
+        Ok(authority) if authority.host() == text => Ok(text.to_owned()),
+        _ => Err(format!(
+            "{text:?} is not a host name without a port, like nas.local"
+        )),
+    }
+}
+
+fn allowed_hosts(flag: Vec<String>, env: &Environment) -> Result<Vec<String>, ConfigError> {
+    if !flag.is_empty() {
+        return Ok(flag);
+    }
+    let Some(value) = &env.allowed_hosts else {
+        return Ok(Vec::new());
+    };
+    let text = value
+        .to_str()
+        .ok_or_else(|| ConfigError::AllowedHost(format!("{} is not UTF-8", value.display())))?;
+    text.split(',')
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(|name| allowed_host(name).map_err(ConfigError::AllowedHost))
+        .collect()
 }
 
 /// The socket `run` listens on and the client commands connect to:
@@ -193,6 +235,7 @@ mod tests {
             socket: Some(PathBuf::from("env.sock")),
             db: Some(PathBuf::from("env/items.db")),
             web: Some(PathBuf::from("/srv/web")),
+            allowed_hosts: Some(" nas.local, 192.168.1.5,".into()),
             xdg_runtime_dir: Some(PathBuf::from("/run/user/1")),
             ..env()
         };
@@ -202,6 +245,7 @@ mod tests {
             socket: PathBuf::from("/work/env.sock"),
             db: PathBuf::from("/work/env/items.db"),
             web: Some(PathBuf::from("/srv/web")),
+            allowed_hosts: vec!["nas.local".to_owned(), "192.168.1.5".to_owned()],
         };
         assert_eq!(from_env, expected);
 
@@ -210,6 +254,7 @@ mod tests {
             socket: Some(PathBuf::from("/flag.sock")),
             db: Some(PathBuf::from("flag.db")),
             web: Some(PathBuf::from("dist")),
+            allowed_hosts: vec!["[fe80::1]".to_owned()],
         };
         let from_flags = daemon(flags, &env).unwrap();
         let expected = Settings {
@@ -217,6 +262,7 @@ mod tests {
             socket: PathBuf::from("/flag.sock"),
             db: PathBuf::from("/work/flag.db"),
             web: Some(PathBuf::from("/work/dist")),
+            allowed_hosts: vec!["[fe80::1]".to_owned()],
         };
         assert_eq!(from_flags, expected);
         assert_eq!(socket(None, &env).unwrap(), PathBuf::from("/work/env.sock"));
@@ -254,6 +300,25 @@ mod tests {
         assert_eq!(
             error.to_string(),
             format!("{LISTEN_VAR}=\"localhost\" is not an address like 127.0.0.1:8090")
+        );
+    }
+
+    #[test]
+    fn an_allowed_host_has_no_port() {
+        assert_eq!(allowed_host("nas.local"), Ok("nas.local".to_owned()));
+        for bad in ["nas.local:8090", "user@nas.local", "nas local", "a/b", ""] {
+            assert!(allowed_host(bad).is_err(), "{bad:?}");
+        }
+        let env = Environment {
+            allowed_hosts: Some("nas.local,nas.local:8090".into()),
+            ..env()
+        };
+        let error = daemon(Flags::default(), &env).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            format!(
+                "{ALLOWED_HOSTS_VAR}: \"nas.local:8090\" is not a host name without a port, like nas.local"
+            )
         );
     }
 

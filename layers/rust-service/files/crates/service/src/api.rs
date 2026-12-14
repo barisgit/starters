@@ -5,7 +5,7 @@
 mod items;
 mod responses;
 
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -86,20 +86,29 @@ pub fn app(store: Arc<Store>, web: Option<&Path>) -> Result<Router, serde_json::
     })
 }
 
-/// `app` answering only requests whose `Host` is `listen` itself or
-/// `localhost`, `127.0.0.1` or `[::1]` with its port; any other, or none,
-/// gets `FORBIDDEN_HOST`. A page whose domain an attacker rebinds to this
-/// address still sends that domain as its `Host`, so it cannot read the API
-/// or the UI. The unix socket goes without: no browser reaches it.
-pub fn checking_host(app: Router, listen: SocketAddr) -> Router {
+/// `app` answering only requests whose `Host` is `listen` itself, or
+/// `localhost`, `127.0.0.1`, `[::1]` or one of `allowed` (names configured
+/// for the LAN) with its port, or without one on port 80, where browsers
+/// send none; any other, or none, gets `FORBIDDEN_HOST`. A page whose domain an attacker rebinds to this address still sends
+/// that domain as its `Host`, so it cannot read the API or the UI. The unix
+/// socket goes without: no browser reaches it.
+pub fn checking_host(app: Router, listen: SocketAddr, allowed: &[String]) -> Router {
+    let names: Vec<String> = ["localhost", "127.0.0.1", "[::1]"]
+        .iter()
+        .copied()
+        .chain(allowed.iter().map(String::as_str))
+        .map(str::to_owned)
+        .chain([match listen.ip() {
+            IpAddr::V4(ip) => ip.to_string(),
+            IpAddr::V6(ip) => format!("[{ip}]"),
+        }])
+        .collect();
     let port = listen.port();
-    let hosts: Arc<[String]> = [
-        format!("localhost:{port}"),
-        format!("127.0.0.1:{port}"),
-        format!("[::1]:{port}"),
-        listen.to_string(),
-    ]
-    .into();
+    let hosts: Arc<[String]> = names
+        .iter()
+        .map(|name| format!("{name}:{port}"))
+        .chain(names.iter().filter(|_| port == 80).cloned())
+        .collect();
     app.layer(middleware::from_fn_with_state(hosts, check_host))
 }
 

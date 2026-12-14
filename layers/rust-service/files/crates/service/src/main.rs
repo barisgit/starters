@@ -54,6 +54,7 @@ fn serve(run: Run, socket: Option<PathBuf>) -> ExitCode {
         socket,
         db: run.db,
         web: run.web,
+        allowed_hosts: run.allowed_host,
     };
     let env = match Environment::read() {
         Ok(env) => env,

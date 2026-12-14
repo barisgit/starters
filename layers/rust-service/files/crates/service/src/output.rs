@@ -2,6 +2,7 @@
 //! carries exactly one envelope `{ok, result, diagnostics}`; without it the
 //! result goes to stdout and diagnostics to stderr. `openapi` writes the
 //! document to stdout; `run` logs to stderr through the subscriber set here.
+//! When stdout itself fails, stderr says so instead (see `finish`).
 
 use std::fmt::Display;
 use std::io::{self, Write};
@@ -55,10 +56,7 @@ pub fn outcome(outcome: &Outcome, json: bool) -> ExitCode {
         }
         written
     };
-    match written {
-        Ok(()) => ExitCode::from(outcome.exit()),
-        Err(error) => unwritten(&error),
-    }
+    finish(written, outcome.exit())
 }
 
 /// Help and version print as clap renders them and exit 0. A real parse
@@ -67,13 +65,13 @@ pub fn parse_error(error: &clap::Error, json: bool) -> ExitCode {
     if json && error.use_stderr() {
         return outcome(&Outcome::failed(args::usage_error(error)), true);
     }
-    // clap picks the stream; a closed one has nowhere to report to.
-    let _ = error.print();
-    ExitCode::from(if error.use_stderr() {
-        Code::Usage.exit()
+    let printed = error.print();
+    if error.use_stderr() {
+        // A closed stderr has nowhere to report to; the exit code still tells.
+        ExitCode::from(Code::Usage.exit())
     } else {
-        0
-    })
+        finish(printed, 0)
+    }
 }
 
 /// A failure of `run` or `openapi`, which have no envelope.
@@ -86,22 +84,25 @@ pub fn failure(error: &Diagnostic) -> ExitCode {
 /// The `OpenAPI` document, already ending in a newline.
 pub fn document(text: &str) -> ExitCode {
     let mut stdout = io::stdout();
-    match stdout
+    let written = stdout
         .write_all(text.as_bytes())
-        .and_then(|()| stdout.flush())
-    {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => unwritten(&error),
-    }
+        .and_then(|()| stdout.flush());
+    finish(written, 0)
 }
 
-/// Stdout failed, as on a full disk or a closed pipe: the output is lost or
-/// cut short, so the exit code must not say it was done.
-fn unwritten(error: &io::Error) -> ExitCode {
-    failure(&Diagnostic::new(
-        Code::Internal,
-        format!("cannot write to stdout: {error}"),
-    ))
+/// The exit code once stdout is written. A closed pipe means the reader
+/// stopped reading (`| head`), which it chose: the code stays `exit` and
+/// nothing is said. Any other failure, such as a full disk, loses or cuts
+/// the output short, so the code must not say it was done: INTERNAL, with
+/// the error on stderr, the only stream left.
+fn finish(written: io::Result<()>, exit: u8) -> ExitCode {
+    match written {
+        Err(error) if error.kind() != io::ErrorKind::BrokenPipe => failure(&Diagnostic::new(
+            Code::Internal,
+            format!("cannot write to stdout: {error}"),
+        )),
+        _ => ExitCode::from(exit),
+    }
 }
 
 /// `run`'s logs: plain lines on stderr, which systemd's journal keeps.

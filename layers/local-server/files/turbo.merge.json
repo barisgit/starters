@@ -13,6 +13,7 @@
     },
     "@__PROJECT__/native#build": {
       "inputs": [
+        "build.ts",
         "src/**/*.rs",
         "build.rs",
         "Cargo.toml",

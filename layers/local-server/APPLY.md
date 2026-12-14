@@ -7,12 +7,13 @@ imports its components). Needs Bun and rustup.
 1. Copy from `layers/local-server/files`, replacing `__PROJECT__` with the
    project name and `__PROJECT_ENV__` with its upper-case, underscore form
    (`my-rig` gives `MY_RIG`), every file the project lacks: `apps/server`,
-   `packages/{contract,core,runtime,native}`, `crates/devices`, `Cargo.toml`,
-   `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`,
+   `packages/{contract,core,runtime,native}`, `crates/devices`, `Cargo.lock`,
    `bunfig.toml`, `scripts/headers.ts`,
-   `test/conformance/local-server-conformance.test.ts`. If the project has
+   `test/conformance/local-server-conformance.test.ts`, and from
+   `layers/rust/files` `Cargo.toml` (with this layer's `Cargo.toml` inserts),
+   `rust-toolchain.toml`, `rustfmt.toml` and `clippy.toml`. If the project has
    its own `Cargo.toml` workspace, add `crates/devices` and `packages/native`
-   to its members and the clippy lints from the layer's.
+   to its members and its lints from the rust part's.
 2. Apply the merges (objects merge by key, arrays append, other values are
    replaced):
    - `package.merge.json` into `package.json`: scripts `setup`
@@ -42,10 +43,12 @@ imports its components). Needs Bun and rustup.
      `native-drift` job (build the addon, `git diff --exit-code` on
      `packages/native/index.js` and `index.d.ts`).
 4. Dependencies: the new workspaces pin `@orpc/{contract,server,client,
-   tanstack-query}`, `zod`, `@tanstack/react-query`, `react`, `react-dom`,
-   `@napi-rs/cli`; keep versions the project already pins. The page needs
+   tanstack-query}`, `zod`, `@tanstack/react-query`, `react`, `react-dom`;
+   keep versions the project already pins. The page needs
    the workspace UI kit package as `@<name>/ui`; add it with the web layer.
-5. `bun install && bun run setup` (builds the addon; commit the generated
-   `packages/native/index.js` and `index.d.ts`), `bun run fix` (formats and sorts imports in what you copied or merged), then
+5. `cargo update -w` when the project kept its own `Cargo.lock` (the addon
+   builds with `--locked`), then `bun install && bun run setup` (builds the
+   addon; commit the generated `packages/native/index.js` and `index.d.ts`),
+   `bun run fix` (formats and sorts imports in what you copied or merged), then
    `bun run check`.
    `bun run fake` serves http://127.0.0.1:8089/ with three simulated devices.

@@ -81,11 +81,16 @@ code and `diagnostics[].code`, never on `message`.
   id). Something that writes concurrently needs a lock or a database first.
 - All output goes through `output.rs`: the workspace lints flag `print!`,
   `eprintln!`, `dbg!` and `process::exit`; `main` returns `ExitCode`.
+- A closed pipe on stdout (`items list | head -1`) is the reader's choice:
+  the exit code stays the outcome's and nothing is said. Any other failed
+  write to stdout (a full disk) is INTERNAL, exit 1, with the error on
+  stderr, also under `--json`: the output is lost, so the code must not say
+  it was done. Rust ignores SIGPIPE, so the write returns the error.
 - Error types stay typed until the edge: each module's error converts to a
   `Diagnostic` with its code and a hint (`From<StoreError>`,
   `From<ConfigError>`, `From<ItemNotFound>`), and `?` does the rest.
-- Workspace rules apply: `#[expect(..., reason = "...")]` only, `unsafe`
-  forbidden.
+- Workspace rules apply: `#[expect(..., reason = "...")]` only; `unsafe`
+  only under `#[expect(unsafe_code, reason = "...")]`.
 
 ## The example: `items done 2 --json`
 
@@ -102,7 +107,8 @@ code and `diagnostics[].code`, never on `message`.
    working directory in a temp dir and no other environment. It covers each
    command, each exit code it can reach (1 is pinned by the unit test of the
    table), the envelope invariants on every `--json` run, an insta snapshot
-   of one envelope, config precedence step by step and the usage envelope.
+   of one envelope, config precedence step by step, the usage envelope and
+   stdout as a closed pipe and as `/dev/full`.
 
 Add a command: a variant in `args.rs` with its values parsed by core types,
 a branch in `commands.rs` returning a `Report` variant (with its text in

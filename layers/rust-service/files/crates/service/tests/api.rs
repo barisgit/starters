@@ -151,11 +151,15 @@ async fn a_route_without_the_method_is_not_allowed() {
 }
 
 #[tokio::test]
-async fn behind_the_host_check_only_local_hosts_get_answers() {
+async fn behind_the_host_check_only_local_and_allowed_hosts_get_answers() {
     let web = tempfile::tempdir().unwrap();
     fs::write(web.path().join("index.html"), "<p>app</p>").unwrap();
     let app = api::app(Arc::new(Store::in_memory().unwrap()), Some(web.path())).unwrap();
-    let app = api::checking_host(app, "192.168.1.5:8090".parse().unwrap());
+    let app = api::checking_host(
+        app,
+        "192.168.1.5:8090".parse().unwrap(),
+        &["nas.local".to_owned()],
+    );
 
     let local = [
         "localhost:8090",
@@ -163,6 +167,7 @@ async fn behind_the_host_check_only_local_hosts_get_answers() {
         "127.0.0.1:8090",
         "[::1]:8090",
         "192.168.1.5:8090",
+        "NAS.local:8090",
     ];
     for host in local {
         for uri in ["/api/items", "/"] {
@@ -172,6 +177,8 @@ async fn behind_the_host_check_only_local_hosts_get_answers() {
     }
     let foreign = [
         Some("attacker.example:8090"),
+        Some("nas.local"),
+        Some("other.local:8090"),
         Some("localhost"),
         Some("127.0.0.1:9000"),
         None,
@@ -188,6 +195,30 @@ async fn behind_the_host_check_only_local_hosts_get_answers() {
         body["message"],
         r#"this server does not answer to the host "attacker.example:8090""#
     );
+}
+
+#[tokio::test]
+async fn on_port_80_the_host_check_also_takes_names_without_a_port() {
+    let app = api::app(Arc::new(Store::in_memory().unwrap()), None).unwrap();
+    let app = api::checking_host(
+        app,
+        "0.0.0.0:80".parse().unwrap(),
+        &["nas.local".to_owned()],
+    );
+    for host in [
+        "nas.local",
+        "nas.local:80",
+        "localhost",
+        "127.0.0.1",
+        "[::1]",
+    ] {
+        let (status, _) = get_from(&app, Some(host), "/api/items").await;
+        assert_eq!(status, StatusCode::OK, "{host}");
+    }
+    for host in ["attacker.example", "nas.local:8090"] {
+        let (status, _) = get_from(&app, Some(host), "/api/items").await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{host}");
+    }
 }
 
 #[tokio::test]

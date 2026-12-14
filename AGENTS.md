@@ -124,6 +124,8 @@ either is stale.
 - The typescript part's Biome owns the limits for every TypeScript project;
   layers add no second linter. It omits max-depth (no stable Biome rule;
   cognitive complexity weighs nesting) and `useBlockStatements` (the owner's
-  style is braceless). The moon root holds the same limits for Rust in its
-  workspace lints, `clippy.toml` and `cargo xtask quality`.
-  The local server's `scripts/headers.ts` stays with that layer.
+  style is braceless). The rust part holds the same limits and the one
+  Rust lint policy for every Rust project (its `Cargo.toml` workspace lints
+  and `clippy.toml`); file length is held by the layer building the Rust:
+  moon's `cargo xtask quality`, the local server's `scripts/headers.ts`,
+  which stays with that layer.
