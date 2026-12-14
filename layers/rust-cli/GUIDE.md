@@ -89,8 +89,8 @@ code and `diagnostics[].code`, never on `message`.
 - Error types stay typed until the edge: each module's error converts to a
   `Diagnostic` with its code and a hint (`From<StoreError>`,
   `From<ConfigError>`, `From<ItemNotFound>`), and `?` does the rest.
-- Workspace rules apply: `#[expect(..., reason = "...")]` only, no `unsafe`
-  without one.
+- Workspace rules apply: `#[expect(..., reason = "...")]` only; `unsafe`
+  only under `#[expect(unsafe_code, reason = "...")]`.
 
 ## The example: `items done 2 --json`
 

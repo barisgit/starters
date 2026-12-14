@@ -84,23 +84,26 @@ packages/openapi/moon.yml          the drift test's inputs include openapi.json
   served on another name (a LAN name under `--listen 0.0.0.0:8090`) needs
   that name configured: `run --allowed-host nas.local`, repeatable, or
   `__PROJECT_ENV___ALLOWED_HOSTS=nas.local,192.168.1.5`, each without the
-  port (the listen port is added). A name with a port is a USAGE error at
+  port (the listen port is added; on port 80, where browsers send no port,
+  the bare name is accepted too). A name with a port is a USAGE error at
   start. The dev proxy sets `changeOrigin` for it.
 - systemd: `Type=notify` units start dependants once the API answers;
   `WatchdogSec` restarts a hung daemon. Without systemd both are no-ops.
   Under the example unit the socket is `/run/__PROJECT__/__PROJECT__.sock`,
-  mode 0770 (`UMask=0007`) in a 0750 directory, group `__PROJECT__`
+  mode 0770 (`UMask=0007`) in a 0750 directory, group `__PROJECT__-ctl`
   (`Group=`): members of that group run the clients without sudo, everyone
   else is refused. Create the group before the first start and add users
   to it (they log in again to pick it up):
 
   ```sh
-  sudo groupadd --system __PROJECT__
-  sudo usermod -aG __PROJECT__ "$USER"
+  sudo groupadd --system __PROJECT__-ctl
+  sudo usermod -aG __PROJECT__-ctl "$USER"
   ```
 
-  The dynamic user is named `__PROJECT__-daemon`, since systemd refuses a
-  dynamic user named like an existing static group. Clients pass
+  The dynamic user is the unit's name; the group is named apart from it,
+  since systemd refuses a dynamic user named like an existing static group.
+  systemd also refuses either name past 31 characters, so a project name
+  longer than 27 needs a shorter `Group=` in its unit. Clients pass
   `--socket` or set `__PROJECT_ENV___SOCKET`.
 - A closed pipe on a client's stdout (`items list | head -1`) is the
   reader's choice: the exit code stays the outcome's and nothing is said.

@@ -198,6 +198,30 @@ async fn behind_the_host_check_only_local_and_allowed_hosts_get_answers() {
 }
 
 #[tokio::test]
+async fn on_port_80_the_host_check_also_takes_names_without_a_port() {
+    let app = api::app(Arc::new(Store::in_memory().unwrap()), None).unwrap();
+    let app = api::checking_host(
+        app,
+        "0.0.0.0:80".parse().unwrap(),
+        &["nas.local".to_owned()],
+    );
+    for host in [
+        "nas.local",
+        "nas.local:80",
+        "localhost",
+        "127.0.0.1",
+        "[::1]",
+    ] {
+        let (status, _) = get_from(&app, Some(host), "/api/items").await;
+        assert_eq!(status, StatusCode::OK, "{host}");
+    }
+    for host in ["attacker.example", "nas.local:8090"] {
+        let (status, _) = get_from(&app, Some(host), "/api/items").await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{host}");
+    }
+}
+
+#[tokio::test]
 async fn the_ui_gets_every_path_outside_the_api() {
     let web = tempfile::tempdir().unwrap();
     fs::write(web.path().join("index.html"), "<p>app</p>").unwrap();

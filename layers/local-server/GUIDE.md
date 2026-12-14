@@ -86,7 +86,7 @@ the rust part's one policy (`docs/layers/rust.md`), denied by `bun run clippy`.
   types napi-derive emits while compiling, instead of `@napi-rs/cli`, whose
   typings step needs the TypeScript 6 compiler API: the project is on
   TypeScript 7 only. A new kind of export (a class, an enum) needs a case in
-  its `declaration`.
+  its `declaration`, and in its `index.js` exports when it exists at runtime.
 - Servers restart on edits (`bun --watch`), never hot-reload: that would
   rebuild `Devices` and drop the per-device lock mid-run. A cut-off run
   surfaces to the CLI as SERVER_UNAVAILABLE; rerun it.

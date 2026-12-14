@@ -54,7 +54,8 @@ crates/core/tests/snapshots/           committed snapshots
   what can fail, and a caller matches only that. No `unwrap`, no panics on
   input.
 - Workspace rules apply: silence a lint only with `#[expect(clippy::<lint>,
-  reason = "...")]`, never `#[allow]`; no `unsafe` without one.
+  reason = "...")]`, never `#[allow]`; `unsafe` only under
+  `#[expect(unsafe_code, reason = "...")]`.
 - Public types and operations carry doc comments, the main ones a doctest
   showing the call; doctests run in `moon run :check`.
 

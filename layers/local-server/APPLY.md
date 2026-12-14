@@ -46,7 +46,9 @@ imports its components). Needs Bun and rustup.
    tanstack-query}`, `zod`, `@tanstack/react-query`, `react`, `react-dom`;
    keep versions the project already pins. The page needs
    the workspace UI kit package as `@<name>/ui`; add it with the web layer.
-5. `bun install && bun run setup` (builds the addon; commit the generated
-   `packages/native/index.js` and `index.d.ts`), `bun run fix` (formats and sorts imports in what you copied or merged), then
+5. `cargo update -w` when the project kept its own `Cargo.lock` (the addon
+   builds with `--locked`), then `bun install && bun run setup` (builds the
+   addon; commit the generated `packages/native/index.js` and `index.d.ts`),
+   `bun run fix` (formats and sorts imports in what you copied or merged), then
    `bun run check`.
    `bun run fake` serves http://127.0.0.1:8089/ with three simulated devices.

@@ -4,7 +4,7 @@
 // index.js loads the built `.node` with the same exports. It stands in for
 // @napi-rs/cli, whose typings step needs the TypeScript 6 compiler API.
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 interface TypeDef {
   kind: string;
@@ -14,17 +14,16 @@ interface TypeDef {
 }
 
 const root = join(import.meta.dir, "../..");
-const { CARGO_TARGET_DIR } = Bun.env;
-const target = CARGO_TARGET_DIR ?? join(root, "target");
-const typeDefs = join(target, "napi-type-def");
+// Cargo reads a relative CARGO_TARGET_DIR from the root, where it runs.
+const { CARGO_TARGET_DIR = "target" } = Bun.env;
+const typeDefs = resolve(root, CARGO_TARGET_DIR, "napi-type-def");
+const typeDefFile = join(typeDefs, "native");
 const addon = "__PROJECT__-native.node";
-const libraries: Record<string, string> = {
-  linux: "libnative.so",
-  darwin: "libnative.dylib",
-  win32: "native.dll",
-};
 
-/** A declaration in index.d.ts; a new kind of export needs a case here. */
+/**
+ * A declaration in index.d.ts. A new kind of export needs a case here and,
+ * if it exists at runtime (a class), in index.js's exports below.
+ */
 function declaration({ kind, name, js_doc = "", def }: TypeDef): string {
   if (kind === "fn") return `${js_doc}export declare ${def}`;
   if (kind === "interface") {
@@ -36,25 +35,37 @@ function declaration({ kind, name, js_doc = "", def }: TypeDef): string {
   );
 }
 
-const library = libraries[process.platform];
-if (!library) throw new Error(`no addon build for ${process.platform}`);
-function cargo(...args: string[]): void {
+/** Runs cargo on the native crate; its JSON messages, one per line. */
+function cargo(...args: string[]): string[] {
   const run = Bun.spawnSync(["cargo", ...args, "--release", "-p", "native"], {
     cwd: root,
     env: { ...Bun.env, NAPI_TYPE_DEF_TMP_FOLDER: typeDefs },
-    stdout: "inherit",
+    stdout: "pipe",
     stderr: "inherit",
   });
   if (!run.success) process.exit(run.exitCode ?? 1);
+  return run.stdout.toString().split("\n").filter(Boolean);
 }
 
 // napi-derive writes the types only when it compiles the crate, so a cached
 // build without them compiles it again.
-const typeDefFile = join(typeDefs, "native");
 if (!existsSync(typeDefFile)) cargo("clean");
 mkdirSync(typeDefs, { recursive: true });
-cargo("build", "--locked");
-copyFileSync(join(target, "release", library), join(import.meta.dir, addon));
+const messages = cargo(
+  "build",
+  "--locked",
+  "--message-format=json-render-diagnostics",
+);
+// The library cargo built, wherever the target directory and triple put it.
+const library = messages
+  .map((line) => JSON.parse(line))
+  .find((message) => message.target?.kind?.includes("cdylib"))
+  ?.filenames?.at(0);
+if (typeof library !== "string")
+  throw new Error(
+    "cargo built no cdylib; on musl set RUSTFLAGS='-C target-feature=-crt-static'",
+  );
+copyFileSync(library, join(import.meta.dir, addon));
 
 const defs: TypeDef[] = readFileSync(typeDefFile, "utf8")
   .split("\n")

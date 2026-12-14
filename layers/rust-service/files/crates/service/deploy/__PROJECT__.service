@@ -15,13 +15,11 @@ Restart=on-failure
 # systemd restarts the daemon when its pings (every half of this) stop.
 WatchdogSec=30s
 
-# A fresh unprivileged user per start, named apart from the group below:
-# systemd refuses a dynamic user whose name a static group already has.
-# The database survives restarts in the state directory (/var/lib/__PROJECT__),
-# which only that user reaches; the socket lives in the runtime directory
+# A fresh unprivileged user per start, named after the unit. The database
+# survives restarts in the state directory (/var/lib/__PROJECT__), which
+# only that user reaches; the socket lives in the runtime directory
 # (/run/__PROJECT__), which goes away when it stops.
 DynamicUser=yes
-User=__PROJECT__-daemon
 StateDirectory=__PROJECT__
 RuntimeDirectory=__PROJECT__
 Environment=__PROJECT_ENV___DB=%S/__PROJECT__/items.db
@@ -34,12 +32,14 @@ Environment=__PROJECT_ENV___LISTEN=127.0.0.1:8090
 #Environment=__PROJECT_ENV___WEB=/usr/local/share/__PROJECT__/web
 
 # The socket's group: its members run the clients without sudo. Create it
-# before the first start with `groupadd --system __PROJECT__`; without it
-# systemd makes a fresh group nobody is in. With this umask the socket is
-# 0770 in a 0750 directory, so other users cannot connect. Clients name the
-# socket: `__PROJECT__ items list --socket /run/__PROJECT__/__PROJECT__.sock`, or set
-# __PROJECT_ENV___SOCKET to it.
-Group=__PROJECT__
+# before the first start with `groupadd --system __PROJECT__-ctl`; without
+# it systemd makes a fresh group nobody is in. It is named apart from the
+# dynamic user, which systemd refuses to name like a static group, and
+# both names stay within systemd's 31 characters. With this umask the
+# socket is 0770 in a 0750 directory, so other users cannot connect.
+# Clients name the socket: `__PROJECT__ items list --socket
+# /run/__PROJECT__/__PROJECT__.sock`, or set __PROJECT_ENV___SOCKET to it.
+Group=__PROJECT__-ctl
 UMask=0007
 RuntimeDirectoryMode=0750
 
