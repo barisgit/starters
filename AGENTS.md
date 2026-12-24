@@ -72,7 +72,8 @@ either is stale.
 ## Running from GitHub
 
 `bunx github:barisgit/starters` runs `src/cli.ts` as an installed package
-from `main`, so a merge is a release. Whatever `src/` imports or runs belongs
+from `main`, so a merge is a release; bunx may reuse a cached copy for up to
+a day, so the skill's commands name the latest commit. Whatever `src/` imports or runs belongs
 in `dependencies`, resolved as a module: a dependency is not under the
 package's own `node_modules`. CI generates a project both ways and compares
 them. `skills/starters/SKILL.md` names common layers; update its table when a

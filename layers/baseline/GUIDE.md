@@ -17,7 +17,7 @@ openspec/                  behaviour specs and changes (spec-driven)
 reference.json             external references worth reading
 scripts/worktree-new.sh    isolated checkout in .worktrees/
 .gitignore                 env files, worktrees, references
-.starters.json             the project's name and layers, for `bun run add` in the generator
+.starters.json             the project's name and layers, for `starters add` in the generator
 ```
 
 Anchors are the places other layers insert text: `starters:layers`,
@@ -46,7 +46,7 @@ branch as is) and prints the next step: that checkout's setup from README.md.
 ## Mistakes to avoid
 
 - Vendoring reference code instead of listing it in `reference.json`.
-- Deleting a `starters:` anchor: `bun run add` can then no longer insert
+- Deleting a `starters:` anchor: `starters add` can then no longer insert
   there and reports the gap.
 - Committing `.env` files or secrets.
 

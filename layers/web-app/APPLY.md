@@ -1,6 +1,6 @@
 # Apply web-app by hand
 
-`bun run add convex <dir>` or `bun run add sql <dir>` applies this part
+`starters add convex <dir>` or `starters add sql <dir>` applies this part
 first; it is never added alone. Paths are relative to `layers/web-app/files`
 and the project root; replace `__PROJECT__` with the project's package name.
 

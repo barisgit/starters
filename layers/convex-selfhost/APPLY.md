@@ -1,6 +1,6 @@
 # Apply convex-selfhost by hand
 
-`bun run add convex-selfhost <dir>` does every step it can and lists the
+`starters add convex-selfhost <dir>` does every step it can and lists the
 rest. Paths are relative to `layers/convex-selfhost/files` and the project
 root; when copying by hand, replace `__PROJECT__` with the project's package
 name. The layer requires `convex` and Docker.

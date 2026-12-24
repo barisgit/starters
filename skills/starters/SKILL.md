@@ -1,7 +1,7 @@
 ---
 name: starters
 description: Generate a project with the starters generator, or add a layer
-  (Storybook, i18n, a CLI, a Rust service) to one it generated. Use when
+  such as Storybook or i18n to one it generated. Use when
   scaffolding a new web app, API, CLI, library, local server or Rust service,
   when asked which starter or layers fit, and when a project has a
   .starters.json. Pair with build-from-scratch when building a whole product.
@@ -11,10 +11,13 @@ description: Generate a project with the starters generator, or add a layer
 The generator builds a project from layers. Each layer brings strict gates, one finished example feature and a guide. It runs from GitHub and needs only Bun and Git:
 
 ```sh
-bunx github:barisgit/starters --help                          # every layer: tier, provides, requires
-bunx github:barisgit/starters new ../my-app --layers convex   # --name defaults to the directory name
-bunx github:barisgit/starters add storybook                   # in the project, or pass its directory
+starters() { bunx "github:barisgit/starters#$(git ls-remote https://github.com/barisgit/starters refs/heads/main | cut -f1)" "$@"; }
+starters --help                          # every layer: tier, provides, requires
+starters new ../my-app --layers convex   # --name defaults to the directory name
+starters add storybook                   # in the project, or pass its directory
 ```
+
+Define the function in each new shell. It pins the latest commit, because plain `bunx github:barisgit/starters` can reuse a copy up to a day old.
 
 `--help` is the current layer list. Read it before choosing; the table below only maps common needs.
 
@@ -27,7 +30,7 @@ bunx github:barisgit/starters add storybook                   # in the project, 
 | Rust daemon with an API, CLI and page | `rust-service` |
 | Rust library | `rust-lib` |
 
-Name only the layers the project needs; `new` fills in what they require. The root (`turbo` for TypeScript, `moon` for Rust) follows from the layers, and switching it later is a migration. Layers with tier `recipe` go in through `add` after `new`. If no layer fits, say so rather than bending the closest one.
+Name only the layers the project needs; `new` fills in what they require. The root (`turbo` for TypeScript, `moon` for Rust) follows from the layers, and switching it later is a migration. A project has one root, one backend and one CLI; two layers providing the same one are refused. Layers with tier `recipe` go in through `add` after `new`. If no layer fits, say so rather than bending the closest one.
 
 ## After `new`
 

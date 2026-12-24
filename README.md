@@ -24,7 +24,8 @@ server or the moon root, need rustup; the toolchain is pinned by
 [proto](https://moonrepo.dev/proto), which installs the pinned moon. Projects with the sql layer
 need Docker for their local Postgres; `bun run check` does not.
 
-Running the generator needs only Bun and Git. In a checkout of this
+Running the generator needs only Bun and Git. bunx may reuse a copy up to a
+day old; append `#<commit>` to the package for an exact version. In a checkout of this
 repository, `bun install` once, then `bun run new` and `bun run add` take the
 same arguments and use the checkout's layers. `skills/starters/` is an agent
 skill that tells agents when and how to run it.

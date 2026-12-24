@@ -1,6 +1,6 @@
 # Apply convex by hand
 
-`bun run add convex <dir>` does every step it can and lists the rest. Use
+`starters add convex <dir>` does every step it can and lists the rest. Use
 these steps for what it reported, or to apply the layer without it. Paths
 are relative to `layers/convex/files` and the project root. When copying by
 hand, replace `__PROJECT__` with the project's package name and
