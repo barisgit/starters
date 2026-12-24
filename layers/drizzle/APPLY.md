@@ -1,6 +1,6 @@
 # Apply drizzle by hand
 
-`bun run add drizzle <dir>` does every step it can and lists the rest. Use
+`starters add drizzle <dir>` does every step it can and lists the rest. Use
 these steps for what it reported, or to apply the layer without it. Paths
 are relative to `layers/drizzle/files` and the project root. When copying by
 hand, replace `__PROJECT__` with the project's package name. The layer needs

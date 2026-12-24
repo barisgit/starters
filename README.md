@@ -9,23 +9,26 @@ finished example feature and a guide (`docs/layers/<name>.md`) so agents use
 its tools well from the start.
 
 ```sh
-bun install
-bun run new ../my-app --layers convex           # name defaults to the directory name
-bun run new ../my-rig --layers cli --name my-rig
-bun run new ../my-tool --layers rust-cli         # moon root, Rust library and CLI
-bun run new ../my-svc --layers rust-service      # moon root, Rust daemon: API, socket clients, page
-bun run add storybook ../my-app                 # add a layer to a generated project
-bun run new --help                              # layers, tiers and capabilities
+bunx github:barisgit/starters new my-app --layers convex      # name defaults to the directory name
+bunx github:barisgit/starters new my-rig --layers cli --name my-rig
+bunx github:barisgit/starters new my-tool --layers rust-cli    # moon root, Rust library and CLI
+bunx github:barisgit/starters new my-svc --layers rust-service # moon root, Rust daemon: API, socket clients, page
+bunx github:barisgit/starters add storybook my-app            # add a layer to a generated project
+bunx github:barisgit/starters --help                          # layers, tiers and capabilities
 ```
 
-Paths are relative to this checkout. From inside a project, run
-`bun <this checkout>/src/cli.ts add <layer>`. Then follow the generated
-project's README (`bun run setup`, `bun run dev`; on moon, `proto install`
-and `moon run :check`). `bun run check` here, and projects with the local
+Then follow the generated project's README (`bun run setup`, `bun run dev`;
+on moon, `proto install` and `moon run :check`). `bun run check` here, and projects with the local
 server or the moon root, need rustup; the toolchain is pinned by
 `rust-toolchain.toml` and installs on first use. Moon projects need
 [proto](https://moonrepo.dev/proto), which installs the pinned moon. Projects with the sql layer
 need Docker for their local Postgres; `bun run check` does not.
+
+Running the generator needs only Bun and Git. bunx may reuse a copy up to a
+day old; append `#<commit>` to the package for an exact version. In a checkout of this
+repository, `bun install` once, then `bun run new` and `bun run add` take the
+same arguments and use the checkout's layers. `skills/starters/` is an agent
+skill that tells agents when and how to run it.
 
 | Layer | Tier | Provides | Requires | What it is |
 |---|---|---|---|---|

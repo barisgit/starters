@@ -1,6 +1,6 @@
 # Apply baseline by hand
 
-Run from the project root. `bun run add baseline <dir>` copies what the
+Run from the project root. `starters add baseline <dir>` copies what the
 project lacks and prints the rest; do these steps for what it reports.
 
 1. Copy from `layers/baseline/files` every file the project lacks (replace

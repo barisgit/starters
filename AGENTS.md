@@ -18,6 +18,7 @@ src/anchors.ts    the anchor grammar and inserting above an anchor
 src/variants.ts   the combinations the check generates
 scripts/          check-templates (the combinations and recipes), e2e (a project's journeys), lock (the union bun.lock)
 test/             generator unit tests; anchors.test.ts holds the byte-exact insert cases
+skills/starters/  the agent skill for using the generator; skill managers install it from this repository
 layers/<name>/    files/, GUIDE.md, APPLY.md, layer.json
 layers/typescript/bun.lock  the Bun lockfile for every supported layer
 ```
@@ -67,6 +68,16 @@ rust-service's `crates/service/openapi.json` comes from `cargo run -p
 app-service -- openapi` and `packages/openapi/src/schema.gen.ts` from `bun
 run generate` in `packages/openapi`, both in a generated copy; tests fail while
 either is stale.
+
+## Running from GitHub
+
+`bunx github:barisgit/starters` runs `src/cli.ts` as an installed package
+from `main`, so a merge is a release; bunx may reuse a cached copy for up to
+a day, so the skill's commands name the latest commit. Whatever `src/` imports or runs belongs
+in `dependencies`, resolved as a module: a dependency is not under the
+package's own `node_modules`. CI generates a project both ways and compares
+them. `skills/starters/SKILL.md` names common layers; update its table when a
+supported layer is added, renamed or removed.
 
 ## Layer rules
 

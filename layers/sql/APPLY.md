@@ -1,6 +1,6 @@
 # Apply sql by hand
 
-`bun run add sql <dir>` does every step it can and lists the rest. Use these
+`starters add sql <dir>` does every step it can and lists the rest. Use these
 steps for what it reported, or to apply the layer without it. Paths are
 relative to `layers/sql/files` and the project root. When copying by hand,
 replace `__PROJECT__` with the project's package name and `__PROJECT_ENV__`

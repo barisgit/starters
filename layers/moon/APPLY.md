@@ -1,6 +1,6 @@
 # Apply moon by hand
 
-The root of a new Rust project; generate one with `bun run new <dir>
+The root of a new Rust project; generate one with `starters new <dir>
 --layers moon` rather than adding it. To bring an existing Cargo workspace
 to the same shape, from its root:
 

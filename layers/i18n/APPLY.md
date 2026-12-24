@@ -1,6 +1,6 @@
 # Apply i18n by hand
 
-`bun run add i18n <dir>` does every step it can and lists the rest. It
+`starters add i18n <dir>` does every step it can and lists the rest. It
 replaces the screens the project has not changed since generation and
 reports the others for step 2.
 Paths are relative to `layers/i18n/files` and the project root; when copying

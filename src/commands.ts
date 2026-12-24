@@ -67,7 +67,8 @@ async function format(project: Project): Promise<void> {
   if (!(await Bun.file(join(project.root, "biome.json")).exists())) return;
   await run(
     [
-      join(repoRoot, "node_modules/.bin/biome"),
+      process.execPath,
+      Bun.resolveSync("@biomejs/biome/bin/biome", import.meta.dir),
       "check",
       "--write",
       "--linter-enabled=false",

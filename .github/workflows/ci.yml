@@ -28,6 +28,18 @@ jobs:
         with:
           proto-version: "0.65.0"
       - run: bun install --frozen-lockfile
+      # The generator as bunx runs it from GitHub, at this commit, must
+      # generate what the checkout does.
+      - run: |
+          package="github:$GITHUB_REPOSITORY#$GITHUB_SHA"
+          bunx "$package" --help
+          for layers in convex rust-service; do
+            bunx "$package" new "$RUNNER_TEMP/bunx/$layers" --layers "$layers"
+            bun run new "$RUNNER_TEMP/checkout/$layers" --layers "$layers"
+          done
+          bunx "$package" add storybook "$RUNNER_TEMP/bunx/convex"
+          bun run add storybook "$RUNNER_TEMP/checkout/convex"
+          diff -r --exclude=.git "$RUNNER_TEMP/bunx" "$RUNNER_TEMP/checkout"
       # Lint, typecheck and unit tests here, then every layer combination
       # and recipe generated into a temp dir with its own install and check.
       - run: bun run check

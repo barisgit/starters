@@ -1,6 +1,6 @@
 # Apply typescript by hand
 
-A part: `bun run add` applies it with the layer that requires it. Run from
+A part: `starters add` applies it with the layer that requires it. Run from
 the project root.
 
 1. Copy from `layers/typescript/files` every file the project lacks (replace

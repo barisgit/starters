@@ -1,6 +1,7 @@
-// `bun run new <dir> [--layers a,b] [--name <name>]` and
-// `bun run add <layer> [<project-dir>]`: argument parsing and output around
-// src/commands.ts.
+#!/usr/bin/env bun
+// `new <dir> [--layers a,b] [--name <name>]` and `add <layer>
+// [<project-dir>]`: argument parsing and output around src/commands.ts. Runs
+// as `bun run new` in a checkout and as the package's bin through bunx.
 
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -19,8 +20,9 @@ async function usage(): Promise<string> {
   });
   return [
     "Usage:",
-    "  bun run new <dir> [--layers a,b,...] [--name <name>]",
-    "  bun run add <layer> [<project-dir>]",
+    "  bunx github:barisgit/starters new <dir> [--layers a,b,...] [--name <name>]",
+    "  bunx github:barisgit/starters add <layer> [<project-dir>]",
+    "In a checkout of the generator: bun run new, bun run add.",
     "",
     "new generates a project from supported layers into <dir>, which must not",
     "exist or be empty; the name defaults to the directory's name. A missing",
@@ -112,10 +114,10 @@ async function runAdd(positionals: string[]) {
 }
 
 const [command, ...rest] = Bun.argv.slice(2);
+const help = command === undefined || command === "--help" || command === "-h";
 const parsed = parse(rest);
 if (typeof parsed === "string") await fail(parsed);
-else if (command === undefined || parsed.values.help === true)
-  console.log(await usage());
+else if (help || parsed.values.help === true) console.log(await usage());
 else
   try {
     if (command === "new")

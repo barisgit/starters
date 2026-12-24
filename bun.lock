@@ -4,8 +4,10 @@
   "workspaces": {
     "": {
       "name": "starters",
-      "devDependencies": {
+      "dependencies": {
         "@biomejs/biome": "2.5.15",
+      },
+      "devDependencies": {
         "@types/bun": "1.4.4",
         "typescript": "7.0.2",
       },

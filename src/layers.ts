@@ -332,7 +332,7 @@ export function plan(registry: Registry, options: PlanOptions): Plan {
     const layer = layerNamed(registry, name);
     if (layer.tier === "recipe" && !options.recipes)
       throw new Error(
-        `${name} is a recipe: generate the project, then \`bun run add ${name} <dir>\`.`,
+        `${name} is a recipe: generate the project, then \`bunx github:barisgit/starters add ${name} <dir>\`.`,
       );
     chosen.set(name, layer);
   }

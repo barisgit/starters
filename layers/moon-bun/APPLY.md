@@ -1,6 +1,6 @@
 # Apply moon-bun by hand
 
-A part: `bun run add` applies it with the layer that requires it. Run from
+A part: `starters add` applies it with the layer that requires it. Run from
 the root of a moon project that has the typescript part.
 
 1. Merge `layers/moon-bun/files/package.merge.json` into `package.json`
