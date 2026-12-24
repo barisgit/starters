@@ -17,16 +17,18 @@ bunx github:barisgit/starters add storybook my-app            # add a layer to a
 bunx github:barisgit/starters --help                          # layers, tiers and capabilities
 ```
 
-It needs only Bun. In a checkout of this repository, `bun install` once, then
-`bun run new` and `bun run add` take the same arguments and use the
-checkout's layers. `skills/starters/` is an agent skill that tells agents when
-and how to run it. Then follow the generated
-project's README (`bun run setup`, `bun run dev`; on moon, `proto install`
+Then follow the generated project's README
+(`bun run setup`, `bun run dev`; on moon, `proto install`
 and `moon run :check`). `bun run check` here, and projects with the local
 server or the moon root, need rustup; the toolchain is pinned by
 `rust-toolchain.toml` and installs on first use. Moon projects need
 [proto](https://moonrepo.dev/proto), which installs the pinned moon. Projects with the sql layer
 need Docker for their local Postgres; `bun run check` does not.
+
+Running the generator needs only Bun and Git. In a checkout of this
+repository, `bun install` once, then `bun run new` and `bun run add` take the
+same arguments and use the checkout's layers. `skills/starters/` is an agent
+skill that tells agents when and how to run it.
 
 | Layer | Tier | Provides | Requires | What it is |
 |---|---|---|---|---|

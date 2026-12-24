@@ -8,7 +8,7 @@ description: Generate a project with the starters generator, or add a layer
 ---
 # Starters
 
-The generator builds a project from layers. Each layer brings strict gates, one finished example feature and a guide. It runs from GitHub and needs only Bun:
+The generator builds a project from layers. Each layer brings strict gates, one finished example feature and a guide. It runs from GitHub and needs only Bun and Git:
 
 ```sh
 bunx github:barisgit/starters --help                          # every layer: tier, provides, requires
