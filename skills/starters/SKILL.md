@@ -42,7 +42,7 @@ Name only the layers the project needs; `new` fills in what they require. The ro
 
 Commit first, so the diff shows exactly what `add` did. It only works when `.starters.json` exists. In any other project, use a layer's `files/` and `APPLY.md` in [the repository](https://github.com/barisgit/starters/tree/main/layers) as a reference and wire it by hand.
 
-`add` never overwrites a file the project changed. It lists what it left undone and prints the layer's `APPLY.md`: finish each listed item by hand, keep the project's own changes, then run the project's fix and check commands.
+`add` overwrites a file only when it still matches the generator's current version of it. It lists what it left undone and prints the layer's `APPLY.md`: finish each listed item by hand, keep the project's own changes, then run the project's fix and check commands.
 
 Keep `starters:` comments when editing. They mark where later layers insert code.
 
