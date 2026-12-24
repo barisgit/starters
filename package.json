@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",
+  "bin": "src/cli.ts",
   "scripts": {
     "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "new": "bun src/cli.ts new",
@@ -16,8 +17,10 @@
     "typecheck": "tsc",
     "test": "bun test ./test"
   },
+  "dependencies": {
+    "@biomejs/biome": "2.5.15"
+  },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
     "@types/bun": "1.4.4",
     "typescript": "7.0.2"
   }
