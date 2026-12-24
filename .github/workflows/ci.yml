@@ -32,6 +32,7 @@ jobs:
       # generate what the checkout does.
       - run: |
           package="github:$GITHUB_REPOSITORY#$GITHUB_SHA"
+          bunx "$package" --help
           for layers in convex rust-service; do
             bunx "$package" new "$RUNNER_TEMP/bunx/$layers" --layers "$layers"
             bun run new "$RUNNER_TEMP/checkout/$layers" --layers "$layers"

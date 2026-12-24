@@ -114,10 +114,10 @@ async function runAdd(positionals: string[]) {
 }
 
 const [command, ...rest] = Bun.argv.slice(2);
+const help = command === undefined || command === "--help" || command === "-h";
 const parsed = parse(rest);
 if (typeof parsed === "string") await fail(parsed);
-else if (command === undefined || parsed.values.help === true)
-  console.log(await usage());
+else if (help || parsed.values.help === true) console.log(await usage());
 else
   try {
     if (command === "new")

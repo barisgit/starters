@@ -17,9 +17,8 @@ bunx github:barisgit/starters add storybook my-app            # add a layer to a
 bunx github:barisgit/starters --help                          # layers, tiers and capabilities
 ```
 
-Then follow the generated project's README
-(`bun run setup`, `bun run dev`; on moon, `proto install`
-and `moon run :check`). `bun run check` here, and projects with the local
+Then follow the generated project's README (`bun run setup`, `bun run dev`;
+on moon, `proto install` and `moon run :check`). `bun run check` here, and projects with the local
 server or the moon root, need rustup; the toolchain is pinned by
 `rust-toolchain.toml` and installs on first use. Moon projects need
 [proto](https://moonrepo.dev/proto), which installs the pinned moon. Projects with the sql layer
