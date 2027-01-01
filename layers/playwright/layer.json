@@ -1,0 +1,42 @@
+{
+  "name": "playwright",
+  "tier": "supported",
+  "provides": ["playwright"],
+  "requires": ["browser-tests", "bun-app"],
+  "anchors": [],
+  "inserts": [
+    {
+      "file": "README.md",
+      "at": "readme",
+      "text": [
+        "## Browser journey",
+        "",
+        "After `bun run setup`, stop any server on :8089 and run `bun run test:e2e`.",
+        "Playwright starts `bun run fake`, probes a passing and a failing device in",
+        "Chromium and checks both states with axe. Set `__PROJECT_ENV___PORT` to",
+        "use a different free port.",
+        ""
+      ]
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "at": "ci-jobs",
+      "text": [
+        "e2e:",
+        "  runs-on: ubuntu-24.04",
+        "  timeout-minutes: 20",
+        "  steps:",
+        "    - uses: actions/checkout@v4",
+        "    - uses: oven-sh/setup-bun@v2",
+        "      with:",
+        "        bun-version-file: package.json",
+        "    - run: bun install --frozen-lockfile",
+        "    - run: bunx playwright install --with-deps chromium",
+        "      working-directory: apps/e2e",
+        "    - run: bun run build",
+        "    - run: bun run test:e2e",
+        ""
+      ]
+    }
+  ]
+}

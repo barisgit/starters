@@ -72,7 +72,7 @@
       "text": [
         "## Setup",
         "",
-        "Needs [proto](https://moonrepo.dev/proto) and rustup. `proto install` installs",
+        "Needs [proto](https://moonrepo.dev/proto) 0.66.0 or newer and rustup. `proto install` installs",
         "moon as `.prototools` pins it; rustup installs the Rust toolchain",
         "`rust-toolchain.toml` pins on first use. The first `moon run` installs the",
         "pre-commit hook; after moving a checkout, `moon sync hooks --force` points",

@@ -6,7 +6,8 @@
   ],
   "requires": [
     "turbo",
-    "web"
+    "web",
+    "browser-tests"
   ],
   "anchors": [],
   "inserts": []

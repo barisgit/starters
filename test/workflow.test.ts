@@ -54,3 +54,41 @@ test("a moon project's check job sets up proto and Rust, then runs the moon gate
     "moon run :check",
   ]);
 });
+
+test("bun-app serves a typed React Query client without native or browser tooling", async () => {
+  const { project, read } = await build(["bun-app"]);
+  const server = await read("apps/server/package.json");
+  for (const dependency of [
+    "@orpc/server",
+    "@orpc/tanstack-query",
+    "@tanstack/react-query",
+  ])
+    expect(server).toContain(`"${dependency}"`);
+  expect(server).not.toContain("@demo-app/native");
+  for (const file of [
+    "Cargo.toml",
+    "packages/native/package.json",
+    "apps/e2e/package.json",
+  ])
+    expect(project.written.has(file)).toBe(false);
+  const workflow = Bun.YAML.parse(await read(".github/workflows/ci.yml"));
+  expect(runsOf(workflow, "check")).not.toContain("rustup toolchain install");
+  expect(runsOf(workflow, "e2e")).toEqual([]);
+});
+
+test.each([
+  "bun-app,playwright",
+  "local-server,cli,playwright",
+  "sql",
+  "convex",
+])(
+  "%s includes the shared browser harness and runs it in CI",
+  async (layers) => {
+    const { read } = await build(layers.split(","));
+    const manifest = await read("apps/e2e/package.json");
+    expect(manifest).toContain('"@playwright/test"');
+    expect(manifest).toContain('"@axe-core/playwright"');
+    const workflow = Bun.YAML.parse(await read(".github/workflows/ci.yml"));
+    expect(runsOf(workflow, "e2e")).toContain("bun run test:e2e");
+  },
+);

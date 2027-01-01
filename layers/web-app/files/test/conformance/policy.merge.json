@@ -1,6 +1,5 @@
 {
   "imports": {
-    "apps/e2e": [],
     "packages/domain": []
   }
 }

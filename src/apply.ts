@@ -354,5 +354,12 @@ export async function readRecord(root: string): Promise<ProjectRecord> {
     throw new Error(
       `${join(root, recordPath)} needs a project "name" and a list of "layers".`,
     );
-  return { name, layers };
+  // Older projects already have these files under the original layer.
+  // Reapplying them on an unrelated add would merge defaults into edited files.
+  const present = [...layers];
+  if (present.includes("local-server") && !present.includes("bun-app"))
+    present.push("bun-app");
+  if (present.includes("web-app") && !present.includes("browser-tests"))
+    present.push("browser-tests");
+  return { name, layers: present };
 }

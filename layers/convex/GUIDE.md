@@ -3,8 +3,8 @@
 A TanStack Start (React 19) web app on a Convex backend, with email and
 password accounts through Better Auth and Playwright journeys with axe. Items
 is the finished example feature: every new feature copies its shape. The
-shell, sign-in, `packages/domain` and the journeys' harness are the same on
-every backend: see [web-app](web-app.md).
+shell, sign-in and `packages/domain` come from [web-app](web-app.md); the
+Playwright harness comes from [browser-tests](browser-tests.md).
 
 ## Layout
 
@@ -20,7 +20,7 @@ apps/web/                      TanStack Start app
   src/shell/errors.ts            the message shown for a failed call
   vite.config.ts, vercel.json    build (Nitro) and Vercel deploy
 apps/e2e/                      Playwright journeys against this checkout's stack
-  playwright.config.ts           the dev or built stack the journeys start
+  src/servers.ts                 the dev or built stack the journeys start
   journeys/items.spec.ts         the canonical journey
   src/fail-*.ts                  fault injection on the Convex websocket
 packages/backend/              Convex deployment source
@@ -175,10 +175,10 @@ backend test, screen and route, journey step.
 Remove `i18n` and `convex-selfhost` first if present; both require this
 layer. Remove `web-app` with it (its guide's Remove section).
 
-1. Delete `apps/web/`, `apps/e2e/`, `packages/backend/`,
+1. Delete `apps/web/`, `packages/backend/`,
    `test/conformance/convex-conformance.test.ts` and `docs/layers/convex.md`.
-2. Undo the merges: in `package.json` the scripts `build:vercel` and
-   `test:e2e`; in `biome.json` the `files.includes` entries
+2. Undo the merges: in `package.json` the script `build:vercel`; in
+   `biome.json` the `files.includes` entries
    `!!**/convex/_generated` and `!!**/routeTree.gen.ts` and the
    `packages/backend/**` override; in `turbo.json` the `build` task's
    `transit` dependency, `env`, `inputs` and the added `outputs`; in
@@ -186,8 +186,8 @@ layer. Remove `web-app` with it (its guide's Remove section).
    entries and the
    `packages/backend` surface.
 3. Undo the inserts: the "Run the web app" section in `README.md`, the User,
-   Item and Item status entries in `CONTEXT.md`, the six `.gitignore` lines
-   from `.output/` to `test-results/`, the `e2e` job in
+   Item and Item status entries in `CONTEXT.md`, the four `.gitignore` lines
+   from `.output/` to `.tanstack/`, the `e2e` job in
    `.github/workflows/ci.yml`, and this layer's line in `AGENTS.md`.
 4. Remove `convex` from `layers` in `.starters.json`, then `bun
    install` and `bun run check`.

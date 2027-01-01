@@ -1,3 +1,8 @@
+# Moon 2.6.9 defaults to the old moonrepo registry. Use the same plugins
+# under Titon and the proto version installed from .prototools.
+proto:
+  version: '0.66.0'
 # Rust tasks run cargo with the toolchain rust-toolchain.toml pins.
-rust: {}
+rust:
+  plugin: 'registry://ghcr.io/titon/rust_toolchain:1.0.12'
 # starters:toolchains

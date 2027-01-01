@@ -4,9 +4,9 @@ A TanStack Start (React 19) web app whose server serves an oRPC API and
 Better Auth (email and password) from the same origin, on Postgres through
 `packages/db` (the `drizzle` layer). Local Postgres runs in Docker, one
 container per checkout. Items is the finished example feature: every new
-feature copies its shape. The shell, sign-in, `packages/domain` and the
-journeys' harness are the same on every backend: see
-[web-app](web-app.md).
+feature copies its shape. The shell, sign-in and `packages/domain`
+come from [web-app](web-app.md); the Playwright harness comes from
+[browser-tests](browser-tests.md).
 
 ## Layout
 
@@ -22,7 +22,7 @@ apps/web/                      TanStack Start app and its server
   src/items/ItemsPage.tsx        the Items screen
   src/shell/errors.ts            the message shown for a failed call
 apps/e2e/                      Playwright journeys against this checkout's stack
-  playwright.config.ts           the dev or built server the journeys start
+  src/servers.ts                 the dev or built server the journeys start
   journeys/items.spec.ts         the canonical journey
   src/fail-*.ts                  fault injection on the API routes
 packages/contract/             the API: procedures, Zod schemas, declared errors; zod, oRPC contract and domain only
@@ -213,13 +213,13 @@ Removing this layer leaves `drizzle` (packages/db) in place; remove it after
 if nothing else uses it. Remove `web-app` with it (its guide's Remove
 section).
 
-1. Delete `apps/web/`, `apps/e2e/`, `packages/api/`, `packages/contract/`,
+1. Delete `apps/web/`, `packages/api/`, `packages/contract/`,
    `postgres/`, `scripts/postgres-up.ts`,
    `scripts/postgres-compose.ts`, `test/conformance/sql-conformance.test.ts`
    and `docs/layers/sql.md`. Stop the database first with
    `bun run postgres:down --volumes` if its data can go.
 2. Undo the merges: in `package.json` the scripts `postgres:up`,
-   `postgres:down`, `postgres:logs`, `test:e2e` and the
+   `postgres:down`, `postgres:logs` and the
    `@opentelemetry/api` devDependency; in `packages/db/package.json` the
    `setup` script; in `biome.json` the `!!**/routeTree.gen.ts` entry and the
    `packages/api/src/log.ts` override; in `turbo.json` the `build` task's
@@ -227,8 +227,8 @@ section).
    `@__PROJECT__/db#setup` tasks; in `test/conformance/policy.json` the
    `apps/web`, `packages/api` and `packages/contract` entries and the `packages/api` surface.
 3. Undo the inserts: the "Run the web app" section in `README.md`, the User,
-   Item and Item status entries in `CONTEXT.md`, the five `.gitignore` lines
-   from `.output/` to `test-results/`, the `e2e` job in
+   Item and Item status entries in `CONTEXT.md`, the three `.gitignore` lines
+   from `.output/` to `.tanstack/`, the `e2e` job in
    `.github/workflows/ci.yml`, and this layer's line in `AGENTS.md`.
 4. Remove `sql` from `layers` in `.starters.json`, delete
    `.env.local`, then `bun install` and `bun run check`.

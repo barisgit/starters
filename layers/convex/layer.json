@@ -72,9 +72,7 @@
         ".output/",
         ".vercel/",
         ".vinxi/",
-        ".tanstack/",
-        "playwright-report/",
-        "test-results/"
+        ".tanstack/"
       ]
     },
     {

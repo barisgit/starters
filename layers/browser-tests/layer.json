@@ -1,0 +1,22 @@
+{
+  "name": "browser-tests",
+  "tier": "part",
+  "provides": [
+    "browser-tests"
+  ],
+  "requires": [
+    "turbo",
+    "web"
+  ],
+  "anchors": [],
+  "inserts": [
+    {
+      "file": ".gitignore",
+      "at": "gitignore",
+      "text": [
+        "playwright-report/",
+        "test-results/"
+      ]
+    }
+  ]
+}

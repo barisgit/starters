@@ -25,10 +25,14 @@ Define the function in each new shell. It pins the latest commit, because plain 
 |---|---|
 | Hosted web app with sign-in, realtime data | `convex` |
 | Hosted web app with sign-in on Postgres | `sql` |
-| Local server with a page, owning devices or files | `local-server`; `cli` adds an agent CLI to it |
+| Local React app or file server with Bun.serve, oRPC and TanStack Query, no Rust | `bun-app` |
+| Same app with Playwright and axe browser tests in CI | `bun-app,playwright` |
+| Local app with Rust device drivers via napi-rs | `local-server`; add `cli` for an agent CLI, `playwright` for browser tests |
 | Rust command-line tool | `rust-cli` |
 | Rust daemon with an API, CLI and page | `rust-service` |
 | Rust library | `rust-lib` |
+
+`web` alone is the UI kit, not a running app. `convex` and `sql` already include browser tests.
 
 Name only the layers the project needs; `new` fills in what they require. The root (`turbo` for TypeScript, `moon` for Rust) follows from the layers, and switching it later is a migration. A project has one root, one backend and one CLI; two layers providing the same one are refused. Layers with tier `recipe` go in through `add` after `new`. If no layer fits, say so rather than bending the closest one.
 

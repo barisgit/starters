@@ -164,7 +164,6 @@
       "dependencies": {
         "@orpc/server": "1.17.2",
         "@__PROJECT__/contract": "workspace:*",
-        "@__PROJECT__/native": "workspace:*",
         "@__PROJECT__/runtime": "workspace:*",
       },
       "devDependencies": {

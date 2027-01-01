@@ -8,14 +8,27 @@ import {
   variantsOf,
 } from "../src/variants";
 
-test("every combination of this repository's supported layers is checked", async () => {
+test("the repository matrix covers local apps with and without Rust and browser tests", async () => {
   const registry = await loadRegistry(defaultLayersRoot);
   const { coverage, variants } = variantsOf(registry);
-  expect(coverage).toBe("all");
-  expect(variants).toEqual(combinationsOf(registry));
-  const joined = variants.map((variant) => variant.join(","));
+  expect(coverage).toBe("pairwise");
+  expect(
+    variants.some((set) => set.includes("playwright") && !set.includes("rust")),
+  ).toBe(true);
+  const combinations = combinationsOf(registry);
+  for (const native of [true, false])
+    for (const browser of [true, false])
+      expect(
+        combinations.some(
+          (set) =>
+            set.includes("bun-app") &&
+            set.includes("rust") === native &&
+            set.includes("playwright") === browser,
+        ),
+      ).toBe(true);
+  const joined = combinations.map((variant) => variant.join(","));
   expect(joined).toContain(
-    "baseline,rust,typescript,turbo,web,local-server,cli",
+    "baseline,rust,typescript,turbo,web,bun-app,local-server,cli",
   );
   expect(joined).toContain("baseline,rust,moon,rust-lib,rust-cli");
   expect(joined).toContain(

@@ -32,6 +32,7 @@ test("a file the run itself wrote is replaced: web, then add i18n", async () => 
   await createProject({ target: root, name: "demo-app", layers: ["web"] });
   const { gaps, plan } = await addLayer({ root, layer: "i18n" });
   expect(plan.apply.map((layer) => layer.name)).toEqual([
+    "browser-tests",
     "web-app",
     "convex",
     "i18n",
@@ -56,3 +57,30 @@ test("a file the project changed is kept and reported", async () => {
     "useTranslation",
   );
 }, 60_000);
+
+// Before extraction, these projects already contained the shared files.
+test.each([
+  ["local-server", "bun-app", "cli"],
+  ["convex", "browser-tests", "i18n"],
+] as const)(
+  "adding to an older %s project does not reapply its extracted files",
+  async (base, extracted, layer) => {
+    const root = join(await tempDir(), "app");
+    const { layers } = await createProject({
+      target: root,
+      name: "demo-app",
+      layers: [base],
+    });
+    const previous = layers
+      .map((entry) => entry.name)
+      .filter((name) => name !== extracted);
+    await Bun.write(
+      join(root, ".starters.json"),
+      JSON.stringify({ name: "demo-app", layers: previous }),
+    );
+    const { gaps, plan } = await addLayer({ root, layer });
+    expect(plan.apply.map((entry) => entry.name)).toEqual([layer]);
+    expect(gaps).toEqual([]);
+  },
+  60_000,
+);
