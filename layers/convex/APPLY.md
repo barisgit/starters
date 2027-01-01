@@ -20,7 +20,7 @@ cannot join a project with another `backend` layer such as `local-server`.
    lack, other values are replaced):
    - `package.merge.json` into `package.json`: scripts `setup`
      (`bun install && turbo run setup`, which runs the backend's and e2e's
-     `setup` scripts), `build:vercel`, `test:e2e`.
+     `setup` scripts), `build:vercel`.
    - `biome.merge.json` into `biome.json`: ignore the generated files, allow
      console in `packages/backend`.
    - `turbo.merge.json` into `turbo.json`: the `build` task's `transit`
@@ -33,7 +33,7 @@ cannot join a project with another `backend` layer such as `local-server`.
      section (run, Deploy).
    - `CONTEXT.md` above `<!-- starters:context -->`: User, Item, Item status.
    - `.gitignore` above `# starters:gitignore`: `.output/`, `.vercel/`,
-     `.vinxi/`, `.tanstack/`, `playwright-report/`, `test-results/`.
+     `.vinxi/`, `.tanstack/`.
    - `.github/workflows/ci.yml` above `# starters:ci-jobs`, at the anchor's
      indentation: the `e2e` job.
    - `AGENTS.md` above `<!-- starters:layers -->`:

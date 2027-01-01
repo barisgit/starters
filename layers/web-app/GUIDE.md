@@ -1,8 +1,9 @@
 # Web app screens: shell, sign-in, domain rules and journeys
 
 The part of the web app that is the same on every backend: the shell, the
-sign-in page, the guarded routes, `packages/domain` and the journeys'
-harness. The backend layer (convex or sql) brings what differs: data and
+sign-in page, the guarded routes, `packages/domain` and the error
+journeys. [browser-tests](browser-tests.md) supplies the Playwright harness.
+The backend layer (convex or sql) brings what differs: data and
 auth wiring, the Items screen, `errors.ts`, the journeys' server and fault
 injection. Its guide covers those.
 
@@ -19,17 +20,17 @@ apps/web/
 apps/e2e/                      Playwright journeys against this checkout's stack
   journeys/errors.spec.ts        failed sign-up, sign-out and list refresh
   src/hydrated.ts                wait for hydration before clicking
-  src/accessible.ts              axe, WCAG 2.1 A/AA
+  src/hosted.ts                  hosted origin and dev/built selection
 packages/domain/               pure rules and registries shared by backend and web
-test/conformance/              policy entries for apps/e2e and packages/domain and their test
+test/conformance/              packages/domain import policy and its test
 ```
 
 These files import what the backend layer provides at fixed paths:
 `auth/auth-client.ts` (`authClient`, `signOut`), `auth/session.ts`
 (`Viewer`), `shell/errors.ts` and `items/ItemsPage.tsx`; the journeys import
-`src/fail-list-refreshes.ts` and `playwright.config.ts`; `server.ts` needs `h3`
-in `apps/web/package.json`. A difference between backends goes into one
-of those files, never a condition here.
+`src/fail-list-refreshes.ts` and Playwright loads `src/servers.ts`.
+`server.ts` needs `h3` in `apps/web/package.json`. A difference between backends
+goes into one of those files, never a condition here.
 
 ## Screens
 
@@ -83,10 +84,10 @@ of those files, never a condition here.
 
 ## Remove
 
-Remove it with its backend layer (convex or sql); that
-layer's Remove section deletes `apps/web/` and `apps/e2e/`. Delete
+Remove it with its backend layer (convex or sql), which deletes `apps/web/`.
+Follow [browser-tests](browser-tests.md#remove) to remove `apps/e2e/`. Delete
 `packages/domain/`, `test/conformance/web-app-conformance.test.ts` and
-`docs/layers/web-app.md`, take the `apps/e2e` and `packages/domain` entries
+`docs/layers/web-app.md`, take the `packages/domain` entry
 out of `test/conformance/policy.json`, remove this layer's line in
 `AGENTS.md`, and remove `web-app` from
 `layers` in `.starters.json`.

@@ -31,8 +31,9 @@ because it installs and checks the combinations and recipes, and needs rustup
 with it). `bun run check:templates <layer>...` checks only
 the combinations containing every named supported layer and the named
 recipes. `bun run e2e <layer>` runs a generated project's CI e2e job (its
-browser journeys on the dev and the built server); CI runs it for convex
-and sql, so a layer's e2e job steps must work on a fresh runner.
+browser journeys on the simulated local server or the hosted app's dev and
+built servers); CI runs it for playwright, convex and sql, so a layer's e2e
+job steps must work on a fresh runner.
 
 ## Working on a layer
 
@@ -122,9 +123,10 @@ supported layer is added, renamed or removed.
 - Pin exact versions. Upgrade shared versions across layers together, then
   relock.
 - A file two supported layers would carry identically goes into a `part`
-  both require (`web-app` holds the screens, domain and journey harness
-  convex and sql share). A part's files may import paths each requiring
-  layer provides, but hold no condition on which one did.
+  both require (`web-app` holds hosted screens and domain rules; `browser-tests`
+  holds the Playwright and axe harness for hosted and local apps). A part's
+  files may import paths each requiring layer provides, but hold no condition
+  on which one did.
 
 ## Repository rules
 

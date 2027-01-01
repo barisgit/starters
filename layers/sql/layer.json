@@ -78,9 +78,7 @@
       "text": [
         ".output/",
         ".vinxi/",
-        ".tanstack/",
-        "playwright-report/",
-        "test-results/"
+        ".tanstack/"
       ]
     },
     {

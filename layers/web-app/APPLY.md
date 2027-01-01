@@ -1,8 +1,9 @@
 # Apply web-app by hand
 
 `starters add convex <dir>` or `starters add sql <dir>` applies this part
-first; it is never added alone. Paths are relative to `layers/web-app/files`
-and the project root; replace `__PROJECT__` with the project's package name.
+after `browser-tests` (apply `layers/browser-tests/APPLY.md` first).
+Paths are relative to `layers/web-app/files` and the project root; replace
+`__PROJECT__` with the project's package name.
 
 1. Copy the files the project lacks: `apps/web/` (the shell, sign-in, routes,
    `server.ts`, which needs `h3` in `apps/web/package.json`, `styles.css`,
@@ -12,8 +13,7 @@ and the project root; replace `__PROJECT__` with the project's package name.
    adds.
 2. Copy `GUIDE.md` to `docs/layers/web-app.md`.
 3. Merge `test/conformance/policy.merge.json` into
-   `test/conformance/policy.json`: the `apps/e2e` and `packages/domain`
-   imports.
+   `test/conformance/policy.json`: the `packages/domain` imports.
 4. Add to `AGENTS.md` above `<!-- starters:layers -->`:
    `- [web-app](docs/layers/web-app.md): ` followed by GUIDE.md's title, and
    add `web-app` to `layers` in `.starters.json`.

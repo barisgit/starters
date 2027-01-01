@@ -33,7 +33,7 @@ jobs:
       - run: |
           package="github:$GITHUB_REPOSITORY#$GITHUB_SHA"
           bunx "$package" --help
-          for layers in convex rust-service; do
+          for layers in convex rust-service playwright; do
             bunx "$package" new "$RUNNER_TEMP/bunx/$layers" --layers "$layers"
             bun run new "$RUNNER_TEMP/checkout/$layers" --layers "$layers"
           done
@@ -44,16 +44,15 @@ jobs:
       # and recipe generated into a temp dir with its own install and check.
       - run: bun run check
 
-  # The browser journeys of a generated convex and sql project, on the dev
-  # and the built server, run as that project's own CI e2e job runs them:
-  # a local Convex backend, or Postgres in Docker Compose.
+  # Run each generated browser job against its own local backend:
+  # simulated devices, local Convex, or Postgres in Docker Compose.
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        layer: [convex, sql]
+        layer: [playwright, convex, sql]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

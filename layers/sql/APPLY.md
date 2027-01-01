@@ -23,7 +23,7 @@ with another `backend` layer such as `convex` or `local-server`.
    lack, other values are replaced):
    - `package.merge.json` into `package.json`: scripts `setup`
      (`bun install && turbo run setup`), `postgres:up`,
-     `postgres:down`, `postgres:logs`, `test:e2e`; devDependency
+     `postgres:down`, `postgres:logs`; devDependency
      `@opentelemetry/api` (oRPC's types reference it).
    - `packages/db/package.merge.json` into `packages/db/package.json`: the
      `setup` script, so `bun run setup` migrates.
@@ -40,7 +40,7 @@ with another `backend` layer such as `convex` or `local-server`.
      section (run, Deploy).
    - `CONTEXT.md` above `<!-- starters:context -->`: User, Item, Item status.
    - `.gitignore` above `# starters:gitignore`: `.output/`, `.vinxi/`,
-     `.tanstack/`, `playwright-report/`, `test-results/`.
+     `.tanstack/`.
    - `.github/workflows/ci.yml` above `# starters:ci-jobs`, at the anchor's
      indentation: the `e2e` job.
    - `AGENTS.md` above `<!-- starters:layers -->`:

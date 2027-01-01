@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "dev": "bun --watch apps/server/src/main.ts",
+    "fake": "bun run dev"
+  },
+  "devDependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "bun-plugin-tailwind": "0.1.2"
+  }
+}
