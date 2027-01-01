@@ -22,7 +22,7 @@ Then follow the generated project's README (`bun run setup`, `bun run dev`;
 on moon, `proto install` and `moon run :check`). `bun run check` here, and projects with `local-server`
 or the moon root, need rustup; the toolchain is pinned by
 `rust-toolchain.toml` and installs on first use. Moon projects need
-[proto](https://moonrepo.dev/proto), which installs the pinned moon. Projects with the sql layer
+[proto](https://moonrepo.dev/proto) 0.66.0 or newer, which installs the pinned moon. Projects with the sql layer
 need Docker for their local Postgres; `bun run check` does not.
 
 Running the generator needs only Bun and Git. bunx may reuse a copy up to a

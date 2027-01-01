@@ -24,9 +24,9 @@ jobs:
         working-directory: layers/rust/files
       # proto for the moon projects, whose check runs `proto install` (the
       # moon their .prototools pins), then `moon run :check`.
-      - uses: moonrepo/setup-toolchain@v0
+      - uses: titon/setup-toolchain@v0
         with:
-          proto-version: "0.65.0"
+          proto-version: "0.66.0"
       - run: bun install --frozen-lockfile
       # The generator as bunx runs it from GitHub, at this commit, must
       # generate what the checkout does.

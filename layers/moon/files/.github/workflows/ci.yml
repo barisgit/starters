@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # proto, then the moon and proto versions .prototools pins.
-      - uses: moonrepo/setup-toolchain@v0
+      - uses: titon/setup-toolchain@v0
         with:
           auto-install: true
       # The toolchain rust-toolchain.toml pins, before the parallel cargo

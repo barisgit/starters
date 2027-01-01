@@ -28,9 +28,11 @@
       "text": [
         "# Bun workspaces: each package.json script is a moon task (`bun run`).",
         "javascript:",
+        "  plugin: 'registry://ghcr.io/titon/javascript_toolchain:1.3.2'",
         "  packageManager: 'bun'",
         "  inferTasksFromScripts: true",
-        "bun: {}"
+        "bun:",
+        "  plugin: 'registry://ghcr.io/titon/bun_toolchain:1.0.5'"
       ]
     },
     {
